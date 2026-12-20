@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Happy 15th, Kashvi 🐰</title>
-  <meta name="description" content="A tiny birthday website for Kashvi: rabbit-approved, lavender-certified, chilly-potato-powered." />
+  <meta name="description" content="A tiny birthday website for Kashvi: nine gifts, rabbit-approved, lavender-certified, chilly-potato-powered." />
   <meta name="theme-color" content="#F7F1FA" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,10 +18,16 @@
 
   <header class="topbar">
     <span class="topbar__tag">for kashvi · 25.12</span>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
-      <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
-      <span class="theme-toggle__text">2 AM mode</span>
-    </button>
+    <div class="topbar__actions">
+      <button id="sound-toggle" class="theme-toggle" type="button" aria-pressed="true" aria-label="Toggle sound" title="Toggle sound">
+        <span id="sound-icon" class="theme-toggle__icon" aria-hidden="true">🔊</span>
+        <span id="sound-text" class="theme-toggle__text">sound on</span>
+      </button>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle 2 AM mode" title="Toggle 2 AM mode">
+        <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+        <span class="theme-toggle__text">2 AM mode</span>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -30,13 +36,14 @@
       <div class="hero__copy">
         <p class="eyebrow">a very tiny corner of the internet</p>
         <h1>Happy 15th,<br /><span class="hero__name">Kashvi</span></h1>
-        <p class="hero__sub">Born on December 25th, which means the calendar really said <em>“one gift is enough for you.”</em> We disagree. This one is just yours.</p>
+        <p class="hero__sub">Born on December 25th, which means the calendar really said <em>“one gift is enough for you.”</em> We disagree. There are nine of them behind this door.</p>
         <div class="sticker-row">
           <span class="sticker sticker--lav">christmas-birthday survivor</span>
           <span class="sticker sticker--peach">certified 2 AM resident</span>
           <span class="sticker sticker--mint">chilly potato powered</span>
+          <span class="sticker sticker--pink">katrina in training</span>
         </div>
-        <a class="btn btn--primary" href="#arcade">start the chaos <span aria-hidden="true">↓</span></a>
+        <a class="btn btn--primary" href="#gifts">to the gift shelf <span aria-hidden="true">↓</span></a>
       </div>
 
       <div class="hero__art">
@@ -87,194 +94,101 @@
     <!-- ============ MARQUEE ============ -->
     <div class="marquee" aria-hidden="true">
       <div class="marquee__track">
-        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span>
-        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span>
+        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span><span>katrina kaif</span><span>✦</span><span>kala chashma</span><span>✦</span>
+        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span><span>katrina kaif</span><span>✦</span><span>kala chashma</span><span>✦</span>
       </div>
     </div>
 
-    <!-- ============ ARCADE ============ -->
-    <section id="arcade" class="section">
+    <!-- ============ GIFT SHELF ============ -->
+    <section id="gifts" class="section">
       <header class="section__head">
-        <p class="eyebrow">arcade</p>
-        <h2>Things you can poke</h2>
-        <p>Press everything. Nothing here breaks. Except maybe your height record.</p>
+        <p class="eyebrow">the gift shelf</p>
+        <h2>Nine gifts. One at a time.</h2>
+        <p>The calendar gave you one gift and called it a birthday. We made you nine. Open them in any order, but the last one unlocks when the other eight are open.</p>
       </header>
 
-      <div class="arcade-grid">
-        <!-- Roast dispenser -->
-        <article class="card card--roast">
-          <h3>The Roast Dispenser</h3>
-          <p class="card__hint">Height? Checked. Sleep schedule? Checked. Chilly potato addiction? Checked.</p>
-          <div class="roast-stage">
-            <div class="rabbit-face" aria-hidden="true">🐰</div>
-            <p id="roast-line" class="roast-line" aria-live="polite">Tap the button. I have opinions.</p>
-          </div>
-          <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
-          <p class="micro">roasts served: <span id="roast-count">0</span></p>
-        </article>
-
-        <!-- Height court -->
-        <article class="card card--court">
-          <h3>Height Court™</h3>
-          <p class="card__hint">Official dispute resolution. The button knows the truth.</p>
-          <div class="court-stage" id="court-stage">
-            <button id="tall-btn" class="tall-btn" type="button">I AM TALLER</button>
-            <p id="court-log" class="court-log" aria-live="polite">press it. i dare you.</p>
-            <div id="certificate" class="certificate" hidden>
-              <p class="certificate__kicker">official document · do not laminate</p>
-              <h4>Height Certificate</h4>
-              <p class="certificate__name">Kashvi</p>
-              <p>Status: <strong>SMOL</strong> (scientifically)</p>
-              <p class="certificate__fine">Issued by The Rabbit, a drawing, who is still taller than you. Valid forever. Non-transferable. Non-negotiable.</p>
-              <span class="certificate__stamp">SMOL ✓</span>
-            </div>
-          </div>
-        </article>
+      <div class="shelf-bar">
+        <p id="shelf-progress" class="shelf-bar__text">0 of 8 opened</p>
+        <div class="shelf-bar__track" aria-hidden="true"><span id="shelf-fill" class="shelf-bar__fill"></span></div>
       </div>
-    </section>
 
-    <!-- ============ GAME ============ -->
-    <section id="game" class="section">
-      <header class="section__head">
-        <p class="eyebrow">mini game</p>
-        <h2>Chilly Potato Catch</h2>
-        <p>30 seconds. Feed the rabbit. Dodge the broccoli. The broccoli is personal.</p>
-      </header>
+      <div class="gift-grid" id="gift-grid">
+        <button class="gift" data-gift="roast" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">01</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">The Roast Dispenser</span>
+          <span class="gift__tease">height, sleep, snacks</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
 
-      <div class="game">
-        <div class="game__hud">
-          <span>score <strong id="game-score">0</strong></span>
-          <span>time <strong id="game-time">30</strong>s</span>
-          <span>best <strong id="game-best">0</strong></span>
-        </div>
-        <div class="game__stage">
-          <canvas id="game-canvas" aria-label="Chilly potato catching mini game"></canvas>
-          <div id="game-overlay" class="game__overlay">
-            <p id="game-overlay-title" class="game__overlay-title">ready?</p>
-            <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
-            <button id="game-start" class="btn btn--primary" type="button">start catching</button>
-          </div>
-        </div>
-        <p class="micro">move with your finger, mouse, or arrow keys · nothing is stored except your high score</p>
-      </div>
-    </section>
+        <button class="gift" data-gift="court" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">02</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">Height Court™</span>
+          <span class="gift__tease">official. legal. smol.</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
 
-    <!-- ============ PLAYLIST ============ -->
-    <section id="playlist" class="section">
-      <header class="section__head">
-        <p class="eyebrow">playlist</p>
-        <h2>Chatpate songs for a chatpate person</h2>
-        <p>Same energy as you: loud, fun, and impossible to get out of my head. Links open on YouTube because I have zero budget and no DJ license.</p>
-      </header>
-      <ol id="song-list" class="song-list"></ol>
-    </section>
+        <button class="gift" data-gift="game" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">03</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">Chilly Potato Catch</span>
+          <span class="gift__tease">30 seconds of chaos</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
 
-    <!-- ============ COUPONS ============ -->
-    <section id="coupons" class="section">
-      <header class="section__head">
-        <p class="eyebrow">coupon book</p>
-        <h2>No expiry. Almost no conditions.</h2>
-        <p>Tap to claim. Claims are permanent. Redeem by sending me a screenshot with your best “please” face.</p>
-      </header>
+        <button class="gift" data-gift="katrina" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">04</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">The Katrina Booth</span>
+          <span class="gift__tease">your bollywood entrance</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
 
-      <div class="coupon-grid">
-        <button class="coupon" data-id="chilly" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">chilly potato plate</span>
-          <span class="coupon__fine">no sharing. no negotiation.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        <button class="gift" data-gift="kit" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">05</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">The 2 AM Kit</span>
+          <span class="gift__tease">focus timer, list, breathing</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
-        <button class="coupon" data-id="call" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">late-night call</span>
-          <span class="coupon__fine">I listen to your entire drama. No skipping.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+
+        <button class="gift" data-gift="playlist" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">06</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">Chatpate Songs</span>
+          <span class="gift__tease">nine tracks, ranked by spice</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
-        <button class="coupon" data-id="roast" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">roast immunity pass</span>
-          <span class="coupon__fine">24 hours with zero height jokes. Use wisely.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+
+        <button class="gift" data-gift="coupons" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">07</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">The Coupon Book</span>
+          <span class="gift__tease">chilly potato, calls, immunity</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
-        <button class="coupon" data-id="homework" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">homework rescue</span>
-          <span class="coupon__fine">Emergency only. I will complain the whole time.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+
+        <button class="gift" data-gift="notes" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">08</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">Open When…</span>
+          <span class="gift__tease">three notes for three moods</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
-        <button class="coupon" data-id="movie" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">movie night, your pick</span>
-          <span class="coupon__fine">I will pretend to like it. Professionally.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-        </button>
-        <button class="coupon" data-id="metro" type="button" aria-pressed="false">
-          <span class="coupon__kicker">good for one</span>
-          <span class="coupon__title">Delhi metro ride</span>
-          <span class="coupon__fine">I carry the bags. You complain about the crowd.</span>
-          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+
+        <button class="gift gift--final is-locked" data-gift="letter" type="button" aria-haspopup="dialog" disabled aria-describedby="final-hint">
+          <span class="gift__tag">the last one</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__meta">
+            <span class="gift__label">The Last Gift</span>
+            <span class="gift__tease" id="final-hint">unlocks when the other eight are open</span>
+          </span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
       </div>
-    </section>
 
-    <!-- ============ OPEN-WHEN NOTES ============ -->
-    <section id="notes" class="section">
-      <header class="section__head">
-        <p class="eyebrow">3 AM stash</p>
-        <h2>Open when…</h2>
-        <p>Three tiny notes for three tiny moods. The rabbit is the wax seal. Obviously.</p>
-      </header>
-
-      <div class="notes-grid">
-        <article class="note">
-          <button class="note__toggle" type="button" aria-expanded="false">
-            <span class="note__label">open when</span>
-            <span class="note__title">it's 3 AM and you can't sleep</span>
-            <span class="note__seal" aria-hidden="true">🐰</span>
-          </button>
-          <div class="note__body">
-            <div><p>Hi, gremlin. Drink some water. The reels will still be there tomorrow. The rabbit believes in you. Now go to sleep, or at least lie down dramatically.</p></div>
-          </div>
-        </article>
-
-        <article class="note">
-          <button class="note__toggle" type="button" aria-expanded="false">
-            <span class="note__label">open when</span>
-            <span class="note__title">everything feels like too much</span>
-            <span class="note__seal" aria-hidden="true">🐰</span>
-          </button>
-          <div class="note__body">
-            <div><p>You once remembered a random thing I said weeks later. Your brain is a menace, in the best way. One page at a time. I'm one text away, even if I reply slowly.</p></div>
-          </div>
-        </article>
-
-        <article class="note">
-          <button class="note__toggle" type="button" aria-expanded="false">
-            <span class="note__label">open when</span>
-            <span class="note__title">you miss chilly potato</span>
-            <span class="note__seal" aria-hidden="true">🐰</span>
-          </button>
-          <div class="note__body">
-            <div><p>Same. This note is legally a plate of chilly potato. Also, I'm around. That's the whole note.</p></div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- ============ LETTER ============ -->
-    <section id="letter" class="section">
-      <div class="letter">
-        <p class="letter__kicker">last thing, promise</p>
-        <h2>Kashvi,</h2>
-        <p>you're 15 now. which is wild, because you still laugh like you're 7 and you argue about height like you're 5.</p>
-        <p>i made this instead of buying something, partly because i have 0 rupees and partly because anything from a shop would've been boring. you're not boring.</p>
-        <p>thank you for being the friend who replies at 2 AM, who remembers the tiny things, and who calls me small even though we both know the truth. (we do not both know the truth.)</p>
-        <p>i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
-        <p>and PS: my birthday is tomorrow, so you have to be nice to me today AND tomorrow. that's the rule.</p>
-        <p class="letter__sign">from your friend (the taller one)</p>
-        <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
-        <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. 🥔</p>
-      </div>
+      <p class="micro shelf-note">your progress is saved on this device, so you can come back at 2 AM and continue.</p>
     </section>
   </main>
 
@@ -314,6 +228,340 @@
     <p class="footer__line">made with 0 rupees, too many late nights, and one very serious GitHub repo · Delhi, India</p>
     <p class="footer__line footer__line--mini">PS: happy birthday to me tomorrow 🐰</p>
   </footer>
+
+  <!-- =========================================================
+       GIFT DIALOGS · one at a time
+       ========================================================= -->
+
+  <!-- 01 · roast -->
+  <dialog class="gift-dialog" id="gift-roast" aria-labelledby="gift-roast-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 01 · open carefully</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-roast-title" class="gift-dialog__title">The Roast Dispenser</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Height? Checked. Sleep schedule? Checked. Chilly potato addiction? Checked.</p>
+        <div class="roast-stage">
+          <div class="rabbit-face" aria-hidden="true">🐰</div>
+          <p id="roast-line" class="roast-line" aria-live="polite">Tap the button. I have opinions.</p>
+        </div>
+        <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
+        <p class="micro">roasts served: <span id="roast-count">0</span></p>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 02 · height court -->
+  <dialog class="gift-dialog" id="gift-court" aria-labelledby="gift-court-title">
+    <div class="confetti-layer" aria-hidden="true"></div>
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 02 · legally binding</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-court-title" class="gift-dialog__title">Height Court™</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Official dispute resolution. The button knows the truth.</p>
+        <div class="court-stage" id="court-stage">
+          <button id="tall-btn" class="tall-btn" type="button">I AM TALLER</button>
+          <p id="court-log" class="court-log" aria-live="polite">press it. i dare you.</p>
+          <div id="certificate" class="certificate" hidden>
+            <p class="certificate__kicker">official document · do not laminate</p>
+            <h4>Height Certificate</h4>
+            <p class="certificate__name">Kashvi</p>
+            <p>Status: <strong>SMOL</strong> (scientifically)</p>
+            <p class="certificate__fine">Issued by The Rabbit, a drawing, who is still taller than you. Valid forever. Non-transferable. Non-negotiable.</p>
+            <span class="certificate__stamp">SMOL ✓</span>
+          </div>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 03 · game -->
+  <dialog class="gift-dialog" id="gift-game" aria-labelledby="gift-game-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 03 · arcade rules</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-game-title" class="gift-dialog__title">Chilly Potato Catch</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">30 seconds. Feed the rabbit. Dodge the broccoli. The broccoli is personal.</p>
+        <div class="game">
+          <div class="game__hud">
+            <span>score <strong id="game-score">0</strong></span>
+            <span>time <strong id="game-time">30</strong>s</span>
+            <span>best <strong id="game-best">0</strong></span>
+          </div>
+          <div class="game__stage">
+            <canvas id="game-canvas" aria-label="Chilly potato catching mini game"></canvas>
+            <div id="game-overlay" class="game__overlay">
+              <p id="game-overlay-title" class="game__overlay-title">ready?</p>
+              <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
+              <button id="game-start" class="btn btn--primary" type="button">start catching</button>
+            </div>
+          </div>
+          <p class="micro">move with your finger, mouse, or arrow keys · only your high score is saved</p>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 04 · katrina -->
+  <dialog class="gift-dialog" id="gift-katrina" aria-labelledby="gift-katrina-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 04 · lights, camera, you</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-katrina-title" class="gift-dialog__title">The Katrina Booth</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">You want to be Katrina Kaif. Every star needs an entrance. Roll yours.</p>
+        <div id="katrina-stage" class="katrina__stage">
+          <div class="katrina__petals" id="katrina-petals" aria-hidden="true"></div>
+          <p class="katrina__presents">shri shri presents</p>
+          <p class="katrina__name">Kashvi Kaif</p>
+          <p id="katrina-film" class="katrina__film">in “Chilly Potato Ki Jawaani”</p>
+          <p class="katrina__cast" aria-hidden="true">💃 🌹 🐰 ✨</p>
+        </div>
+        <p id="katrina-caption" class="katrina__caption" aria-live="polite">a dramatic entrance awaits.</p>
+        <button id="katrina-btn" class="btn btn--primary" type="button">roll my entrance 🎬</button>
+        <p class="micro">each roll is a brand-new fake film. screenshots encouraged.</p>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 05 · 2 AM kit -->
+  <dialog class="gift-dialog" id="gift-kit" aria-labelledby="gift-kit-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 05 · actually useful</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-kit-title" class="gift-dialog__title">The 2 AM Kit</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">For the nights you're actually awake. The rabbit supervises.</p>
+        <div class="kit">
+          <div class="kit__timer">
+            <div class="timer">
+              <svg class="timer__ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="timer__track" cx="60" cy="60" r="52" />
+                <circle id="timer-progress" class="timer__progress" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="timer__face">
+                <span id="timer-display">25:00</span>
+                <span id="timer-mode" class="timer__mode">focus</span>
+              </div>
+            </div>
+            <div class="kit__controls">
+              <button id="timer-toggle" class="btn btn--dark" type="button">start focus</button>
+              <button id="timer-reset" class="btn btn--ghost" type="button">reset</button>
+            </div>
+            <p id="timer-hint" class="micro">25 min focus · 5 min break · rabbit supervises.</p>
+          </div>
+
+          <div class="kit__todo">
+            <h4>the 2 AM list</h4>
+            <p class="micro">one thing at a time. saved on this device.</p>
+            <form id="todo-form" class="todo-form">
+              <input id="todo-input" type="text" maxlength="80" placeholder="one thing I actually need to do" autocomplete="off" aria-label="New to-do" />
+              <button class="btn btn--primary" type="submit">add</button>
+            </form>
+            <ul id="todo-list" class="todo-list"></ul>
+            <p id="todo-empty" class="micro">nothing here. suspicious. add something.</p>
+          </div>
+        </div>
+
+        <div class="breathe">
+          <button id="breathe-btn" class="btn btn--ghost" type="button">stressed? breathe with the rabbit</button>
+          <div id="breathe-demo" class="breathe__demo" hidden>
+            <span id="breathe-circle" class="breathe__circle" aria-hidden="true"></span>
+            <span id="breathe-text" class="breathe__text" aria-live="polite">breathe in…</span>
+          </div>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 06 · playlist -->
+  <dialog class="gift-dialog" id="gift-playlist" aria-labelledby="gift-playlist-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 06 · volume up</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-playlist-title" class="gift-dialog__title">Chatpate Songs</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Same energy as you: loud, fun, and impossible to get out of my head. Links open on YouTube because I have zero budget and no DJ license.</p>
+        <ol id="song-list" class="song-list"></ol>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 07 · coupons -->
+  <dialog class="gift-dialog" id="gift-coupons" aria-labelledby="gift-coupons-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 07 · no take-backs</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-coupons-title" class="gift-dialog__title">The Coupon Book</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Tap to claim. Claims are permanent. Redeem by sending me a screenshot with your best “please” face.</p>
+        <div class="coupon-grid">
+          <button class="coupon" data-id="chilly" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">chilly potato plate</span>
+            <span class="coupon__fine">no sharing. no negotiation.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+          <button class="coupon" data-id="call" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">late-night call</span>
+            <span class="coupon__fine">I listen to your entire drama. No skipping.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+          <button class="coupon" data-id="roast" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">roast immunity pass</span>
+            <span class="coupon__fine">24 hours with zero height jokes. Use wisely.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+          <button class="coupon" data-id="homework" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">homework rescue</span>
+            <span class="coupon__fine">Emergency only. I will complain the whole time.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+          <button class="coupon" data-id="movie" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">movie night, your pick</span>
+            <span class="coupon__fine">I will pretend to like it. Professionally.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+          <button class="coupon" data-id="metro" type="button" aria-pressed="false">
+            <span class="coupon__kicker">good for one</span>
+            <span class="coupon__title">Delhi metro ride</span>
+            <span class="coupon__fine">I carry the bags. You complain about the crowd.</span>
+            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+          </button>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 08 · open when -->
+  <dialog class="gift-dialog" id="gift-notes" aria-labelledby="gift-notes-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 08 · save for later</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-notes-title" class="gift-dialog__title">Open When…</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Three tiny notes for three tiny moods. The rabbit is the wax seal. Obviously.</p>
+        <div class="notes-grid">
+          <article class="note">
+            <button class="note__toggle" type="button" aria-expanded="false">
+              <span class="note__label">open when</span>
+              <span class="note__title">it's 3 AM and you can't sleep</span>
+              <span class="note__seal" aria-hidden="true">🐰</span>
+            </button>
+            <div class="note__body">
+              <div><p>Hi, gremlin. Drink some water. The reels will still be there tomorrow. The rabbit believes in you. Now go to sleep, or at least lie down dramatically.</p></div>
+            </div>
+          </article>
+
+          <article class="note">
+            <button class="note__toggle" type="button" aria-expanded="false">
+              <span class="note__label">open when</span>
+              <span class="note__title">everything feels like too much</span>
+              <span class="note__seal" aria-hidden="true">🐰</span>
+            </button>
+            <div class="note__body">
+              <div><p>You once remembered a random thing I said weeks later. Your brain is a menace, in the best way. One page at a time. I'm one text away, even if I reply slowly.</p></div>
+            </div>
+          </article>
+
+          <article class="note">
+            <button class="note__toggle" type="button" aria-expanded="false">
+              <span class="note__label">open when</span>
+              <span class="note__title">you miss chilly potato</span>
+              <span class="note__seal" aria-hidden="true">🐰</span>
+            </button>
+            <div class="note__body">
+              <div><p>Same. This note is legally a plate of chilly potato. Also, I'm around. That's the whole note.</p></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 09 · the letter (final) -->
+  <dialog class="gift-dialog" id="gift-letter" aria-labelledby="gift-letter-title">
+    <div class="confetti-layer" aria-hidden="true"></div>
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">the last gift · you made it</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-letter-title" class="gift-dialog__title">The Last Gift</h2>
+      <div class="gift-dialog__body">
+        <div class="letter-body">
+          <p class="letter__kicker">last thing, promise</p>
+          <h2>Kashvi,</h2>
+          <p>you're 15 now. which is wild, because you still laugh like you're 7 and you argue about height like you're 5.</p>
+          <p>i made this instead of buying something, partly because i have 0 rupees and partly because anything from a shop would've been boring. you're not boring.</p>
+          <p>thank you for being the friend who replies at 2 AM, who remembers the tiny things, and who calls me small even though we both know the truth. (we do not both know the truth.)</p>
+          <p>you said you want to be Katrina Kaif. honestly? she should be lucky to play you. your entrance is already better.</p>
+          <p>there's a focus timer in here too, because you stay up late anyway. might as well make it count. and i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
+          <p>and PS: my birthday is tomorrow, so you have to be nice to me today AND tomorrow. that's the rule.</p>
+          <p class="letter__sign">from your friend (the taller one)</p>
+          <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
+          <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. 🥔</p>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+      </footer>
+    </div>
+  </dialog>
 
   <script src="script.js"></script>
 </body>

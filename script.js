@@ -15,27 +15,83 @@ const store = {
   },
 };
 
-const CONFETTI_BITS = ['💜', '🥔', '⭐', '🌸', '🐰', '✨'];
+/* ---------- tiny synth (no audio files, no budget) ---------- */
+const sfx = (() => {
+  let ctx = null;
+  let muted = store.get('kashvi-muted') === '1';
 
-function burstConfetti(count = 30) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const layer = $('#confetti-layer');
-  if (!layer) return;
+  const audio = () => {
+    if (muted) return null;
+    try {
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch { return null; }
+  };
 
-  for (let i = 0; i < count; i++) {
-    const bit = document.createElement('span');
-    bit.className = 'confetti';
-    bit.textContent = pick(CONFETTI_BITS);
-    bit.style.left = rand(0, 100).toFixed(1) + 'vw';
-    bit.style.setProperty('--x', rand(-70, 70).toFixed(0) + 'px');
-    bit.style.setProperty('--r', rand(-360, 360).toFixed(0) + 'deg');
-    bit.style.animationDelay = rand(0, .35).toFixed(2) + 's';
-    bit.style.animationDuration = rand(2.2, 3.4).toFixed(2) + 's';
-    bit.style.fontSize = rand(.8, 1.5).toFixed(2) + 'rem';
-    layer.append(bit);
-    bit.addEventListener('animationend', () => bit.remove(), { once: true });
-  }
-}
+  const tone = (freq, dur, type = 'sine', gain = .05, slide = 0) => {
+    const ac = audio();
+    if (!ac) return;
+    const osc = ac.createOscillator();
+    const amp = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ac.currentTime);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), ac.currentTime + dur);
+    amp.gain.setValueAtTime(gain, ac.currentTime);
+    amp.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
+    osc.connect(amp).connect(ac.destination);
+    osc.start();
+    osc.stop(ac.currentTime + dur);
+  };
+
+  return {
+    pop() { tone(rand(480, 560), .09, 'triangle', .05, 160); },
+    blip() { tone(rand(300, 340), .06, 'square', .022, -60); },
+    unwrap() {
+      tone(300, .07, 'square', .03, -80);
+      window.setTimeout(() => tone(560, .12, 'triangle', .05, 180), 110);
+    },
+    catch(points) {
+      tone(points > 0 ? 620 + points * 60 : 180, .1, 'triangle', .05, points > 0 ? 220 : -80);
+    },
+    sparkle() {
+      tone(880, .12, 'sine', .04, 300);
+      window.setTimeout(() => tone(1320, .16, 'sine', .035, 200), 90);
+    },
+    chime() {
+      [523, 659, 784].forEach((f, i) => window.setTimeout(() => tone(f, .3, 'sine', .04), i * 140));
+    },
+    isMuted() { return muted; },
+    toggle() {
+      muted = !muted;
+      store.set('kashvi-muted', muted ? '1' : '0');
+      return muted;
+    },
+  };
+})();
+
+/* ---------- sound toggle ---------- */
+(() => {
+  const btn = $('#sound-toggle');
+  if (!btn) return;
+  const icon = $('#sound-icon');
+  const label = $('#sound-text');
+
+  const sync = () => {
+    const muted = sfx.isMuted();
+    icon.textContent = muted ? '🔇' : '🔊';
+    label.textContent = muted ? 'sound off' : 'sound on';
+    btn.setAttribute('aria-pressed', String(!muted));
+    btn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
+  };
+
+  btn.addEventListener('click', () => {
+    sfx.toggle();
+    sync();
+    if (!sfx.isMuted()) sfx.pop();
+  });
+  sync();
+})();
 
 /* ---------- theme: defaults to 2 AM mode because she's awake anyway ---------- */
 (() => {
@@ -80,6 +136,29 @@ function burstConfetti(count = 30) {
   layer.append(frag);
 })();
 
+/* ---------- confetti ---------- */
+const CONFETTI_BITS = ['💜', '🥔', '⭐', '🌸', '🐰', '✨'];
+
+function burstConfetti(count = 30) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.querySelector('dialog[open] .confetti-layer') || $('#confetti-layer');
+  if (!layer) return;
+
+  for (let i = 0; i < count; i++) {
+    const bit = document.createElement('span');
+    bit.className = 'confetti';
+    bit.textContent = pick(CONFETTI_BITS);
+    bit.style.left = rand(0, 100).toFixed(1) + 'vw';
+    bit.style.setProperty('--x', rand(-70, 70).toFixed(0) + 'px');
+    bit.style.setProperty('--r', rand(-360, 360).toFixed(0) + 'deg');
+    bit.style.animationDelay = rand(0, .35).toFixed(2) + 's';
+    bit.style.animationDuration = rand(2.2, 3.4).toFixed(2) + 's';
+    bit.style.fontSize = rand(.8, 1.5).toFixed(2) + 'rem';
+    layer.append(bit);
+    bit.addEventListener('animationend', () => bit.remove(), { once: true });
+  }
+}
+
 /* ---------- the rabbit says things ---------- */
 (() => {
   const btn = $('#rabbit-tap');
@@ -91,9 +170,10 @@ function burstConfetti(count = 30) {
     'she stays up late. i respect it.',
     "chilly potato? don't mind if i do.",
     'this is a lot of lavender. perfect.',
-    'pssst. scroll down. there is a game.',
+    'nine gifts. i wrapped all of them. badly.',
     'delhi traffic could never catch me. i hop.',
     'i was told there would be carrots.',
+    'katrina would love this shelf.',
   ];
   let i = 0;
 
@@ -103,7 +183,84 @@ function burstConfetti(count = 30) {
     bubble.classList.remove('pop');
     void bubble.offsetWidth;
     bubble.classList.add('pop');
+    sfx.pop();
   });
+})();
+
+/* ---------- gift shelf: one thing at a time ---------- */
+(() => {
+  const gifts = $$('.gift');
+  const finalGift = $('.gift--final');
+  const finalHint = $('#final-hint');
+  const progress = $('#shelf-progress');
+  const fill = $('#shelf-fill');
+  if (!gifts.length || !finalGift) return;
+
+  const KEY = 'kashvi-opened';
+  let opened = new Set();
+  try { opened = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { opened = new Set(); }
+
+  const regular = gifts.filter(g => !g.classList.contains('gift--final'));
+  const total = regular.length;
+  const dialogFor = id => document.getElementById('gift-' + id);
+
+  const update = () => {
+    const count = regular.filter(g => opened.has(g.dataset.gift)).length;
+    progress.textContent = `${count} of ${total} opened`;
+    fill.style.width = `${(count / total) * 100}%`;
+    gifts.forEach(g => g.classList.toggle('is-opened', opened.has(g.dataset.gift)));
+
+    const unlocked = count >= total;
+    finalGift.disabled = !unlocked;
+    finalGift.classList.toggle('is-locked', !unlocked);
+    finalHint.textContent = unlocked ? 'unlocked. open it.' : 'unlocks when the other eight are open';
+  };
+
+  const openGift = id => {
+    if (id === 'letter' && finalGift.disabled) return;
+    const dialog = dialogFor(id);
+    if (!dialog) return;
+
+    dialog.showModal();
+    if (!opened.has(id)) {
+      opened.add(id);
+      store.set(KEY, JSON.stringify([...opened]));
+      sfx.unwrap();
+    }
+    update();
+    window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
+  };
+
+  gifts.forEach(gift => gift.addEventListener('click', () => openGift(gift.dataset.gift)));
+
+  $$('.gift-dialog').forEach(dialog => {
+    dialog.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => dialog.close());
+    });
+
+    // click the backdrop to close
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    const next = dialog.querySelector('[data-next]');
+    if (next) {
+      next.addEventListener('click', () => {
+        const current = dialog.id.replace('gift-', '');
+        const ids = gifts.map(g => g.dataset.gift);
+        const start = ids.indexOf(current);
+        const ordered = [...ids.slice(start + 1), ...ids.slice(0, start + 1)];
+        const nextId = ordered.find(id => {
+          if (id === 'letter') return !finalGift.disabled && !opened.has('letter');
+          return !opened.has(id);
+        });
+        dialog.close();
+        if (nextId) window.setTimeout(() => openGift(nextId), 240);
+      });
+    }
+  });
+
+  update();
 })();
 
 /* ---------- roast dispenser ---------- */
@@ -156,6 +313,7 @@ const ROASTS = [
 
     served++;
     if (count) count.textContent = served;
+    sfx.pop();
   });
 })();
 
@@ -199,6 +357,7 @@ const ROASTS = [
     cert.hidden = false;
     cert.classList.add('pop');
     burstConfetti(24);
+    sfx.sparkle();
   };
 
   const evade = event => {
@@ -219,6 +378,7 @@ const ROASTS = [
 
     log.textContent = lines[attempts - 1] || lines[lines.length - 1];
     place();
+    sfx.blip();
   };
 
   btn.addEventListener('mouseenter', evade);
@@ -259,6 +419,7 @@ const ROASTS = [
   let targetX = 0;
   let items = [];
   let floats = [];
+  let particles = [];
   let score = 0;
   let timeLeft = DURATION;
   let elapsed = 0;
@@ -373,6 +534,15 @@ const ROASTS = [
 
     drawRabbit(rabbitX);
 
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
     for (const f of floats) {
       ctx.globalAlpha = Math.max(0, f.life);
       ctx.fillStyle = f.color;
@@ -384,14 +554,20 @@ const ROASTS = [
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
+    const wasHidden = W < 10;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     W = rect.width;
     H = rect.height;
-    rabbitX = Math.min(Math.max(rabbitX || W / 2, 30), W - 30);
-    targetX = Math.min(Math.max(targetX || W / 2, 30), W - 30);
+    if (wasHidden) {
+      rabbitX = W / 2;
+      targetX = W / 2;
+    } else {
+      rabbitX = Math.min(Math.max(rabbitX, 30), Math.max(30, W - 30));
+      targetX = Math.min(Math.max(targetX, 30), Math.max(30, W - 30));
+    }
     render();
   }
 
@@ -403,6 +579,12 @@ const ROASTS = [
       color: type.points > 0 ? type.color : '#C25B5B',
       life: 1,
     });
+  };
+
+  const spawnParticles = (x, y, color) => {
+    for (let i = 0; i < 6; i++) {
+      particles.push({ x, y, vx: rand(-90, 90), vy: rand(-140, -20), life: 1, color });
+    }
   };
 
   function loop(ts) {
@@ -436,11 +618,26 @@ const ROASTS = [
       const inCatchY = item.y > catchTop && item.y < H - 18;
       if (inCatchY && Math.abs(item.x - rabbitX) < CATCH_ZONE) {
         score = Math.max(0, score + item.type.points);
-        if (hudScore) hudScore.textContent = score;
+        if (hudScore) {
+          hudScore.textContent = score;
+          hudScore.classList.remove('pop');
+          void hudScore.offsetWidth;
+          hudScore.classList.add('pop');
+        }
         addFloat(item.x, item.y - 14, item.type);
+        spawnParticles(item.x, item.y, item.type.color);
+        sfx.catch(item.type.points);
         return false;
       }
       return item.y < H + 34;
+    });
+
+    particles = particles.filter(p => {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 220 * dt;
+      p.life -= dt * 2;
+      return p.life > 0;
     });
 
     floats = floats.filter(f => {
@@ -475,6 +672,7 @@ const ROASTS = [
     spawnIn = 0;
     items = [];
     floats = [];
+    particles = [];
     if (hudScore) hudScore.textContent = '0';
     if (hudTime) hudTime.textContent = String(DURATION);
     overlay.hidden = true;
@@ -494,6 +692,7 @@ const ROASTS = [
     startBtn.textContent = 'play again';
     overlay.hidden = false;
     render();
+    sfx.chime();
   };
 
   const moveTo = clientX => {
@@ -521,11 +720,11 @@ const SONGS = [
   { title: 'Kala Chashma', movie: 'Baar Baar Dekho', spice: 5 },
   { title: 'Badtameez Dil', movie: 'Yeh Jawaani Hai Deewani', spice: 5 },
   { title: 'Nachde Ne Saare', movie: 'Baar Baar Dekho', spice: 5 },
+  { title: 'Chikni Chameli', movie: 'Agneepath', spice: 5 },
   { title: 'Gallan Goodiyaan', movie: 'Dil Dhadakne Do', spice: 4 },
   { title: 'London Thumakda', movie: 'Queen', spice: 4 },
   { title: 'Chammak Challo', movie: 'Ra.One', spice: 4 },
   { title: 'Sadi Gali', movie: 'Tanu Weds Manu', spice: 4 },
-  { title: 'Kesariya', movie: 'Brahmastra', spice: 3 },
   { title: 'Tum Se Hi', movie: 'Jab We Met', spice: 2 },
 ];
 
@@ -570,6 +769,261 @@ const SONGS = [
   }
 })();
 
+/* ---------- katrina booth ---------- */
+(() => {
+  const btn = $('#katrina-btn');
+  const stage = $('#katrina-stage');
+  const film = $('#katrina-film');
+  const caption = $('#katrina-caption');
+  const petals = $('#katrina-petals');
+  if (!btn || !stage) return;
+
+  const FILMS = [
+    'Chilly Potato Ki Jawaani',
+    'Namastey Delhi',
+    '2 AM: Ek Prem Kahani',
+    'Tiger Zinda Hai (But Sleepy)',
+    'Mere Brother Ki Rabbit',
+    'Kala Chashma, Uski Height Nahi',
+    'Dhoom 4: Chilly Potato Drift',
+    'Ajab Entrance Ki Ghazab Kahani',
+    'Sheila Ki Chilly Potato',
+    'Race 4: Running Late Again',
+  ];
+
+  const SCENES = [
+    'you step out of the Delhi metro at 2 AM, wind machine on, chilly potato in hand. the crowd gasps.',
+    'slow motion. rose petals. one rabbit holding your dupatta. cinema.',
+    'you enter the party and the DJ immediately switches to Kala Chashma. as he should.',
+    'a dramatic close-up. one tear. it is actually a chili flake.',
+    'you walk in, trip slightly, recover like a professional. the camera loves you.',
+    'background dancers appear from nowhere. they were waiting behind the sofa.',
+    'the spotlight finds you. the rabbit faints. the credits start early.',
+  ];
+
+  let lastFilm = -1;
+
+  btn.addEventListener('click', () => {
+    let idx;
+    do { idx = Math.floor(Math.random() * FILMS.length); } while (idx === lastFilm && FILMS.length > 1);
+    lastFilm = idx;
+
+    film.textContent = `in “${FILMS[idx]}”`;
+    caption.textContent = pick(SCENES);
+
+    stage.classList.remove('is-rolling');
+    void stage.offsetWidth;
+    stage.classList.add('is-rolling');
+
+    petals.textContent = '';
+    for (let i = 0; i < 14; i++) {
+      const petal = document.createElement('span');
+      petal.textContent = pick(['🌹', '🌸', '✨', '💜', '⭐']);
+      petal.style.left = rand(2, 96).toFixed(1) + '%';
+      petal.style.animationDelay = rand(0, .9).toFixed(2) + 's';
+      petal.style.animationDuration = rand(2.2, 4).toFixed(2) + 's';
+      petal.style.fontSize = rand(.8, 1.4).toFixed(2) + 'rem';
+      petals.append(petal);
+    }
+
+    sfx.sparkle();
+  });
+})();
+
+/* ---------- 2 AM kit: focus timer ---------- */
+(() => {
+  const display = $('#timer-display');
+  const modeEl = $('#timer-mode');
+  const toggle = $('#timer-toggle');
+  const reset = $('#timer-reset');
+  const ring = $('#timer-progress');
+  const hint = $('#timer-hint');
+  if (!display || !ring) return;
+
+  const FOCUS = 25 * 60;
+  const BREAK = 5 * 60;
+  const RADIUS = 52;
+  const CIRC = 2 * Math.PI * RADIUS;
+
+  ring.style.strokeDasharray = String(CIRC);
+
+  let mode = 'focus';
+  let total = FOCUS;
+  let remaining = FOCUS;
+  let ticking = false;
+  let interval = null;
+
+  const render = () => {
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    display.textContent = `${m}:${String(s).padStart(2, '0')}`;
+    modeEl.textContent = mode;
+    ring.style.strokeDashoffset = String(CIRC * (1 - remaining / total));
+    toggle.textContent = ticking ? 'pause' : `start ${mode}`;
+  };
+
+  const setMode = next => {
+    mode = next;
+    total = mode === 'focus' ? FOCUS : BREAK;
+    remaining = total;
+    render();
+  };
+
+  const tick = () => {
+    remaining--;
+    if (remaining <= 0) {
+      const finished = mode;
+      setMode(finished === 'focus' ? 'break' : 'focus');
+      hint.textContent = finished === 'focus'
+        ? 'focus done. stretch, drink water, the rabbit is proud.'
+        : 'break over. one more round?';
+      sfx.chime();
+      return;
+    }
+    render();
+  };
+
+  toggle.addEventListener('click', () => {
+    ticking = !ticking;
+    if (ticking) {
+      interval = window.setInterval(tick, 1000);
+      sfx.blip();
+    } else {
+      window.clearInterval(interval);
+    }
+    render();
+  });
+
+  reset.addEventListener('click', () => {
+    ticking = false;
+    window.clearInterval(interval);
+    hint.textContent = '25 min focus · 5 min break · rabbit supervises.';
+    setMode('focus');
+  });
+
+  render();
+})();
+
+/* ---------- 2 AM kit: the list ---------- */
+(() => {
+  const form = $('#todo-form');
+  const input = $('#todo-input');
+  const list = $('#todo-list');
+  const empty = $('#todo-empty');
+  if (!form || !list) return;
+
+  const KEY = 'kashvi-todos';
+  let todos = [];
+  try { todos = JSON.parse(store.get(KEY) || '[]'); } catch { todos = []; }
+  if (!Array.isArray(todos)) todos = [];
+
+  const save = () => store.set(KEY, JSON.stringify(todos));
+
+  const render = () => {
+    list.textContent = '';
+    todos.forEach((todo, index) => {
+      const li = document.createElement('li');
+      li.className = 'todo' + (todo.done ? ' is-done' : '');
+
+      const label = document.createElement('button');
+      label.type = 'button';
+      label.className = 'todo__label';
+      label.textContent = todo.text;
+      label.addEventListener('click', () => {
+        todos[index].done = !todos[index].done;
+        save();
+        render();
+        sfx.pop();
+      });
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'todo__delete';
+      del.setAttribute('aria-label', `Delete ${todo.text}`);
+      del.textContent = '✕';
+      del.addEventListener('click', () => {
+        todos.splice(index, 1);
+        save();
+        render();
+      });
+
+      li.append(label, del);
+      list.append(li);
+    });
+    empty.hidden = todos.length > 0;
+  };
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    todos.push({ text, done: false });
+    input.value = '';
+    save();
+    render();
+    sfx.pop();
+  });
+
+  render();
+})();
+
+/* ---------- 2 AM kit: breathe ---------- */
+(() => {
+  const btn = $('#breathe-btn');
+  const demo = $('#breathe-demo');
+  const circle = $('#breathe-circle');
+  const text = $('#breathe-text');
+  if (!btn || !demo) return;
+
+  const PHASES = [
+    ['breathe in…', 4000, 1.25],
+    ['hold…', 4000, 1.25],
+    ['breathe out…', 4000, .8],
+    ['hold…', 4000, .8],
+  ];
+
+  let timers = [];
+  let running = false;
+
+  const clearTimers = () => {
+    timers.forEach(window.clearTimeout);
+    timers = [];
+  };
+
+  const stop = () => {
+    running = false;
+    clearTimers();
+    demo.hidden = true;
+    circle.style.transform = 'scale(.8)';
+    text.textContent = 'breathe in…';
+    btn.textContent = 'stressed? breathe with the rabbit';
+  };
+
+  const run = rounds => {
+    let t = 0;
+    for (let round = 0; round < rounds; round++) {
+      for (const [label, duration, scale] of PHASES) {
+        timers.push(window.setTimeout(() => {
+          if (!running) return;
+          text.textContent = label;
+          circle.style.transform = `scale(${scale})`;
+        }, t));
+        t += duration;
+      }
+    }
+    timers.push(window.setTimeout(stop, t));
+  };
+
+  btn.addEventListener('click', () => {
+    if (running) { stop(); return; }
+    running = true;
+    demo.hidden = false;
+    btn.textContent = 'stop breathing';
+    run(2);
+    sfx.blip();
+  });
+})();
+
 /* ---------- coupons ---------- */
 (() => {
   const coupons = $$('.coupon');
@@ -593,6 +1047,7 @@ const SONGS = [
       coupon.classList.add('is-claimed');
       coupon.setAttribute('aria-pressed', 'true');
       store.set('kashvi-coupons', JSON.stringify([...claimedSet]));
+      sfx.pop();
     });
   }
 })();
@@ -604,6 +1059,7 @@ const SONGS = [
       const note = toggle.closest('.note');
       const open = note.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
+      sfx.blip();
     });
   }
 })();
@@ -616,6 +1072,7 @@ const SONGS = [
 
   btn.addEventListener('click', () => {
     burstConfetti(36);
+    sfx.sparkle();
     line.hidden = false;
     line.classList.remove('pop');
     void line.offsetWidth;
