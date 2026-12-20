@@ -104,8 +104,9 @@ const sfx = (() => {
   const setNight = on => {
     body.classList.toggle('night', on);
     toggle.setAttribute('aria-pressed', String(on));
-    icon.textContent = on ? '☀️' : '🌙';
-    label.textContent = on ? 'day mode' : '2 AM mode';
+    icon.textContent = on ? '🌙' : '☀️';
+    label.textContent = on ? '2 AM mode' : 'day mode';
+    toggle.setAttribute('aria-label', on ? 'Switch to day mode' : 'Switch to 2 AM mode');
   };
 
   const saved = store.get('kashvi-theme');
@@ -143,6 +144,7 @@ function burstConfetti(count = 30) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layer = document.querySelector('dialog[open] .confetti-layer') || $('#confetti-layer');
   if (!layer) return;
+  layer.textContent = '';
 
   for (let i = 0; i < count; i++) {
     const bit = document.createElement('span');
@@ -208,7 +210,12 @@ function burstConfetti(count = 30) {
     const count = regular.filter(g => opened.has(g.dataset.gift)).length;
     progress.textContent = `${count} of ${total} opened`;
     fill.style.width = `${(count / total) * 100}%`;
-    gifts.forEach(g => g.classList.toggle('is-opened', opened.has(g.dataset.gift)));
+    gifts.forEach(g => {
+      const isOpened = opened.has(g.dataset.gift);
+      g.classList.toggle('is-opened', isOpened);
+      const badge = g.querySelector('.gift__done');
+      if (badge) badge.toggleAttribute('aria-hidden', !isOpened);
+    });
 
     const unlocked = count >= total;
     finalGift.disabled = !unlocked;
@@ -265,14 +272,14 @@ function burstConfetti(count = 30) {
 
 /* ---------- roast dispenser ---------- */
 const ROASTS = [
-  { text: 'You call me small, but you need a step stool to reach the top shelf of your own life.' },
+  { text: 'You call me small. Bold, from someone who needs a running start for the top shelf.' },
   { text: "You're not short. You're just… concentrated." },
   { text: "The rabbit on this page is a drawing and it's still taller than you." },
   { text: 'Your height has a loading screen.' },
   { text: 'You at 2 AM: "one more reel". You at 9 AM: a documentary about regret.' },
   { text: 'Your sleep schedule is a horror movie with a laugh track.' },
   { text: 'Your blood type is chilly potato.' },
-  { text: "You'd fight a crowd for chilly potato. And lose. Because you're small. Two jokes, one line." },
+  { text: "You'd fight a crowd for chilly potato. And lose. Because you're small." },
   { text: "You're from Delhi, so I know you honk before the light even turns green." },
   { text: 'Delhi traffic moves faster than you in the morning.' },
   { text: 'You type "hmm" and it means fourteen different things. I\'ve learned three.' },
@@ -283,7 +290,7 @@ const ROASTS = [
   { text: "You argue about height like you're not standing on a chair to do it." },
   { text: "You're 15 and already tired. Welcome to the club, the snacks are over there." },
   { text: "One day you'll grow. Emotionally, I mean. Probably." },
-  { text: 'I asked the rabbit to roast you. The rabbit said the Delhi sun already did.' },
+  { text: "I asked the rabbit to roast you. The rabbit said you're his favourite. Traitor." },
   { text: 'Your Spotify Wrapped is one song looping and you call it a personality.' },
   { text: 'You\'re five-foot-something, and the "something" is doing a lot of heavy lifting.' },
   { text: "You're the human version of a chatpata song stuck in my head. In a good way.", sweet: true },
@@ -356,6 +363,7 @@ const ROASTS = [
     log.hidden = true;
     cert.hidden = false;
     cert.classList.add('pop');
+    cert.focus();
     burstConfetti(24);
     sfx.sparkle();
   };
@@ -425,8 +433,10 @@ const ROASTS = [
   let elapsed = 0;
   let spawnIn = 0;
   let playing = false;
+  let rafId = 0;
   let lastTs = 0;
-  let best = Number(store.get('kashvi-best') || 0);
+  const storedBest = Number(store.get('kashvi-best'));
+  let best = Number.isFinite(storedBest) ? storedBest : 0;
 
   if (bestEl) bestEl.textContent = best;
 
@@ -652,7 +662,7 @@ const ROASTS = [
       end();
       return;
     }
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   }
 
   const titleFor = s => {
@@ -677,7 +687,7 @@ const ROASTS = [
     if (hudTime) hudTime.textContent = String(DURATION);
     overlay.hidden = true;
     lastTs = performance.now();
-    requestAnimationFrame(loop);
+    rafId = requestAnimationFrame(loop);
   };
 
   const end = () => {
@@ -688,7 +698,7 @@ const ROASTS = [
       if (bestEl) bestEl.textContent = best;
     }
     overlayTitle.textContent = titleFor(score);
-    overlayText.textContent = `You caught ${score} point${score === 1 ? '' : 's'} of chaos. Best so far: ${best}.`;
+    overlayText.textContent = `You scored ${score} point${score === 1 ? '' : 's'} of chaos. Your best: ${best}.`;
     startBtn.textContent = 'play again';
     overlay.hidden = false;
     render();
@@ -704,13 +714,33 @@ const ROASTS = [
   canvas.addEventListener('pointerdown', e => moveTo(e.clientX));
 
   window.addEventListener('keydown', e => {
-    if (!playing) return;
+    if (!playing || !canvas.closest('dialog')?.open) return;
     if (e.key === 'ArrowLeft') { targetX -= 48; e.preventDefault(); }
     if (e.key === 'ArrowRight') { targetX += 48; e.preventDefault(); }
   });
 
   window.addEventListener('resize', resize);
   startBtn.addEventListener('click', start);
+
+  const gameDialog = canvas.closest('dialog');
+  const resetRound = () => {
+    playing = false;
+    if (rafId) window.cancelAnimationFrame(rafId);
+    rafId = 0;
+    items = [];
+    floats = [];
+    particles = [];
+    score = 0;
+    timeLeft = DURATION;
+    if (hudScore) hudScore.textContent = '0';
+    if (hudTime) hudTime.textContent = String(DURATION);
+    overlayTitle.textContent = 'ready?';
+    overlayText.textContent = '30 seconds. feed the rabbit. dodge the broccoli.';
+    startBtn.textContent = 'start catching';
+    overlay.hidden = false;
+    render();
+  };
+  if (gameDialog) gameDialog.addEventListener('close', resetRound);
 
   resize();
 })();
@@ -873,10 +903,13 @@ const SONGS = [
     remaining--;
     if (remaining <= 0) {
       const finished = mode;
+      window.clearInterval(interval);
+      interval = null;
+      ticking = false;
       setMode(finished === 'focus' ? 'break' : 'focus');
       hint.textContent = finished === 'focus'
-        ? 'focus done. stretch, drink water, the rabbit is proud.'
-        : 'break over. one more round?';
+        ? 'focus done. stretch, drink water. hit start when you want the break.'
+        : 'break over. hit start for another round.';
       sfx.chime();
       return;
     }
@@ -929,6 +962,7 @@ const SONGS = [
       label.type = 'button';
       label.className = 'todo__label';
       label.textContent = todo.text;
+      label.setAttribute('aria-pressed', String(todo.done));
       label.addEventListener('click', () => {
         todos[index].done = !todos[index].done;
         save();
@@ -1018,7 +1052,7 @@ const SONGS = [
     if (running) { stop(); return; }
     running = true;
     demo.hidden = false;
-    btn.textContent = 'stop breathing';
+    btn.textContent = 'stop the exercise';
     run(2);
     sfx.blip();
   });
@@ -1039,6 +1073,7 @@ const SONGS = [
     if (claimedSet.has(id)) {
       coupon.classList.add('is-claimed');
       coupon.setAttribute('aria-pressed', 'true');
+      coupon.setAttribute('aria-disabled', 'true');
     }
 
     coupon.addEventListener('click', () => {
@@ -1046,6 +1081,7 @@ const SONGS = [
       claimedSet.add(id);
       coupon.classList.add('is-claimed');
       coupon.setAttribute('aria-pressed', 'true');
+      coupon.setAttribute('aria-disabled', 'true');
       store.set('kashvi-coupons', JSON.stringify([...claimedSet]));
       sfx.pop();
     });
@@ -1054,14 +1090,22 @@ const SONGS = [
 
 /* ---------- open-when notes ---------- */
 (() => {
-  for (const toggle of $$('.note__toggle')) {
+  $$('.note').forEach((note, index) => {
+    const toggle = note.querySelector('.note__toggle');
+    const body = note.querySelector('.note__body');
+    if (!toggle || !body) return;
+
+    body.id = body.id || `note-body-${index + 1}`;
+    toggle.setAttribute('aria-controls', body.id);
+    body.inert = true;
+
     toggle.addEventListener('click', () => {
-      const note = toggle.closest('.note');
       const open = note.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
+      body.inert = !open;
       sfx.blip();
     });
-  }
+  });
 })();
 
 /* ---------- the last button ---------- */
