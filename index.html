@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy 15th, Kashvi 🐰</title>
+  <meta name="description" content="A tiny birthday website for Kashvi: rabbit-approved, lavender-certified, chilly-potato-powered." />
+  <meta name="theme-color" content="#F7F1FA" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <span class="topbar__tag">for kashvi · 25.12</span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+      <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+      <span class="theme-toggle__text">2 AM mode</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">a very tiny corner of the internet</p>
+        <h1>Happy 15th,<br /><span class="hero__name">Kashvi</span></h1>
+        <p class="hero__sub">Born on December 25th, which means the calendar really said <em>“one gift is enough for you.”</em> We disagree. This one is just yours.</p>
+        <div class="sticker-row">
+          <span class="sticker sticker--lav">christmas-birthday survivor</span>
+          <span class="sticker sticker--peach">certified 2 AM resident</span>
+          <span class="sticker sticker--mint">chilly potato powered</span>
+        </div>
+        <a class="btn btn--primary" href="#arcade">start the chaos <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="hero__art">
+        <p id="rabbit-bubble" class="rabbit-bubble" aria-live="polite">tap the rabbit. it has opinions.</p>
+        <button id="rabbit-tap" class="rabbit-btn" type="button" aria-label="Tap the rabbit for a random line">
+          <svg class="rabbit" viewBox="0 0 240 280" role="img" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="rabbit-fur" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F5EFFF" />
+                <stop offset="1" stop-color="#DDD0F3" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="120" cy="260" rx="80" ry="13" fill="#2B2140" opacity=".08" />
+            <g class="rabbit__ear rabbit__ear--left">
+              <ellipse cx="86" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(-10 86 82)" />
+              <ellipse cx="86" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(-10 86 86)" />
+            </g>
+            <g class="rabbit__ear rabbit__ear--right">
+              <ellipse cx="154" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(10 154 82)" />
+              <ellipse cx="154" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(10 154 86)" />
+            </g>
+            <ellipse cx="120" cy="172" rx="66" ry="56" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="82" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
+            <ellipse cx="158" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
+            <g class="rabbit__eyes">
+              <circle cx="98" cy="166" r="5.5" fill="#3A2D55" />
+              <circle cx="142" cy="166" r="5.5" fill="#3A2D55" />
+              <circle cx="96" cy="164" r="1.8" fill="#fff" />
+              <circle cx="140" cy="164" r="1.8" fill="#fff" />
+            </g>
+            <path d="M120 178 l-5 5 h10 z" fill="#E88BB0" />
+            <path d="M120 183 q0 7 -8 8 M120 183 q0 7 8 8" stroke="#3A2D55" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <path d="M92 188 h-22 M92 196 l-20 4 M148 188 h22 M148 196 l20 4" stroke="#3A2D55" stroke-width="2" opacity=".5" stroke-linecap="round" />
+            <ellipse cx="78" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="162" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+            <g class="rabbit__cake">
+              <rect x="96" y="226" width="48" height="28" rx="6" fill="#FFD9C7" stroke="#3A2D55" stroke-width="3" />
+              <rect x="96" y="234" width="48" height="8" fill="#F7C8DC" />
+              <rect x="117" y="210" width="6" height="16" rx="3" fill="#8C6AC4" />
+              <path class="flame" d="M120 199 q5 6 0 11 q-5 -5 0 -11" fill="#FFB347" />
+            </g>
+          </svg>
+        </button>
+        <p class="hero__scribble">this rabbit is 6'2" (in spirit)</p>
+      </div>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span>
+        <span>chilly potato</span><span>✦</span><span>lavender</span><span>✦</span><span>delhi</span><span>✦</span><span>2 a.m.</span><span>✦</span><span>rabbit</span><span>✦</span><span>chatpate songs</span><span>✦</span>
+      </div>
+    </div>
+
+    <!-- ============ ARCADE ============ -->
+    <section id="arcade" class="section">
+      <header class="section__head">
+        <p class="eyebrow">arcade</p>
+        <h2>Things you can poke</h2>
+        <p>Press everything. Nothing here breaks. Except maybe your height record.</p>
+      </header>
+
+      <div class="arcade-grid">
+        <!-- Roast dispenser -->
+        <article class="card card--roast">
+          <h3>The Roast Dispenser</h3>
+          <p class="card__hint">Height? Checked. Sleep schedule? Checked. Chilly potato addiction? Checked.</p>
+          <div class="roast-stage">
+            <div class="rabbit-face" aria-hidden="true">🐰</div>
+            <p id="roast-line" class="roast-line" aria-live="polite">Tap the button. I have opinions.</p>
+          </div>
+          <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
+          <p class="micro">roasts served: <span id="roast-count">0</span></p>
+        </article>
+
+        <!-- Height court -->
+        <article class="card card--court">
+          <h3>Height Court™</h3>
+          <p class="card__hint">Official dispute resolution. The button knows the truth.</p>
+          <div class="court-stage" id="court-stage">
+            <button id="tall-btn" class="tall-btn" type="button">I AM TALLER</button>
+            <p id="court-log" class="court-log" aria-live="polite">press it. i dare you.</p>
+            <div id="certificate" class="certificate" hidden>
+              <p class="certificate__kicker">official document · do not laminate</p>
+              <h4>Height Certificate</h4>
+              <p class="certificate__name">Kashvi</p>
+              <p>Status: <strong>SMOL</strong> (scientifically)</p>
+              <p class="certificate__fine">Issued by The Rabbit, a drawing, who is still taller than you. Valid forever. Non-transferable. Non-negotiable.</p>
+              <span class="certificate__stamp">SMOL ✓</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ GAME ============ -->
+    <section id="game" class="section">
+      <header class="section__head">
+        <p class="eyebrow">mini game</p>
+        <h2>Chilly Potato Catch</h2>
+        <p>30 seconds. Feed the rabbit. Dodge the broccoli. The broccoli is personal.</p>
+      </header>
+
+      <div class="game">
+        <div class="game__hud">
+          <span>score <strong id="game-score">0</strong></span>
+          <span>time <strong id="game-time">30</strong>s</span>
+          <span>best <strong id="game-best">0</strong></span>
+        </div>
+        <div class="game__stage">
+          <canvas id="game-canvas" aria-label="Chilly potato catching mini game"></canvas>
+          <div id="game-overlay" class="game__overlay">
+            <p id="game-overlay-title" class="game__overlay-title">ready?</p>
+            <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
+            <button id="game-start" class="btn btn--primary" type="button">start catching</button>
+          </div>
+        </div>
+        <p class="micro">move with your finger, mouse, or arrow keys · nothing is stored except your high score</p>
+      </div>
+    </section>
+
+    <!-- ============ PLAYLIST ============ -->
+    <section id="playlist" class="section">
+      <header class="section__head">
+        <p class="eyebrow">playlist</p>
+        <h2>Chatpate songs for a chatpate person</h2>
+        <p>Same energy as you: loud, fun, and impossible to get out of my head. Links open on YouTube because I have zero budget and no DJ license.</p>
+      </header>
+      <ol id="song-list" class="song-list"></ol>
+    </section>
+
+    <!-- ============ COUPONS ============ -->
+    <section id="coupons" class="section">
+      <header class="section__head">
+        <p class="eyebrow">coupon book</p>
+        <h2>No expiry. Almost no conditions.</h2>
+        <p>Tap to claim. Claims are permanent. Redeem by sending me a screenshot with your best “please” face.</p>
+      </header>
+
+      <div class="coupon-grid">
+        <button class="coupon" data-id="chilly" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">chilly potato plate</span>
+          <span class="coupon__fine">no sharing. no negotiation.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+        <button class="coupon" data-id="call" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">late-night call</span>
+          <span class="coupon__fine">I listen to your entire drama. No skipping.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+        <button class="coupon" data-id="roast" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">roast immunity pass</span>
+          <span class="coupon__fine">24 hours with zero height jokes. Use wisely.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+        <button class="coupon" data-id="homework" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">homework rescue</span>
+          <span class="coupon__fine">Emergency only. I will complain the whole time.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+        <button class="coupon" data-id="movie" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">movie night, your pick</span>
+          <span class="coupon__fine">I will pretend to like it. Professionally.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+        <button class="coupon" data-id="metro" type="button" aria-pressed="false">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">Delhi metro ride</span>
+          <span class="coupon__fine">I carry the bags. You complain about the crowd.</span>
+          <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ OPEN-WHEN NOTES ============ -->
+    <section id="notes" class="section">
+      <header class="section__head">
+        <p class="eyebrow">3 AM stash</p>
+        <h2>Open when…</h2>
+        <p>Three tiny notes for three tiny moods. The rabbit is the wax seal. Obviously.</p>
+      </header>
+
+      <div class="notes-grid">
+        <article class="note">
+          <button class="note__toggle" type="button" aria-expanded="false">
+            <span class="note__label">open when</span>
+            <span class="note__title">it's 3 AM and you can't sleep</span>
+            <span class="note__seal" aria-hidden="true">🐰</span>
+          </button>
+          <div class="note__body">
+            <div><p>Hi, gremlin. Drink some water. The reels will still be there tomorrow. The rabbit believes in you. Now go to sleep, or at least lie down dramatically.</p></div>
+          </div>
+        </article>
+
+        <article class="note">
+          <button class="note__toggle" type="button" aria-expanded="false">
+            <span class="note__label">open when</span>
+            <span class="note__title">everything feels like too much</span>
+            <span class="note__seal" aria-hidden="true">🐰</span>
+          </button>
+          <div class="note__body">
+            <div><p>You once remembered a random thing I said weeks later. Your brain is a menace, in the best way. One page at a time. I'm one text away, even if I reply slowly.</p></div>
+          </div>
+        </article>
+
+        <article class="note">
+          <button class="note__toggle" type="button" aria-expanded="false">
+            <span class="note__label">open when</span>
+            <span class="note__title">you miss chilly potato</span>
+            <span class="note__seal" aria-hidden="true">🐰</span>
+          </button>
+          <div class="note__body">
+            <div><p>Same. This note is legally a plate of chilly potato. Also, I'm around. That's the whole note.</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ LETTER ============ -->
+    <section id="letter" class="section">
+      <div class="letter">
+        <p class="letter__kicker">last thing, promise</p>
+        <h2>Kashvi,</h2>
+        <p>you're 15 now. which is wild, because you still laugh like you're 7 and you argue about height like you're 5.</p>
+        <p>i made this instead of buying something, partly because i have 0 rupees and partly because anything from a shop would've been boring. you're not boring.</p>
+        <p>thank you for being the friend who replies at 2 AM, who remembers the tiny things, and who calls me small even though we both know the truth. (we do not both know the truth.)</p>
+        <p>i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
+        <p>and PS: my birthday is tomorrow, so you have to be nice to me today AND tomorrow. that's the rule.</p>
+        <p class="letter__sign">from your friend (the taller one)</p>
+        <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
+        <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. 🥔</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <svg class="skyline" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="0" y="78" width="70" height="42" />
+        <rect x="76" y="64" width="42" height="56" />
+        <rect x="124" y="86" width="66" height="34" />
+        <rect x="196" y="58" width="34" height="62" />
+        <rect x="236" y="72" width="58" height="48" />
+        <rect x="330" y="96" width="120" height="24" />
+        <polygon points="300,120 310,44 320,44 330,120" />
+        <rect x="304" y="40" width="22" height="8" rx="3" />
+        <rect x="306" y="62" width="18" height="4" />
+        <rect x="304" y="82" width="22" height="4" />
+        <circle cx="457" cy="104" r="16" />
+        <rect x="441" y="104" width="32" height="16" />
+        <rect x="500" y="70" width="48" height="50" />
+        <rect x="554" y="58" width="92" height="10" rx="3" />
+        <rect x="560" y="68" width="16" height="52" />
+        <rect x="624" y="68" width="16" height="52" />
+        <circle cx="600" cy="52" r="10" />
+        <rect x="590" y="48" width="20" height="10" rx="3" />
+        <rect x="664" y="74" width="54" height="46" />
+        <rect x="724" y="60" width="30" height="60" />
+        <rect x="760" y="88" width="72" height="32" />
+        <circle cx="862" cy="102" r="18" />
+        <rect x="844" y="102" width="36" height="18" />
+        <rect x="900" y="54" width="40" height="66" />
+        <rect x="946" y="78" width="64" height="42" />
+        <rect x="1016" y="66" width="26" height="54" />
+        <rect x="1048" y="90" width="80" height="30" />
+        <rect x="1134" y="70" width="66" height="50" />
+      </g>
+    </svg>
+    <p class="footer__line">made with 0 rupees, too many late nights, and one very serious GitHub repo · Delhi, India</p>
+    <p class="footer__line footer__line--mini">PS: happy birthday to me tomorrow 🐰</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
