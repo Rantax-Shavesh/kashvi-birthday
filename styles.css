@@ -1127,13 +1127,68 @@ body.night .stars { opacity: 1; }
 
 .letter-body p { color: var(--text-soft); line-height: 1.8; margin-bottom: .9rem; font-size: 1.02rem; }
 
-.letter__sign {
-  font-family: var(--font-hand) !important;
-  font-size: 1.9rem !important;
-  color: var(--text) !important;
-  line-height: 1.2 !important;
-  margin: 1.4rem 0 1.6rem !important;
-  transform: rotate(-1.5deg);
+.signoff {
+  position: relative;
+  margin: 1.7rem 0 1.5rem;
+  padding-right: 96px;
+}
+
+.signoff__lead {
+  font-family: var(--font-hand);
+  font-size: 1.32rem;
+  line-height: 1.25;
+  color: var(--text-soft);
+  margin-bottom: .15rem;
+}
+
+.signoff__name {
+  font-family: var(--font-hand);
+  font-size: clamp(2.2rem, 6vw, 2.8rem);
+  line-height: 1;
+  color: var(--text);
+  transform: rotate(-2deg);
+  transform-origin: left center;
+  margin-bottom: .1rem;
+}
+
+.signoff__stroke {
+  display: block;
+  width: 210px;
+  max-width: 62%;
+  height: 14px;
+  margin: 0 0 .55rem .25rem;
+  overflow: visible;
+}
+
+.signoff__stroke path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.signoff__meta {
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  opacity: .9;
+}
+
+.signoff__stamp {
+  position: absolute;
+  right: 0;
+  top: .45rem;
+  border: 2.5px solid #D96A8A;
+  color: #D96A8A;
+  border-radius: 8px;
+  padding: .25rem .5rem;
+  font-weight: 900;
+  font-size: .7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  white-space: nowrap;
 }
 
 .final-line { margin-top: 1rem; font-family: var(--font-hand); font-size: 1.45rem; color: var(--accent); }
@@ -1276,6 +1331,8 @@ body.night .stars { opacity: 1; }
   .gift__tease { font-size: .68rem; }
   .gift-dialog__foot .btn { flex: 1 1 auto; }
   .gift--final .gift__tag { display: none; }
+  .signoff { padding-right: 0; }
+  .signoff__stamp { position: static; display: inline-block; margin-top: .6rem; }
   .shelf-bar { gap: .6rem; }
   .shelf-bar__text { font-size: 1.05rem; }
 }
