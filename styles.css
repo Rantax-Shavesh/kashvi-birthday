@@ -106,6 +106,19 @@ img, svg, canvas { max-width: 100%; }
 
 .micro { font-size: .74rem; color: var(--text-soft); opacity: .85; }
 
+.noscript {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

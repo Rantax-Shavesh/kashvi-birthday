@@ -282,8 +282,16 @@ function burstConfetti(count = 30) {
   ];
   let i = 0;
   let w = 0;
+  let taps = 0;
 
   btn.addEventListener('click', () => {
+    taps++;
+    if (taps === 11) {
+      typeText(bubble, 'okay. you found the secret. there is no secret. happy birthday.');
+      burstConfetti(20);
+      sfx.sparkle();
+      return;
+    }
     typeText(bubble, lines[i % lines.length]);
     i++;
     bubble.classList.remove('pop');
@@ -399,7 +407,7 @@ function burstConfetti(count = 30) {
     const unlocked = count >= total;
     finalGift.disabled = !unlocked;
     finalGift.classList.toggle('is-locked', !unlocked);
-    finalHint.textContent = unlocked ? 'unlocked. open it.' : 'unlocks when the rest are open';
+    finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - count} to go`;
     if (unlocked) buildDrawer();
   };
 
@@ -1242,7 +1250,7 @@ const SONGS = [
   });
 
   const makePoster = async title => {
-    await document.fonts.ready;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1350;
