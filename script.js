@@ -216,6 +216,20 @@ const sfx = (() => {
   intro.addEventListener('click', finish, { once: true });
 })();
 
+/* ---------- is it the day? ---------- */
+(() => {
+  const now = new Date();
+  const forced = new URLSearchParams(window.location.search).has('birthday');
+  const birthday = forced || (now.getMonth() === 11 && now.getDate() === 26);
+  if (!birthday) return;
+
+  document.body.classList.add('is-birthday');
+  const ribbon = $('#bday-ribbon');
+  if (ribbon) ribbon.hidden = false;
+
+  window.setTimeout(() => burstConfetti(60), 2800);
+})();
+
 /* ---------- star field ---------- */
 (() => {
   const layer = $('.stars');
@@ -605,6 +619,9 @@ const ROASTS = [
   { text: "You guard your favourite chilly potato stall like a state secret." },
   { text: "You're the human version of a chatpata song stuck in my head. In a good way.", sweet: true },
   { text: "You're the friend who remembers the tiny things. That's the real superpower.", sweet: true },
+  { text: "You're 15 today. Officially. The Christmas leftovers are still in the fridge, but the birthday is now.", birthday: true },
+  { text: "Happy birthday. You share the date with a lot of people. But this shelf is yours.", birthday: true },
+  { text: "It's the 26th. You're 15. The rabbit has been waiting all night.", birthday: true },
 ];
 
 (() => {
@@ -618,11 +635,12 @@ const ROASTS = [
   let last = -1;
 
   btn.addEventListener('click', () => {
+    const pool = ROASTS.filter(roast => !roast.birthday || document.body.classList.contains('is-birthday'));
     let idx;
-    do { idx = Math.floor(Math.random() * ROASTS.length); } while (idx === last && ROASTS.length > 1);
+    do { idx = Math.floor(Math.random() * pool.length); } while (idx === last && pool.length > 1);
     last = idx;
 
-    const roast = ROASTS[idx];
+    const roast = pool[idx];
     typeText(line, roast.text);
     line.classList.toggle('roast-line--sweet', Boolean(roast.sweet));
     line.classList.remove('pop');

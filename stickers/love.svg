@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Rabbit in love">
+  <title>Rabbit in love</title>
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5EFFF"/>
+      <stop offset="1" stop-color="#DDD0F3"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-9 190 170)">
+      <ellipse cx="190" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="190" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <g transform="rotate(9 322 170)">
+      <ellipse cx="322" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="322" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <ellipse cx="256" cy="306" rx="146" ry="128" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+    <ellipse cx="170" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/><ellipse cx="342" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/>
+    <g stroke="#3A2D55" stroke-width="3.5" opacity=".38" fill="none">
+      <path d="M148 340 L104 332"/>
+      <path d="M148 352 L100 352"/>
+      <path d="M364 340 L408 332"/>
+      <path d="M364 352 L412 352"/>
+    </g>
+    <path d="M 208 308.8 C 192.8 298.4, 188.0 284.8, 199.2 281.6 C 205.6 279.2, 208 284.0, 208 288.8 C 208 284.0, 210.4 279.2, 216.8 281.6 C 228.0 284.8, 223.2 298.4, 208 308.8 Z" fill="#E88BB0" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M 304 308.8 C 288.8 298.4, 284.0 284.8, 295.2 281.6 C 301.6 279.2, 304 284.0, 304 288.8 C 304 284.0, 306.4 279.2, 312.8 281.6 C 324.0 284.8, 319.2 298.4, 304 308.8 Z" fill="#E88BB0" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M228 350 q28 26 56 0" fill="none" stroke="#3A2D55" stroke-width="5"/>
+    <ellipse cx="256" cy="369" rx="10" ry="6" fill="#F7C8DC"/>
+    <path d="M 118 173.5 C 108.5 167.0, 105.5 158.5, 112.5 156.5 C 116.5 155.0, 118 158.0, 118 161.0 C 118 158.0, 119.5 155.0, 123.5 156.5 C 130.5 158.5, 127.5 167.0, 118 173.5 Z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="4"/>
+    <path d="M 402 157.15 C 389.65 148.7, 385.75 137.65, 394.85 135.05 C 400.05 133.1, 402 137.0, 402 140.9 C 402 137.0, 403.95 133.1, 409.15 135.05 C 418.25 137.65, 414.35 148.7, 402 157.15 Z" fill="#E88BB0" stroke="#3A2D55" stroke-width="4"/>
+    <path d="M 424 302.4 C 416.4 297.2, 414.0 290.4, 419.6 288.8 C 422.8 287.6, 424 290.0, 424 292.4 C 424 290.0, 425.2 287.6, 428.4 288.8 C 434.0 290.4, 431.6 297.2, 424 302.4 Z" fill="#FFC94D" stroke="#3A2D55" stroke-width="4"/>
+    <path d="M 104 313.85 C 97.35 309.3, 95.25 303.35, 100.15 301.95 C 102.95 300.9, 104 303.0, 104 305.1 C 104 303.0, 105.05 300.9, 107.85 301.95 C 112.75 303.35, 110.65 309.3, 104 313.85 Z" fill="#8C6AC4" stroke="#3A2D55" stroke-width="4"/>
+    <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>
+  </g>
+</svg>

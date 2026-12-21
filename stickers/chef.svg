@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Chef rabbit">
+  <title>Chef rabbit</title>
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5EFFF"/>
+      <stop offset="1" stop-color="#DDD0F3"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-9 190 170)">
+      <ellipse cx="190" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="190" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <g transform="rotate(9 322 170)">
+      <ellipse cx="322" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="322" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <ellipse cx="256" cy="306" rx="146" ry="128" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+    <ellipse cx="170" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/><ellipse cx="342" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/>
+    <g stroke="#3A2D55" stroke-width="3.5" opacity=".38" fill="none">
+      <path d="M148 340 L104 332"/>
+      <path d="M148 352 L100 352"/>
+      <path d="M364 340 L408 332"/>
+      <path d="M364 352 L412 352"/>
+    </g>
+    <path d="M204 182 C 180 184 164 166 168 146 C 172 126 192 118 208 126 C 210 102 230 86 256 86 C 282 86 302 102 304 126 C 320 118 340 126 344 146 C 348 166 332 184 308 182 Z" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
+    <rect x="200" y="176" width="112" height="32" rx="9" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
+    <path d="M192 304 q16 -18 32 0 M288 304 q16 -18 32 0" fill="none" stroke="#3A2D55" stroke-width="6"/>
+    <path d="M230 352 q26 22 52 0" fill="none" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>
+  </g>
+</svg>

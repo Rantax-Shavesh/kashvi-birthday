@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Crying rabbit">
+  <title>Crying rabbit</title>
+  <defs>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F5EFFF"/>
+      <stop offset="1" stop-color="#DDD0F3"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(-9 190 170)">
+      <ellipse cx="190" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="190" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <g transform="rotate(9 322 170)">
+      <ellipse cx="322" cy="170" rx="38" ry="112" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+      <ellipse cx="322" cy="182" rx="17" ry="74" fill="#F7C8DC"/>
+    </g>
+    <ellipse cx="256" cy="306" rx="146" ry="128" fill="url(#fur)" stroke="#3A2D55" stroke-width="7"/>
+    <ellipse cx="170" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/><ellipse cx="342" cy="354" rx="26" ry="16" fill="#F7C8DC" opacity=".85"/>
+    <g stroke="#3A2D55" stroke-width="3.5" opacity=".38" fill="none">
+      <path d="M148 340 L104 332"/>
+      <path d="M148 352 L100 352"/>
+      <path d="M364 340 L408 332"/>
+      <path d="M364 352 L412 352"/>
+    </g>
+    <path d="M192 300 q16 -14 32 0 M288 300 q16 -14 32 0" fill="none" stroke="#3A2D55" stroke-width="6"/>
+    <path d="M176 284 q26 -22 48 -22 M336 284 q-26 -22 -48 -22" fill="none" stroke="#3A2D55" stroke-width="6"/>
+    <path d="M 200 330 C 189 344, 187 354, 200 357 C 213 354, 211 344, 200 330 Z" fill="#CFE8FB" stroke="#3A2D55" stroke-width="5.0"/>
+    <path d="M 196 380 C 189.4 388.4, 188.2 394.4, 196 396.2 C 203.8 394.4, 202.6 388.4, 196 380 Z" fill="#CFE8FB" stroke="#3A2D55" stroke-width="3.0"/>
+    <path d="M 312 330 C 301 344, 299 354, 312 357 C 325 354, 323 344, 312 330 Z" fill="#CFE8FB" stroke="#3A2D55" stroke-width="5.0"/>
+    <path d="M 316 380 C 309.4 388.4, 308.2 394.4, 316 396.2 C 323.8 394.4, 322.6 388.4, 316 380 Z" fill="#CFE8FB" stroke="#3A2D55" stroke-width="3.0"/>
+    <path d="M228 354 Q256 386 284 354 Q256 344 228 354 Z" fill="#3A2D55" stroke="#3A2D55" stroke-width="4"/>
+    <ellipse cx="256" cy="368" rx="11" ry="6" fill="#F7C8DC"/>
+    <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>
+  </g>
+</svg>

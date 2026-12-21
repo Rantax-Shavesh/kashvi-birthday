@@ -1940,6 +1940,34 @@ body.night .stars { opacity: 1; }
   to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
 }
 
+/* ---------- is it the day? ---------- */
+.bday-ribbon {
+  width: min(1120px, 100% - 2.5rem);
+  margin: .6rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F7C8DC, #E0D2F5, #FFD9C7);
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: #2B2140;
+  animation: fade-up .6s backwards;
+}
+
+.bday-ribbon span { font-size: .95rem; font-weight: 800; }
+
+.rabbit__hat { display: none; }
+.is-birthday .rabbit__hat { display: block; transform-box: fill-box; transform-origin: bottom center; animation: hat-wobble 2.4s ease-in-out infinite; }
+
+@keyframes hat-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+
 /* ---------- v3 responsive ---------- */
 @media (max-width: 700px) {
   .kitchen { grid-template-columns: 1fr; }
