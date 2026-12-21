@@ -440,14 +440,30 @@ function burstConfetti(count = 30) {
 
   gifts.forEach(gift => gift.addEventListener('click', () => openGift(gift.dataset.gift)));
 
+  const closeDialog = dialog => {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    if (prefersReducedMotion()) { dialog.close(); return; }
+    dialog.classList.add('is-closing');
+    window.setTimeout(() => {
+      dialog.classList.remove('is-closing');
+      dialog.close();
+    }, 180);
+  };
+
   $$('.gift-dialog').forEach(dialog => {
     dialog.querySelectorAll('[data-close]').forEach(btn => {
-      btn.addEventListener('click', () => dialog.close());
+      btn.addEventListener('click', () => closeDialog(dialog));
+    });
+
+    dialog.addEventListener('cancel', event => {
+      if (prefersReducedMotion()) return;
+      event.preventDefault();
+      closeDialog(dialog);
     });
 
     // click the backdrop to close
     dialog.addEventListener('click', event => {
-      if (event.target === dialog) dialog.close();
+      if (event.target === dialog) closeDialog(dialog);
     });
 
     const next = dialog.querySelector('[data-next]');
@@ -626,9 +642,21 @@ const ROASTS = [
     const btnRect = btn.getBoundingClientRect();
     const maxX = Math.max(pad, stageRect.width - btnRect.width - pad);
     const maxY = Math.max(pad, stageRect.height - btnRect.height - pad - 40);
+    poof(btn.offsetLeft + btn.offsetWidth / 2, btn.offsetTop + btn.offsetHeight / 2);
     btn.style.left = rand(pad, maxX).toFixed(0) + 'px';
     btn.style.top = rand(pad, maxY).toFixed(0) + 'px';
     btn.style.transform = 'none';
+  };
+
+  const poof = (x, y) => {
+    if (prefersReducedMotion()) return;
+    const puff = document.createElement('span');
+    puff.className = 'court-poof';
+    puff.textContent = '✦';
+    puff.style.left = x + 'px';
+    puff.style.top = y + 'px';
+    stage.append(puff);
+    window.setTimeout(() => puff.remove(), 600);
   };
 
   const verdict = () => {
@@ -677,7 +705,12 @@ const ROASTS = [
   let appealCount = 0;
   if (appealBtn) {
     appealBtn.addEventListener('click', () => {
-      if (appealLog) appealLog.textContent = appeals[Math.min(appealCount, appeals.length - 1)];
+      if (appealLog) {
+        appealLog.textContent = appeals[Math.min(appealCount, appeals.length - 1)];
+        appealLog.classList.remove('pop');
+        void appealLog.offsetWidth;
+        appealLog.classList.add('pop');
+      }
       appealCount++;
       appealBtn.textContent = 'appeal again';
       sfx.stamp();
@@ -1285,7 +1318,13 @@ const SONGS = [
     sfx.sparkle();
   };
 
-  if (posterBtn) posterBtn.addEventListener('click', () => makePoster(currentFilm));
+  if (posterBtn) {
+    posterBtn.addEventListener('click', () => {
+      makePoster(currentFilm);
+      posterBtn.textContent = 'saved ↓';
+      window.setTimeout(() => { posterBtn.textContent = 'save the poster ↓'; }, 1600);
+    });
+  }
 })();
 
 /* ---------- 2 AM kit: the list ---------- */
@@ -1306,11 +1345,13 @@ const SONGS = [
 
   const save = () => store.set(KEY, JSON.stringify(todos));
 
+  let freshTodo = null;
+
   const render = () => {
     list.textContent = '';
     todos.forEach((todo, index) => {
       const li = document.createElement('li');
-      li.className = 'todo' + (todo.done ? ' is-done' : '');
+      li.className = 'todo' + (todo.done ? ' is-done' : '') + (todo === freshTodo ? ' is-new' : '');
 
       const label = document.createElement('button');
       label.type = 'button';
@@ -1330,15 +1371,22 @@ const SONGS = [
       del.setAttribute('aria-label', `Delete ${todo.text}`);
       del.textContent = '✕';
       del.addEventListener('click', () => {
-        todos.splice(index, 1);
-        save();
-        render();
+        const target = todos[index];
+        li.classList.add('is-leaving');
+        window.setTimeout(() => {
+          const at = todos.indexOf(target);
+          if (at === -1) return;
+          todos.splice(at, 1);
+          save();
+          render();
+        }, 180);
       });
 
       li.append(label, del);
       list.append(li);
     });
     empty.hidden = todos.length > 0;
+    freshTodo = null;
   };
 
   form.addEventListener('submit', event => {
@@ -1346,6 +1394,7 @@ const SONGS = [
     const text = input.value.trim();
     if (!text) return;
     todos.push({ text, done: false });
+    freshTodo = todos[todos.length - 1];
     input.value = '';
     save();
     render();
@@ -1555,6 +1604,32 @@ const SONGS = [
   const allChosen = () => Object.entries(chosen).flatMap(([group, set]) =>
     [...set].map(id => ({ group, ...PANTRY[group].find(item => item.id === id) })));
 
+  const flyToPan = (emoji, source) => {
+    const pan = $('#kitchen-pan');
+    if (!pan || prefersReducedMotion()) return;
+
+    const from = source.getBoundingClientRect();
+    const to = pan.getBoundingClientRect();
+    const host = source.closest('dialog') || document.body;
+    const fly = document.createElement('span');
+    fly.className = 'flying-bite';
+    fly.textContent = emoji;
+    fly.style.left = `${from.left + from.width / 2}px`;
+    fly.style.top = `${from.top + from.height / 2}px`;
+    host.append(fly);
+
+    if (!fly.animate) { fly.remove(); return; }
+
+    const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    const animation = fly.animate([
+      { transform: 'translate(-50%, -50%) scale(.5)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 1, offset: .18 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.45)`, opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.2, .9, .3, 1)' });
+    animation.onfinish = () => fly.remove();
+  };
+
   const syncChips = () => {
     for (const row of groups) {
       const group = row.dataset.group;
@@ -1590,14 +1665,19 @@ const SONGS = [
       chip.setAttribute('aria-pressed', 'false');
       chip.addEventListener('click', () => {
         const set = chosen[group];
-        if (set.has(item.id)) set.delete(item.id);
+        const wasActive = set.has(item.id);
+        if (wasActive) set.delete(item.id);
         else {
           if (set.size >= LIMITS[group]) {
             if (LIMITS[group] === 1) set.clear();
             else set.delete([...set][0]);
           }
           set.add(item.id);
+          flyToPan(item.emoji || '✦', chip);
         }
+        chip.classList.remove('pop');
+        void chip.offsetWidth;
+        chip.classList.add('pop');
         syncChips();
         updatePan();
         sfx.blip();
@@ -1851,9 +1931,10 @@ const SONGS = [
     type.textContent = typeLine();
     result.append(type);
 
-    recommend().forEach(place => {
+    recommend().forEach((place, index) => {
       const card = document.createElement('div');
       card.className = 'delhi__rec';
+      card.style.animationDelay = `${index * 80 + 60}ms`;
       const name = document.createElement('p');
       name.className = 'delhi__rec-name';
       name.textContent = place.name;

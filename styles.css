@@ -1863,6 +1863,51 @@ body.night .stars { opacity: 1; }
 @keyframes wipe-left { to { transform: translateX(-101%); } }
 @keyframes wipe-right { to { transform: translateX(101%); } }
 
+/* ---------- v6 · every click feels good ---------- */
+.chip:active { transform: scale(.94); }
+.delhi__been:active { transform: scale(.94); }
+.shortcut:active { transform: scale(.96); }
+.gift-dialog__close:active { transform: scale(.9) rotate(90deg); }
+.theme-toggle:active { transform: scale(.95); }
+
+.theme-toggle__icon { transition: transform .2s ease; }
+.theme-toggle:active .theme-toggle__icon { transform: rotate(-20deg) scale(1.1); }
+
+.flying-bite { position: fixed; z-index: 40; pointer-events: none; font-size: 1.5rem; line-height: 1; }
+
+.delhi__result .delhi__type { animation: fade-up .4s backwards; }
+.delhi__result .delhi__rec { animation: fade-up .45s backwards; }
+
+.todo.is-new { animation: todo-in .35s cubic-bezier(.2, .9, .3, 1.2); }
+.todo.is-done .todo__label { animation: todo-done .3s ease; }
+.todo.is-leaving { animation: todo-out .18s ease forwards; }
+
+.court-poof {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 1.2rem;
+  color: var(--accent);
+  pointer-events: none;
+  animation: poof-out .55s ease forwards;
+}
+
+@keyframes todo-in {
+  from { opacity: 0; transform: translateX(-8px) scale(.96); }
+}
+
+@keyframes todo-done {
+  40% { transform: scale(.97); opacity: .6; }
+}
+
+@keyframes todo-out {
+  to { opacity: 0; transform: translateX(10px) scale(.96); }
+}
+
+@keyframes poof-out {
+  from { opacity: .9; transform: translate(-50%, -50%) scale(.6); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
 /* ---------- v3 responsive ---------- */
 @media (max-width: 700px) {
   .kitchen { grid-template-columns: 1fr; }
