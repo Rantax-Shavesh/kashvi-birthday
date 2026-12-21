@@ -2260,6 +2260,55 @@ body.night .stars { opacity: 1; }
   .letter-snaps .polaroid { width: 92px; }
 }
 
+/* ---------- hand-drawn kitchen ---------- */
+.svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.pan-ingredient {
+  width: 34px;
+  height: 34px;
+  transform: rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22));
+  animation: pan-drop .35s cubic-bezier(.2, .9, .3, 1.4) backwards;
+}
+
+.pan-ingredient:nth-child(2) { animation-delay: .05s; }
+.pan-ingredient:nth-child(3) { animation-delay: .1s; }
+.pan-ingredient:nth-child(4) { animation-delay: .15s; }
+
+@keyframes pan-drop {
+  from { opacity: 0; transform: translateY(-16px) scale(.6) rotate(var(--tilt, 0deg)); }
+}
+
+.kitchen__plate { width: min(210px, 82%); height: auto; align-self: center; }
+
+.kitchen__plate-steam path { animation: steam-soft 2.4s ease-in-out infinite; }
+.kitchen__plate-steam path:nth-child(2) { animation-delay: .5s; }
+
+@keyframes steam-soft {
+  0%, 100% { opacity: .2; transform: translateY(2px); }
+  50% { opacity: .8; transform: translateY(-4px); }
+}
+
+.kitchen__secret { font-family: var(--font-hand); font-size: 1.2rem; color: var(--accent); }
+
+/* ---------- photo audit fixes ---------- */
+.polaroid img { object-position: 50% 28%; }
+.letter-snaps .polaroid img { aspect-ratio: 3 / 4; }
+
+@media (max-width: 900px) {
+  .snap--hero {
+    position: static;
+    align-self: flex-end;
+    width: 96px;
+    margin-top: .3rem;
+    transform: rotate(4deg);
+  }
+}
+
+@media (max-width: 380px) {
+  .polaroid { width: calc(50% - .4rem); }
+}
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

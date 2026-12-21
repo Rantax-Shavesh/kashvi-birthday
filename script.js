@@ -1748,6 +1748,8 @@ const SONGS = [
   const starsEl = $('#kitchen-stars');
   const metersEl = $('#kitchen-meters');
   const reviewEl = $('#kitchen-review');
+  const secretEl = $('#kitchen-secret');
+  const plateFood = $('#kitchen-plate-food');
   const bookEl = $('#recipe-book');
   const emptyEl = $('#recipe-empty');
   const verdictEl = $('#kitchen-verdict');
@@ -1906,11 +1908,21 @@ const SONGS = [
     }
   };
 
+  const KITCHEN_ICONS = new Set(['maggi', 'bread', 'rice', 'potato', 'roti', 'pasta', 'cheese', 'butter', 'egg', 'onion', 'tomato', 'corn', 'chocolate', 'cheese-slice']);
+
+  const drawnIds = picked => picked
+    .map(p => KITCHEN_ICONS.has(p.id) ? p.id : p.group === 'masala' ? 'chilli' : p.group === 'sauce' ? 'sauce' : null)
+    .filter(Boolean);
+
   const updatePan = () => {
     const picked = allChosen();
     const base = picked.find(p => p.group === 'base');
     const method = picked.find(p => p.group === 'method');
-    if (contents) contents.textContent = picked.filter(p => p.emoji).map(p => p.emoji).join(' ');
+    if (contents) {
+      contents.innerHTML = drawnIds(picked)
+        .map(id => `<svg class="pan-ingredient" viewBox="0 0 64 64" aria-hidden="true" style="--tilt:${rand(-14, 14).toFixed(1)}deg"><use href="#i-${id}"/></svg>`)
+        .join('');
+    }
     if (statusEl) {
       if (!base) statusEl.textContent = 'the pan is empty. add something.';
       else if (!method) statusEl.textContent = `${base.label} is waiting. pick a method.`;
@@ -2086,6 +2098,13 @@ const SONGS = [
     if (dishEl) dishEl.textContent = name;
     if (starsEl) starsEl.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
     if (verdictEl) verdictEl.textContent = verdict;
+    if (secretEl) secretEl.hidden = bonus < 3;
+    if (plateFood) {
+      plateFood.innerHTML = drawnIds(picked)
+        .slice(0, 3)
+        .map((id, i) => `<svg x="${42 + i * 36}" y="46" width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-${id}"/></svg>`)
+        .join('');
+    }
     announce(`${name}. ${verdict}. ${full} out of 5 stars.`);
     typeText(reviewEl, review, 12);
     if (tipEl) tipEl.textContent = pick(TIPS);
@@ -2135,7 +2154,7 @@ const SONGS = [
         kitchen.classList.remove('is-cooking');
         if (pan) pan.classList.remove('is-cooking');
         cooking = false;
-        cookBtn.textContent = 'cook it 🍳';
+        cookBtn.textContent = 'cook it';
         updatePan();
 
         if (token !== cookToken) return;

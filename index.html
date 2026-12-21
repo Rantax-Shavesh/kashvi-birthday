@@ -28,6 +28,91 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-maggi" viewBox="0 0 64 64">
+      <path d="M12 24 q10 -12 20 0 t20 0" fill="none" stroke="#E0A93B" stroke-width="6" stroke-linecap="round" />
+      <path d="M12 36 q10 -12 20 0 t20 0" fill="none" stroke="#F0C060" stroke-width="6" stroke-linecap="round" />
+      <path d="M12 48 q10 -12 20 0 t20 0" fill="none" stroke="#E0A93B" stroke-width="6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-bread" viewBox="0 0 64 64">
+      <path d="M14 26 q0 -12 18 -12 t18 12 v18 q0 8 -18 8 t-18 -8 z" fill="#F2C879" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <path d="M22 22 q8 -6 16 -2" fill="none" stroke="#FFF3D6" stroke-width="3" stroke-linecap="round" />
+      <path d="M22 38 h20 M22 46 h20" stroke="#D9A24A" stroke-width="2" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-rice" viewBox="0 0 64 64">
+      <path d="M12 36 q0 20 20 20 t20 -20" fill="#FFFDF8" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <path d="M18 36 q14 -16 28 0" fill="#FFF6E8" stroke="#3A2D55" stroke-width="3" />
+      <circle cx="26" cy="31" r="1.5" fill="#D9C9A8" />
+      <circle cx="34" cy="27" r="1.5" fill="#D9C9A8" />
+      <circle cx="40" cy="33" r="1.5" fill="#D9C9A8" />
+    </symbol>
+    <symbol id="i-potato" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="34" rx="20" ry="15" fill="#D9B98A" stroke="#3A2D55" stroke-width="3" transform="rotate(-8 32 34)" />
+      <circle cx="26" cy="30" r="2" fill="#A9824F" />
+      <circle cx="38" cy="36" r="2" fill="#A9824F" />
+      <circle cx="31" cy="40" r="1.6" fill="#A9824F" />
+    </symbol>
+    <symbol id="i-roti" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="22" fill="#EED9A8" stroke="#3A2D55" stroke-width="3" />
+      <circle cx="24" cy="26" r="2.5" fill="#C9A86A" />
+      <circle cx="38" cy="30" r="2" fill="#C9A86A" />
+      <circle cx="30" cy="40" r="2.5" fill="#C9A86A" />
+      <circle cx="42" cy="42" r="1.8" fill="#C9A86A" />
+    </symbol>
+    <symbol id="i-pasta" viewBox="0 0 64 64">
+      <path d="M18 20 q10 4 0 12 q-10 8 0 14" fill="none" stroke="#E8A23B" stroke-width="6" stroke-linecap="round" />
+      <path d="M32 18 q10 4 0 12 q-10 8 0 14" fill="none" stroke="#F0B95A" stroke-width="6" stroke-linecap="round" />
+      <path d="M46 20 q10 4 0 12 q-10 8 0 14" fill="none" stroke="#E8A23B" stroke-width="6" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-cheese" viewBox="0 0 64 64">
+      <path d="M10 42 l24 -22 h20 v22 z" fill="#FFD166" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="30" cy="34" r="3" fill="#E8B84B" />
+      <circle cx="42" cy="26" r="2.4" fill="#E8B84B" />
+      <circle cx="44" cy="38" r="2" fill="#E8B84B" />
+    </symbol>
+    <symbol id="i-butter" viewBox="0 0 64 64">
+      <path d="M12 38 l10 -12 h30 v12 z" fill="#FFF0B8" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <path d="M12 38 h40 v10 h-40 z" fill="#F5DF8A" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-egg" viewBox="0 0 64 64">
+      <path d="M18 32 q-8 2 -6 8 q2 6 10 4 q6 8 14 6 q10 -2 12 -10 q2 -8 -6 -12 q-4 -10 -14 -8 q-10 2 -10 12 z" fill="#FFFDF8" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <circle cx="32" cy="34" r="7" fill="#FFC94D" stroke="#3A2D55" stroke-width="2.5" />
+    </symbol>
+    <symbol id="i-onion" viewBox="0 0 64 64">
+      <path d="M32 18 q16 4 16 20 q0 14 -16 14 q-16 0 -16 -14 q0 -16 16 -20 z" fill="#D9A6D0" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <path d="M32 20 q-8 10 -8 20 M32 20 q8 10 8 20" fill="none" stroke="#B97FAE" stroke-width="2.5" />
+      <path d="M32 18 q-2 -8 6 -10 M32 18 q-8 -4 -12 2" fill="none" stroke="#7FA86B" stroke-width="2.5" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-tomato" viewBox="0 0 64 64">
+      <circle cx="32" cy="36" r="18" fill="#E86A5E" stroke="#3A2D55" stroke-width="3" />
+      <path d="M32 20 l-8 -6 M32 20 l8 -6 M32 20 v-8" stroke="#6E9A5B" stroke-width="3" stroke-linecap="round" />
+      <path d="M22 30 q4 -4 8 0" fill="none" stroke="#FFB4A8" stroke-width="2.5" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-corn" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="34" rx="11" ry="20" fill="#F6D365" stroke="#3A2D55" stroke-width="3" />
+      <path d="M26 22 h12 M24 30 h16 M24 38 h16 M26 46 h12" stroke="#D9A93B" stroke-width="2" stroke-linecap="round" />
+      <path d="M21 34 q-10 6 -6 18 q10 -2 10 -14 M43 34 q10 6 6 18 q-10 -2 -10 -14" fill="#8BB671" stroke="#3A2D55" stroke-width="2.5" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="i-chocolate" viewBox="0 0 64 64">
+      <rect x="16" y="16" width="32" height="32" rx="4" fill="#7A4A2B" stroke="#3A2D55" stroke-width="3" />
+      <path d="M26 16 v32 M36 16 v32 M16 26 h32 M16 36 h32" stroke="#5B3218" stroke-width="2" />
+    </symbol>
+    <symbol id="i-cheese-slice" viewBox="0 0 64 64">
+      <rect x="14" y="18" width="36" height="28" rx="3" fill="#FFD166" stroke="#3A2D55" stroke-width="3" />
+      <path d="M14 18 l10 10 M50 18 l-10 10" stroke="#E8B84B" stroke-width="2" />
+      <circle cx="30" cy="34" r="2.4" fill="#E8B84B" />
+      <circle cx="38" cy="28" r="1.8" fill="#E8B84B" />
+    </symbol>
+    <symbol id="i-chilli" viewBox="0 0 64 64">
+      <path d="M22 26 q-4 18 14 24 q16 6 20 -10 q-8 6 -16 2 q-10 -6 -8 -18 z" fill="#E05A4E" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <path d="M20 28 q-2 -8 6 -10" fill="none" stroke="#6E9A5B" stroke-width="3" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-sauce" viewBox="0 0 64 64">
+      <path d="M26 14 h12 v10 q10 4 10 16 v8 q0 6 -6 6 h-20 q-6 0 -6 -6 v-8 q0 -12 10 -16 z" fill="#E86A5E" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+      <rect x="26" y="8" width="12" height="8" rx="3" fill="#3A2D55" />
+      <path d="M26 40 h12" stroke="#FFF0E8" stroke-width="3" stroke-linecap="round" />
+    </symbol>
+  </svg>
   <noscript>
     <div class="noscript">this gift runs on JavaScript. turn it on and refresh. 🐰</div>
   </noscript>
@@ -132,7 +217,7 @@
         </button>
         <p class="hero__scribble">this rabbit is 6'2" (in spirit)</p>
         <figure class="snap snap--hero">
-          <img src="photos/hero.jpg" alt="Kashvi in a pink outfit with a bindi" />
+          <img src="photos/hero.jpg" alt="close-up of Kashvi in a pink top with a bindi" />
           <figcaption>the birthday girl, allegedly.</figcaption>
         </figure>
       </div>
@@ -265,7 +350,7 @@
             <figcaption>exhibit a: the disguise. fooled nobody.</figcaption>
           </figure>
           <figure class="polaroid">
-            <img src="photos/exhibit-2.jpg" alt="Kashvi in a pink outfit with a bindi" loading="lazy" />
+            <img src="photos/exhibit-2.jpg" alt="Kashvi in a pink outfit and bangles, arm resting on a chair" loading="lazy" />
             <figcaption>exhibit b: the occasion. she is the occasion.</figcaption>
           </figure>
           <figure class="polaroid">
@@ -281,7 +366,7 @@
             <figcaption>exhibit e: the tongue. bold.</figcaption>
           </figure>
           <figure class="polaroid">
-            <img src="photos/exhibit-6.jpg" alt="Kashvi in a black outfit in front of a mirror" loading="lazy" />
+            <img src="photos/exhibit-6.jpg" alt="Kashvi posing in a doorway mirror in a black outfit" loading="lazy" />
             <figcaption>exhibit f: villain era. she ate.</figcaption>
           </figure>
           <figure class="polaroid">
@@ -673,14 +758,24 @@
                 <p class="chip-label">method <span class="chip-label__hint">pick one</span></p>
                 <div class="chip-row" data-group="method"></div>
               </div>
-              <button id="cook-btn" class="btn btn--primary" type="button" disabled>cook it 🍳</button>
+              <button id="cook-btn" class="btn btn--primary" type="button" disabled>cook it</button>
             </div>
 
             <div class="scene" data-scene="result">
               <div id="kitchen-result" class="kitchen__result" tabindex="-1" hidden>
+                <svg class="kitchen__plate" viewBox="0 0 200 120" aria-hidden="true">
+                  <ellipse cx="100" cy="92" rx="74" ry="18" fill="#FFFDF8" stroke="#3A2D55" stroke-width="2.5" />
+                  <ellipse cx="100" cy="88" rx="56" ry="12" fill="#F1E9FB" />
+                  <g id="kitchen-plate-food"></g>
+                  <g class="kitchen__plate-steam">
+                    <path d="M86 54 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#C9B2EA" stroke-width="2.5" stroke-linecap="round" />
+                    <path d="M106 56 q-6 -10 0 -18 q6 -8 0 -16" fill="none" stroke="#C9B2EA" stroke-width="2.5" stroke-linecap="round" />
+                  </g>
+                </svg>
                 <p id="kitchen-dish" class="kitchen__dish"></p>
                 <p id="kitchen-stars" class="kitchen__stars"></p>
                 <p id="kitchen-verdict" class="kitchen__verdict"></p>
+                <p id="kitchen-secret" class="kitchen__secret" hidden>secret menu unlocked ✦</p>
                 <div id="kitchen-meters" class="kitchen__meters"></div>
               </div>
               <p id="kitchen-placeholder" class="micro">nothing cooked yet. the pan is waiting.</p>
@@ -804,7 +899,7 @@
                 <figcaption>the glasses are a personality.</figcaption>
               </figure>
               <figure class="polaroid">
-                <img src="photos/letter-3.jpg" alt="Kashvi in a black outfit in a mirror" loading="lazy" />
+                <img src="photos/letter-3.jpg" alt="Kashvi in a black dress photographed in a mirror" loading="lazy" />
                 <figcaption>the villain arc. i support it.</figcaption>
               </figure>
             </div>

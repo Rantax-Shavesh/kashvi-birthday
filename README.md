@@ -59,6 +59,6 @@ Small details already baked in:
 - 2 AM mode turns on automatically after 9 PM (or before 7 AM), because she's awake anyway. There's a toggle too.
 - Sound is synthesized in the browser with Web Audio (no audio files), with a mute toggle.
 - The Chef Judge is fully local: no API keys, no network calls, nothing to leak.
-- No photos needed: all art is hand-coded SVG/CSS (plus the app icons).
+- 12 curated photos live in `photos/` and are published with the site; the raw originals at the repo root are gitignored and should never be committed.
 - Installable to the home screen via `manifest.webmanifest`.
 - Fully responsive, made for opening on a phone.
