@@ -15,16 +15,17 @@
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
+  <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
   <div id="confetti-layer" aria-hidden="true"></div>
 
   <header class="topbar">
     <span class="topbar__tag">for kashvi · 25.12</span>
     <div class="topbar__actions">
-      <button id="sound-toggle" class="theme-toggle" type="button" aria-pressed="true" aria-label="Toggle sound" title="Toggle sound">
+      <button id="sound-toggle" class="theme-toggle" type="button" aria-pressed="true" aria-label="Sound" title="Toggle sound">
         <span id="sound-icon" class="theme-toggle__icon" aria-hidden="true">🔊</span>
         <span id="sound-text" class="theme-toggle__text">sound on</span>
       </button>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle 2 AM mode" title="Toggle 2 AM mode">
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="2 AM mode" title="Toggle 2 AM mode">
         <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
         <span class="theme-toggle__text">2 AM mode</span>
       </button>
@@ -278,7 +279,7 @@
         <p class="card__hint">Height? Checked. Sleep schedule? Checked. Chilly potato addiction? Checked.</p>
         <div class="roast-stage">
           <div class="rabbit-face" aria-hidden="true">🐰</div>
-          <p id="roast-line" class="roast-line" aria-live="polite">Tap the button. I have opinions.</p>
+          <p id="roast-line" class="roast-line">Tap the button. I have opinions.</p>
         </div>
         <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
         <p class="micro">roasts served: <span id="roast-count">0</span></p>
@@ -342,7 +343,7 @@
           <div class="game__stage">
             <canvas id="game-canvas" role="img" tabindex="0" aria-label="Chilly potato catching mini game" aria-describedby="game-help"></canvas>
             <div id="game-overlay" class="game__overlay">
-              <p id="game-overlay-title" class="game__overlay-title">ready?</p>
+              <p id="game-overlay-title" class="game__overlay-title" role="status" aria-live="polite">ready?</p>
               <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
               <button id="game-start" class="btn btn--primary" type="button">start catching</button>
             </div>
@@ -600,7 +601,7 @@
           </div>
         </div>
 
-        <div id="kitchen-result" class="kitchen__result" hidden aria-live="polite">
+        <div id="kitchen-result" class="kitchen__result" hidden>
           <p id="kitchen-dish" class="kitchen__dish"></p>
           <p id="kitchen-stars" class="kitchen__stars"></p>
           <div id="kitchen-meters" class="kitchen__meters"></div>

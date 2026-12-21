@@ -9,9 +9,14 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let typeToken = 0;
+const announce = text => {
+  const status = document.getElementById('sr-status');
+  if (status) status.textContent = text;
+};
+
 const typeText = (el, text, speed = 16) => {
   if (!el) return;
-  if (prefersReducedMotion()) { el.textContent = text; return; }
+  if (prefersReducedMotion()) { el.textContent = text; announce(text); return; }
   const token = ++typeToken;
   el.textContent = '';
   let i = 0;
@@ -19,6 +24,7 @@ const typeText = (el, text, speed = 16) => {
     if (token !== typeToken) return;
     el.textContent = text.slice(0, ++i);
     if (i < text.length) window.setTimeout(step, speed);
+    else announce(text);
   };
   step();
 };
@@ -117,7 +123,6 @@ const sfx = (() => {
     icon.textContent = muted ? '🔇' : '🔊';
     label.textContent = muted ? 'sound off' : 'sound on';
     btn.setAttribute('aria-pressed', String(!muted));
-    btn.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
   };
 
   btn.addEventListener('click', () => {
@@ -141,7 +146,6 @@ const sfx = (() => {
     toggle.setAttribute('aria-pressed', String(on));
     icon.textContent = on ? '🌙' : '☀️';
     label.textContent = on ? '2 AM mode' : 'day mode';
-    toggle.setAttribute('aria-label', on ? 'Switch to day mode' : 'Switch to 2 AM mode');
   };
 
   const saved = store.get('kashvi-theme');
@@ -310,11 +314,13 @@ function burstConfetti(count = 30) {
   };
 
   let opening = false;
+  let nextTimer = 0;
   const openGift = id => {
+    window.clearTimeout(nextTimer);
     if (opening) return;
     if (id === 'letter' && finalGift.disabled) return;
     const dialog = dialogFor(id);
-    if (!dialog) return;
+    if (!dialog || dialog.open) return;
 
     const card = gifts.find(g => g.dataset.gift === id);
 
@@ -365,7 +371,8 @@ function burstConfetti(count = 30) {
           return !opened.has(id);
         });
         dialog.close();
-        if (nextId) window.setTimeout(() => openGift(nextId), 240);
+        window.clearTimeout(nextTimer);
+        if (nextId) nextTimer = window.setTimeout(() => openGift(nextId), 240);
       });
     }
   });
@@ -466,6 +473,7 @@ const ROASTS = [
   const verdict = () => {
     btn.hidden = true;
     log.hidden = true;
+    stage.classList.add('is-verdict');
     cert.hidden = false;
     cert.classList.add('pop');
     cert.focus();
@@ -831,6 +839,7 @@ const ROASTS = [
     if (hudScore) hudScore.textContent = '0';
     if (hudTime) hudTime.textContent = String(DURATION);
     overlay.hidden = true;
+    canvas.focus();
     lastTs = performance.now();
     rafId = requestAnimationFrame(loop);
   };
@@ -846,6 +855,7 @@ const ROASTS = [
     overlayText.textContent = `You scored ${score} point${score === 1 ? '' : 's'} of chaos. Your best: ${best}.`;
     startBtn.textContent = 'play again';
     overlay.hidden = false;
+    startBtn.focus();
     render();
     sfx.chime();
   };
@@ -1011,7 +1021,8 @@ const SONGS = [
     sfx.sparkle();
   });
 
-  const makePoster = title => {
+  const makePoster = async title => {
+    await document.fonts.ready;
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
     canvas.height = 1350;
@@ -1070,10 +1081,20 @@ const SONGS = [
     g.font = '54px serif';
     g.fillText('🐰', 540, 1260);
 
-    const link = document.createElement('a');
-    link.download = 'kashvi-kaif-poster.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.rel = 'noopener';
+      const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+      if (isIOS) link.target = '_blank';
+      else link.download = 'kashvi-kaif-poster.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
     sfx.sparkle();
   };
 
@@ -1092,6 +1113,9 @@ const SONGS = [
   let todos = [];
   try { todos = JSON.parse(store.get(KEY) || '[]'); } catch { todos = []; }
   if (!Array.isArray(todos)) todos = [];
+  todos = todos
+    .filter(todo => todo && typeof todo.text === 'string')
+    .map(todo => ({ text: todo.text, done: Boolean(todo.done) }));
 
   const save = () => store.set(KEY, JSON.stringify(todos));
 
@@ -1341,7 +1365,11 @@ const SONGS = [
   const syncChips = () => {
     for (const row of groups) {
       const group = row.dataset.group;
-      for (const chip of $$('.chip', row)) chip.classList.toggle('is-active', chosen[group].has(chip.dataset.id));
+      for (const chip of $$('.chip', row)) {
+        const active = chosen[group].has(chip.dataset.id);
+        chip.classList.toggle('is-active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      }
     }
   };
 
@@ -1366,6 +1394,7 @@ const SONGS = [
       chip.className = 'chip';
       chip.textContent = item.label;
       chip.dataset.id = item.id;
+      chip.setAttribute('aria-pressed', 'false');
       chip.addEventListener('click', () => {
         const set = chosen[group];
         if (set.has(item.id)) set.delete(item.id);
@@ -1388,6 +1417,7 @@ const SONGS = [
   let recipes = [];
   try { recipes = JSON.parse(store.get(KEY) || '[]'); } catch { recipes = []; }
   if (!Array.isArray(recipes)) recipes = [];
+  recipes = recipes.filter(recipe => recipe && typeof recipe === 'object');
 
   const renderBook = () => {
     if (!bookEl) return;
@@ -1397,10 +1427,11 @@ const SONGS = [
       li.className = 'recipe';
       const name = document.createElement('span');
       name.className = 'recipe__name';
-      name.textContent = recipe.name;
+      name.textContent = String(recipe.name || 'untitled dish');
       const stars = document.createElement('span');
       stars.className = 'recipe__stars';
-      stars.textContent = '★'.repeat(recipe.stars) + '☆'.repeat(5 - recipe.stars);
+      const rating = Math.max(0, Math.min(5, Math.round(Number(recipe.stars) || 0)));
+      stars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
       li.append(name, stars);
       bookEl.append(li);
     });
@@ -1424,7 +1455,7 @@ const SONGS = [
     const prefix = chaos >= 8 ? 'Unhinged' : chaos >= 6 ? '2 AM' : "Chef's";
     const style = method?.id === 'airfryer' ? 'Crispy' : method?.id === 'microwave' ? 'Express' : method?.id === 'jugaad' ? 'Jugaad' : 'Special';
     const cap = word => word.replace(/\b\w/g, c => c.toUpperCase());
-    return `${prefix} ${hero ? cap(hero) + ' ' : ''}${cap(base.label)} ${style}`;
+    return `${prefix} ${hero ? cap(hero) + ' ' : ''}${cap(base?.label || 'mystery')} ${style}`;
   };
 
   const judge = () => {
@@ -1433,6 +1464,7 @@ const SONGS = [
     const base = picked.find(p => p.group === 'base');
     const method = picked.find(p => p.group === 'method');
     const topping = picked.find(p => p.group === 'topping');
+    if (!base || !method) return;
 
     const spice = Math.min(10, 1 + picked.reduce((sum, p) => sum + (p.spice || 0), 0));
     const comfort = Math.min(10, picked.reduce((sum, p) => sum + (p.comfort || 0), 0));
@@ -1489,12 +1521,14 @@ const SONGS = [
       if (cookBtn.disabled) return;
       cookBtn.disabled = true;
       cookBtn.textContent = 'cooking…';
+      kitchen.classList.add('is-cooking');
       if (pan) pan.classList.add('is-cooking');
       sfx.sizzle();
       window.setTimeout(() => {
+        kitchen.classList.remove('is-cooking');
         if (pan) pan.classList.remove('is-cooking');
         cookBtn.textContent = 'cook it 🍳';
-        cookBtn.disabled = false;
+        updatePan();
         judge();
         sfx.sparkle();
       }, 1300);
@@ -1585,11 +1619,13 @@ const SONGS = [
     if (!vibesRow) return;
     for (const chip of $$('.chip', vibesRow)) {
       chip.classList.toggle('is-active', vibes.has(chip.dataset.vibe));
+      chip.setAttribute('aria-pressed', String(vibes.has(chip.dataset.vibe)));
       chip.addEventListener('click', () => {
         const vibe = chip.dataset.vibe;
         if (vibes.has(vibe)) vibes.delete(vibe);
         else vibes.add(vibe);
         chip.classList.toggle('is-active', vibes.has(vibe));
+        chip.setAttribute('aria-pressed', String(vibes.has(vibe)));
         save();
         sfx.blip();
       });
@@ -1601,14 +1637,18 @@ const SONGS = [
     return names.length ? names.join(' × ') : 'a Delhi person with no notes. mysterious.';
   };
 
-  const recommend = () => PLACES
-    .map(place => ({
-      place,
-      score: place.tags.filter(tag => vibes.has(tag)).length * 2 + (been.has(place.id) ? 0 : 1.5),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map(entry => entry.place);
+  const recommend = () => {
+    const unvisited = PLACES.filter(place => !been.has(place.id));
+    const source = unvisited.length >= 3 ? unvisited : PLACES;
+    return source
+      .map(place => ({
+        place,
+        score: place.tags.filter(tag => vibes.has(tag)).length * 2 + (been.has(place.id) ? 0 : 1.5),
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(entry => entry.place);
+  };
 
   const renderResult = () => {
     result.textContent = '';
