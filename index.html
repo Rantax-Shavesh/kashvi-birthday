@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Happy 15th, Kashvi 🐰</title>
-  <meta name="description" content="A tiny birthday website for Kashvi: eleven gifts, rabbit-approved, lavender-certified, chilly-potato-powered." />
+  <meta name="description" content="A tiny birthday website for Kashvi: ten gifts, rabbit-approved, lavender-certified, chilly-potato-powered." />
   <meta name="robots" content="noindex, nofollow" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kashvi's birthday shelf" />
   <meta property="og:title" content="Happy 15th, Kashvi 🐰" />
-  <meta property="og:description" content="Eleven gifts, one at a time. Rabbit-approved, lavender-certified, chilly-potato-powered." />
+  <meta property="og:description" content="Ten gifts, one at a time. Rabbit-approved, lavender-certified, chilly-potato-powered." />
   <meta property="og:url" content="https://rantax-shavesh.github.io/kashvi-birthday/" />
   <meta property="og:image" content="https://rantax-shavesh.github.io/kashvi-birthday/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Happy 15th, Kashvi 🐰" />
-  <meta name="twitter:description" content="Eleven gifts, one at a time." />
+  <meta name="twitter:description" content="Ten gifts, one at a time." />
   <meta name="twitter:image" content="https://rantax-shavesh.github.io/kashvi-birthday/og-image.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="theme-color" content="#F7F1FA" />
@@ -66,7 +66,7 @@
       <div class="hero__copy">
         <p class="eyebrow">a very tiny corner of the internet</p>
         <h1>Happy 15th,<br /><span class="hero__name">Kashvi</span></h1>
-        <p class="hero__sub">Born on December 26th, which means the world thinks one Christmas-birthday gift covers it. It does not. There are eleven on the shelf.</p>
+        <p class="hero__sub">Born on December 26th, which means the world thinks one Christmas-birthday gift covers it. It does not. There are ten on the shelf.</p>
         <div class="sticker-row">
           <span class="sticker sticker--lav">christmas-birthday survivor</span>
           <span class="sticker sticker--peach">certified 2 AM resident</span>
@@ -146,14 +146,14 @@
     <section id="gifts" class="section">
       <header class="section__head">
         <p class="eyebrow">the gift shelf</p>
-        <h2>Eleven gifts. One at a time.</h2>
+        <h2>Ten gifts. One at a time.</h2>
         <p>Open them in any order. The last one unlocks when the rest are open.</p>
       </header>
 
       <div class="shelf-bar">
-        <p id="shelf-progress" class="shelf-bar__text">0 of 10 opened</p>
+        <p id="shelf-progress" class="shelf-bar__text">0 of 9 opened</p>
         <div class="shelf-bar__track" aria-hidden="true"><span id="shelf-fill" class="shelf-bar__fill"></span></div>
-        <button id="rabbit-count" class="rabbit-count" type="button" aria-label="Hidden rabbits found">🐰 0/11</button>
+        <button id="rabbit-count" class="rabbit-count" type="button" aria-label="Hidden rabbits found">🐰 0/10</button>
       </div>
 
       <div class="gift-grid" id="gift-grid">
@@ -205,16 +205,8 @@
           <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
 
-        <button class="gift" data-gift="coupons" type="button" aria-haspopup="dialog">
-          <span class="gift__tag">07</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">The Coupon Book</span>
-          <span class="gift__tease">chilly potato, calls, immunity</span>
-          <span class="gift__done" aria-hidden="true">opened ✓</span>
-        </button>
-
         <button class="gift" data-gift="notes" type="button" aria-haspopup="dialog">
-          <span class="gift__tag">08</span>
+          <span class="gift__tag">07</span>
           <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
           <span class="gift__label">Open When…</span>
           <span class="gift__tease">three notes for three moods</span>
@@ -222,7 +214,7 @@
         </button>
 
         <button class="gift" data-gift="kitchen" type="button" aria-haspopup="dialog">
-          <span class="gift__tag">09</span>
+          <span class="gift__tag">08</span>
           <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
           <span class="gift__label">The Kitchen</span>
           <span class="gift__tease">cook. the rabbit judges.</span>
@@ -230,7 +222,7 @@
         </button>
 
         <button class="gift" data-gift="delhi" type="button" aria-haspopup="dialog">
-          <span class="gift__tag">10</span>
+          <span class="gift__tag">09</span>
           <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
           <span class="gift__label">Delhi, Your Version</span>
           <span class="gift__tease">been there? liked that?</span>
@@ -260,7 +252,6 @@
       </header>
       <div class="drawer__tools" id="drawer-tools"></div>
       <div class="drawer__shortcuts" id="drawer-shortcuts"></div>
-      <div id="coupon-wallet" class="wallet"></div>
 
       <article class="recipe-card" id="recipe-card">
         <p class="capsule__kicker">actually useful</p>
@@ -536,67 +527,11 @@
     </div>
   </dialog>
 
-  <!-- 07 · coupons -->
-  <dialog class="gift-dialog" id="gift-coupons" aria-labelledby="gift-coupons-title">
-    <div class="gift-dialog__panel">
-      <header class="gift-dialog__bar">
-        <p class="gift-dialog__kicker">gift 07 · no take-backs</p>
-        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
-      </header>
-      <h2 id="gift-coupons-title" class="gift-dialog__title">The Coupon Book</h2>
-      <div class="gift-dialog__body">
-        <p class="card__hint">Tap to claim. Claims are permanent. Redeem by sending me a screenshot with your best “please” face.</p>
-        <div class="coupon-grid">
-          <button class="coupon" data-id="chilly" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">chilly potato plate</span>
-            <span class="coupon__fine">no sharing. no negotiation.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-          <button class="coupon" data-id="call" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">late-night call</span>
-            <span class="coupon__fine">I listen to the whole story. No skipping.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-          <button class="coupon" data-id="roast" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">roast immunity pass</span>
-            <span class="coupon__fine">24 hours with zero height jokes. Use wisely.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-          <button class="coupon" data-id="homework" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">homework rescue</span>
-            <span class="coupon__fine">Emergency only. I will complain the whole time.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-          <button class="coupon" data-id="movie" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">movie night, your pick</span>
-            <span class="coupon__fine">I will pretend to like it. Professionally.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-          <button class="coupon" data-id="metro" type="button" aria-pressed="false">
-            <span class="coupon__kicker">good for one</span>
-            <span class="coupon__title">Delhi metro ride</span>
-            <span class="coupon__fine">I carry the bags. You complain about the crowd.</span>
-            <span class="coupon__stamp" aria-hidden="true">CLAIMED</span>
-          </button>
-        </div>
-      </div>
-      <footer class="gift-dialog__foot">
-        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
-        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
-      </footer>
-    </div>
-  </dialog>
-
-  <!-- 08 · open when -->
+  <!-- 07 · open when -->
   <dialog class="gift-dialog" id="gift-notes" aria-labelledby="gift-notes-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
-        <p class="gift-dialog__kicker">gift 08 · save for later</p>
+        <p class="gift-dialog__kicker">gift 07 · save for later</p>
         <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
       </header>
       <h2 id="gift-notes-title" class="gift-dialog__title">Open When…</h2>
@@ -648,7 +583,7 @@
   <dialog class="gift-dialog" id="gift-kitchen" aria-labelledby="gift-kitchen-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
-        <p class="gift-dialog__kicker">gift 09 · chef's discretion</p>
+        <p class="gift-dialog__kicker">gift 08 · chef's discretion</p>
         <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
       </header>
       <h2 id="gift-kitchen-title" class="gift-dialog__title">The Kitchen</h2>
@@ -741,7 +676,7 @@
   <dialog class="gift-dialog" id="gift-delhi" aria-labelledby="gift-delhi-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
-        <p class="gift-dialog__kicker">gift 10 · your city, your rules</p>
+        <p class="gift-dialog__kicker">gift 09 · your city, your rules</p>
         <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
       </header>
       <h2 id="gift-delhi-title" class="gift-dialog__title">Delhi, Your Version</h2>
@@ -812,7 +747,7 @@
 
           <div class="scene">
             <p>there's a to-do list and a breathing thing in here too, because you stay up late anyway. might as well make the 2 AM hours count. and i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
-            <p>and PS: being born the day after Christmas means everyone is too tired to celebrate you properly. i'm not tired. i made you eleven gifts.</p>
+            <p>and PS: being born the day after Christmas means everyone is too tired to celebrate you properly. i'm not tired. i made you ten gifts.</p>
           </div>
 
           <div class="scene">
@@ -848,12 +783,12 @@
       </header>
       <h2 id="gift-secret-title" class="gift-dialog__title">The Rabbit's Favour</h2>
       <div class="gift-dialog__body">
-        <p>You found all eleven rabbits. The rabbit is honoured and slightly exposed.</p>
+        <p>You found all ten rabbits. The rabbit is honoured and slightly exposed.</p>
         <div class="secret-coupon">
           <span class="coupon__kicker">good for one</span>
           <span class="coupon__title">real favour</span>
           <span class="coupon__fine">redeemable whenever · no expiry · no screenshot needed</span>
-          <span class="secret-coupon__code">KSHV-RABBIT-011</span>
+          <span class="secret-coupon__code">KSHV-RABBIT-010</span>
         </div>
         <p class="micro">just say the word. the rabbit will pretend he did not hear it.</p>
       </div>
@@ -867,7 +802,7 @@
   <dialog class="gift-dialog" id="gift-rickroll" aria-labelledby="gift-rickroll-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
-        <p class="gift-dialog__kicker">gift 12 · definitely real</p>
+        <p class="gift-dialog__kicker">the bonus gift · definitely real</p>
         <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
       </header>
       <h2 id="gift-rickroll-title" class="gift-dialog__title">The Actual Last Gift</h2>

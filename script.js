@@ -283,7 +283,7 @@ function burstConfetti(count = 30) {
     'she stays up late. i respect it.',
     "chilly potato? don't mind if i do.",
     'this is a lot of lavender. perfect.',
-    'eleven gifts. i wrapped all of them. badly.',
+    'ten gifts. i wrapped all of them. badly.',
     'delhi traffic could never catch me. i hop.',
     'i was told there would be carrots.',
     'katrina would love this shelf.',
@@ -400,26 +400,6 @@ function burstConfetti(count = 30) {
       stickerLink.rel = 'noopener';
       stickerLink.textContent = 'rabbit stickers ↗';
       shortcuts.append(stickerLink);
-    }
-
-    const wallet = $('#coupon-wallet');
-    if (wallet) {
-      const titles = { chilly: 'chilly potato plate', call: 'late-night call', roast: 'roast immunity pass', homework: 'homework rescue', movie: 'movie night', metro: 'metro ride' };
-      let claimed = [];
-      try { claimed = JSON.parse(store.get('kashvi-coupons') || '[]'); } catch { claimed = []; }
-      (Array.isArray(claimed) ? claimed : []).forEach(id => {
-        const ticket = document.createElement('div');
-        ticket.className = 'wallet__ticket';
-        const title = document.createElement('span');
-        title.className = 'wallet__title';
-        title.textContent = titles[id] || id;
-        const code = document.createElement('span');
-        code.className = 'wallet__code';
-        code.textContent = `KSHV-${id.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)}-${String((id.length * 37) % 97).padStart(2, '0')}`;
-        ticket.append(title, code);
-        wallet.append(ticket);
-      });
-      if (!claimed.length) wallet.hidden = true;
     }
 
     const capsuleText = $('#capsule-text');
@@ -1698,38 +1678,6 @@ const SONGS = [
   });
 })();
 
-/* ---------- coupons ---------- */
-(() => {
-  const coupons = $$('.coupon');
-  if (!coupons.length) return;
-
-  let claimed = [];
-  try { claimed = JSON.parse(store.get('kashvi-coupons') || '[]'); } catch { claimed = []; }
-  const claimedSet = new Set(Array.isArray(claimed) ? claimed : []);
-
-  for (const coupon of coupons) {
-    const id = coupon.dataset.id;
-
-    if (claimedSet.has(id)) {
-      coupon.classList.add('is-claimed');
-      coupon.setAttribute('aria-pressed', 'true');
-      coupon.setAttribute('aria-disabled', 'true');
-    }
-
-    coupon.addEventListener('click', () => {
-      if (claimedSet.has(id)) return;
-      claimedSet.add(id);
-      coupon.classList.add('is-claimed');
-      coupon.setAttribute('aria-pressed', 'true');
-      coupon.setAttribute('aria-disabled', 'true');
-      store.set('kashvi-coupons', JSON.stringify([...claimedSet]));
-      coupon.classList.add('is-stamping');
-      window.setTimeout(() => coupon.classList.remove('is-stamping'), 400);
-      sfx.pop();
-    });
-  }
-})();
-
 /* ---------- open-when notes ---------- */
 (() => {
   const notes = $$('.note');
@@ -2485,7 +2433,7 @@ const SONGS = [
 
 /* ---------- the rabbit hunt ---------- */
 (() => {
-  const TOTAL = 11;
+  const TOTAL = 10;
   const KEY = 'kashvi-rabbits';
   let found = new Set();
   try { found = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { found = new Set(); }
@@ -2523,7 +2471,7 @@ const SONGS = [
     host.append(btn);
   };
 
-  ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'coupons', 'notes', 'kitchen', 'delhi'].forEach((id, index) => {
+  ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'notes', 'kitchen', 'delhi'].forEach((id, index) => {
     addRabbit(document.querySelector(`#gift-${id} .gift-dialog__panel`), id, positions[index % positions.length]);
   });
   addRabbit(document.querySelector('.hero__art'), 'hero', 'pos-hero');

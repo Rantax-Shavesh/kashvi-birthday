@@ -1,7 +1,7 @@
 {
   "name": "Kashvi's birthday shelf",
   "short_name": "Kashvi 15",
-  "description": "Eleven gifts, one at a time.",
+  "description": "Ten gifts, one at a time.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

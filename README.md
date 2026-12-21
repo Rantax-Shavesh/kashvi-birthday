@@ -1,6 +1,6 @@
 # Kashvi's 15th birthday site 🐰
 
-A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **eleven gifts that reveal one at a time**.
+A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **ten gifts that reveal one at a time**.
 
 ## What's inside
 
@@ -12,13 +12,12 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 | 04 · The Katrina Booth | A Bollywood entrance generator: "Kashvi Kaif in…" plus a downloadable film poster |
 | 05 · The 2 AM Kit | The to-do list and rabbit-guided breathing. (The focus timer was voted out.) |
 | 06 · Chatpate Songs | 9 Hindi tracks ranked by spice, linking to YouTube |
-| 07 · The Coupon Book | 6 permanent coupons (chilly potato, late-night call, roast immunity…) |
-| 08 · Open When… | Three notes for three moods |
-| 09 · The Kitchen | Pick ingredients, cook, and get judged by the rabbit: spice/comfort/chaos/looks, a dish name, stars and a review. Saved to a recipe book |
-| 10 · Delhi, Your Version | Mark places you've been, pick your vibes, and get a Delhi type plus three recommendations |
-| 11 · The Last Gift | The birthday letter. Unlocks when the other ten are opened |
+| 07 · Open When… | Three notes for three moods |
+| 08 · The Kitchen | Pick ingredients, cook, and get judged by the rabbit: spice/comfort/chaos/looks, a dish name, stars and a review. Saved to a recipe book |
+| 09 · Delhi, Your Version | Mark places you've been, pick your vibes, and get a Delhi type plus three recommendations |
+| 10 · The Last Gift | The birthday letter. Unlocks when the other nine are opened |
 
-Open all ten regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
+Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
 
 Everything is saved in `localStorage`: opened gifts, high score, claimed coupons, to-dos, recipes, Delhi picks and theme.
 
