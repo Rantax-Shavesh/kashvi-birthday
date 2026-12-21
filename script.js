@@ -175,6 +175,47 @@ const sfx = (() => {
   });
 })();
 
+/* ---------- the opening title card ---------- */
+(() => {
+  const intro = $('#intro');
+  if (!intro) return;
+
+  let seen = null;
+  try { seen = sessionStorage.getItem('kashvi-intro'); } catch { seen = null; }
+
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    intro.classList.add('is-done');
+    document.body.classList.remove('is-intro');
+    window.setTimeout(() => intro.remove(), 520);
+  };
+
+  if (seen || prefersReducedMotion()) { intro.remove(); return; }
+  try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
+
+  document.body.classList.add('is-intro');
+  const number = $('#intro-number');
+  let n = 3;
+
+  const tick = () => {
+    if (done) return;
+    if (n === 0) { finish(); return; }
+    if (number) {
+      number.textContent = n;
+      number.classList.remove('pop');
+      void number.offsetWidth;
+      number.classList.add('pop');
+    }
+    n--;
+    window.setTimeout(tick, 600);
+  };
+
+  tick();
+  intro.addEventListener('click', finish, { once: true });
+})();
+
 /* ---------- star field ---------- */
 (() => {
   const layer = $('.stars');
@@ -284,6 +325,16 @@ function burstConfetti(count = 30) {
   const total = regular.length;
   const dialogFor = id => document.getElementById('gift-' + id);
 
+  const playSceneWipe = dialog => {
+    if (prefersReducedMotion()) return;
+    const wipe = document.createElement('div');
+    wipe.className = 'scene-wipe';
+    wipe.setAttribute('aria-hidden', 'true');
+    wipe.innerHTML = '<span></span><span></span>';
+    dialog.append(wipe);
+    window.setTimeout(() => wipe.remove(), 760);
+  };
+
   gifts.forEach((gift, index) => gift.style.setProperty('--i', index));
 
   const drawer = $('#drawer');
@@ -354,7 +405,7 @@ function burstConfetti(count = 30) {
 
   let opening = false;
   let nextTimer = 0;
-  const openGift = id => {
+  const openGift = (id, options = {}) => {
     window.clearTimeout(nextTimer);
     if (opening) return;
     if (id === 'letter' && finalGift.disabled) return;
@@ -367,6 +418,7 @@ function burstConfetti(count = 30) {
       opening = false;
       if (card) card.classList.remove('is-unwrapping');
       dialog.showModal();
+      if (options.scene) playSceneWipe(dialog);
       if (!opened.has(id)) {
         opened.add(id);
         store.set(KEY, JSON.stringify([...opened]));
@@ -409,14 +461,74 @@ function burstConfetti(count = 30) {
           if (id === 'letter') return !finalGift.disabled && !opened.has('letter');
           return !opened.has(id);
         });
-        dialog.close();
+        dialog.classList.add('is-closing');
         window.clearTimeout(nextTimer);
-        if (nextId) nextTimer = window.setTimeout(() => openGift(nextId), 240);
+        nextTimer = window.setTimeout(() => {
+          dialog.classList.remove('is-closing');
+          dialog.close();
+          if (nextId) openGift(nextId, { scene: true });
+        }, 180);
       });
     }
   });
 
   update();
+})();
+
+/* ---------- the rabbit follows you ---------- */
+(() => {
+  const rabbit = $('.rabbit');
+  const eyes = $$('.rabbit__eye');
+  if (!rabbit || !eyes.length) return;
+
+  let frame = 0;
+  let px = 0;
+  let py = 0;
+
+  window.addEventListener('pointermove', event => {
+    px = event.clientX;
+    py = event.clientY;
+    if (frame) return;
+    frame = window.requestAnimationFrame(() => {
+      frame = 0;
+      const rect = rabbit.getBoundingClientRect();
+      if (!rect.width) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * .62;
+      const dx = Math.max(-1, Math.min(1, (px - cx) / 140));
+      const dy = Math.max(-1, Math.min(1, (py - cy) / 140));
+      for (const eye of eyes) {
+        eye.style.transform = `translate(${(dx * 2.4).toFixed(2)}px, ${(dy * 1.8).toFixed(2)}px)`;
+      }
+    });
+  }, { passive: true });
+})();
+
+/* ---------- a little parallax ---------- */
+(() => {
+  const art = $('.hero__art');
+  if (!art || prefersReducedMotion()) return;
+
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = Math.min(window.scrollY || 0, 700);
+    art.style.transform = `translateY(${(y * .12).toFixed(1)}px)`;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }, { passive: true });
+})();
+
+/* ---------- the tab misses you ---------- */
+(() => {
+  const original = document.title;
+  document.addEventListener('visibilitychange', () => {
+    document.title = document.hidden ? 'wait, where did you go? 🐰' : original;
+  });
 })();
 
 /* ---------- roast dispenser ---------- */

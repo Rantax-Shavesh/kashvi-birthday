@@ -14,6 +14,13 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="intro" class="intro" aria-hidden="true">
+    <div class="intro__circle">
+      <span class="intro__sweep"></span>
+      <span id="intro-number" class="intro__number">3</span>
+      <span class="intro__brand">shri shri productions</span>
+    </div>
+  </div>
   <div class="stars" aria-hidden="true"></div>
   <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
   <div id="confetti-layer" aria-hidden="true"></div>
@@ -71,10 +78,14 @@
             <ellipse cx="82" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
             <ellipse cx="158" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
             <g class="rabbit__eyes">
-              <circle cx="98" cy="166" r="5.5" fill="#3A2D55" />
-              <circle cx="142" cy="166" r="5.5" fill="#3A2D55" />
-              <circle cx="96" cy="164" r="1.8" fill="#fff" />
-              <circle cx="140" cy="164" r="1.8" fill="#fff" />
+              <g class="rabbit__eye">
+                <circle cx="98" cy="166" r="5.5" fill="#3A2D55" />
+                <circle cx="96" cy="164" r="1.8" fill="#fff" />
+              </g>
+              <g class="rabbit__eye">
+                <circle cx="142" cy="166" r="5.5" fill="#3A2D55" />
+                <circle cx="140" cy="164" r="1.8" fill="#fff" />
+              </g>
             </g>
             <path d="M120 178 l-5 5 h10 z" fill="#E88BB0" />
             <path d="M120 183 q0 7 -8 8 M120 183 q0 7 8 8" stroke="#3A2D55" stroke-width="2.5" fill="none" stroke-linecap="round" />
