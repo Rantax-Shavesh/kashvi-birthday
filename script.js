@@ -393,6 +393,7 @@ function burstConfetti(count = 30) {
     }
   };
 
+  let wasUnlocked = null;
   const update = () => {
     const count = regular.filter(g => opened.has(g.dataset.gift)).length;
     progress.textContent = `${count} of ${total} opened`;
@@ -405,10 +406,20 @@ function burstConfetti(count = 30) {
     });
 
     const unlocked = count >= total;
-    finalGift.disabled = !unlocked;
+    finalGift.setAttribute('aria-disabled', String(!unlocked));
     finalGift.classList.toggle('is-locked', !unlocked);
     finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - count} to go`;
     if (unlocked) buildDrawer();
+    if (unlocked && wasUnlocked === false) announce('the last gift is unlocked');
+    wasUnlocked = unlocked;
+  };
+
+  const persist = () => {
+    let stored = [];
+    try { stored = JSON.parse(store.get(KEY) || '[]'); } catch { stored = []; }
+    const merged = new Set([...(Array.isArray(stored) ? stored : []), ...opened]);
+    opened = merged;
+    store.set(KEY, JSON.stringify([...merged]));
   };
 
   let opening = false;
@@ -416,7 +427,7 @@ function burstConfetti(count = 30) {
   const openGift = (id, options = {}) => {
     window.clearTimeout(nextTimer);
     if (opening) return;
-    if (id === 'letter' && finalGift.disabled) return;
+    if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') return;
     const dialog = dialogFor(id);
     if (!dialog || dialog.open) return;
 
@@ -429,7 +440,7 @@ function burstConfetti(count = 30) {
       if (options.scene) playSceneWipe(dialog);
       if (!opened.has(id)) {
         opened.add(id);
-        store.set(KEY, JSON.stringify([...opened]));
+        persist();
         sfx.unwrap();
       }
       update();
@@ -482,7 +493,7 @@ function burstConfetti(count = 30) {
         const start = ids.indexOf(current);
         const ordered = [...ids.slice(start + 1), ...ids.slice(0, start + 1)];
         const nextId = ordered.find(id => {
-          if (id === 'letter') return !finalGift.disabled && !opened.has('letter');
+          if (id === 'letter') return finalGift.getAttribute('aria-disabled') !== 'true' && !opened.has('letter');
           return !opened.has(id);
         });
         dialog.classList.add('is-closing');
@@ -494,6 +505,12 @@ function burstConfetti(count = 30) {
         }, 180);
       });
     }
+  });
+
+  window.addEventListener('storage', event => {
+    if (event.key !== KEY || !event.newValue) return;
+    try { opened = new Set(JSON.parse(event.newValue)); } catch { return; }
+    update();
   });
 
   update();
@@ -1198,6 +1215,7 @@ const SONGS = [
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.textContent = 'find it ↗';
+    link.setAttribute('aria-label', `Find ${song.title} (${song.movie}) on YouTube`);
 
     const eq = document.createElement('span');
     eq.className = 'eq';
@@ -1395,6 +1413,7 @@ const SONGS = [
         todos[index].done = !todos[index].done;
         save();
         render();
+        list.children[index]?.querySelector('.todo__label')?.focus();
         sfx.pop();
       });
 
@@ -1412,6 +1431,8 @@ const SONGS = [
           todos.splice(at, 1);
           save();
           render();
+          const nextItem = list.children[Math.min(at, list.children.length - 1)];
+          (nextItem ? nextItem.querySelector('.todo__label') : input)?.focus();
         }, 180);
       });
 
@@ -1710,6 +1731,7 @@ const SONGS = [
 
   const LIMITS = { base: 1, addon: 2, masala: 1, sauce: 1, topping: 1, method: 1 };
   let cooking = false;
+  let cookToken = 0;
   const chosen = {};
   for (const group of Object.keys(PANTRY)) chosen[group] = new Set();
 
@@ -1972,6 +1994,7 @@ const SONGS = [
     cookBtn.addEventListener('click', () => {
       if (cookBtn.disabled || cooking) return;
       cooking = true;
+      const token = ++cookToken;
       cookBtn.disabled = true;
       cookBtn.textContent = 'cooking…';
       kitchen.classList.add('is-cooking');
@@ -1984,6 +2007,8 @@ const SONGS = [
         cookBtn.textContent = 'cook it 🍳';
         updatePan();
 
+        if (token !== cookToken) return;
+
         const dialog = cookBtn.closest('dialog');
         if (!dialog || !dialog.open) return;
 
@@ -1994,6 +2019,8 @@ const SONGS = [
       }, 1300);
     });
   }
+
+  $('#gift-kitchen')?.addEventListener('close', () => { cookToken++; });
 
   try { renderBook(); } catch { /* keep the rest of the site alive */ }
   updatePan();
@@ -2132,6 +2159,7 @@ const SONGS = [
 
   const renderResult = () => {
     result.textContent = '';
+    result.hidden = false;
 
     const type = document.createElement('p');
     type.className = 'delhi__type';
@@ -2151,8 +2179,6 @@ const SONGS = [
       card.append(name, note);
       result.append(card);
     });
-
-    result.hidden = false;
   };
 
   const skip = $('#delhi-skip');
