@@ -648,18 +648,30 @@
             </div>
 
             <div class="scene" data-scene="result">
-              <div id="kitchen-result" class="kitchen__result" hidden>
+              <div id="kitchen-result" class="kitchen__result" tabindex="-1" hidden>
                 <p id="kitchen-dish" class="kitchen__dish"></p>
                 <p id="kitchen-stars" class="kitchen__stars"></p>
+                <p id="kitchen-verdict" class="kitchen__verdict"></p>
                 <div id="kitchen-meters" class="kitchen__meters"></div>
-                <p id="kitchen-review" class="kitchen__review"></p>
+              </div>
+              <p id="kitchen-placeholder" class="micro">nothing cooked yet. the pan is waiting.</p>
+            </div>
+
+            <div class="scene" data-scene="review">
+              <div class="kitchen__review-wrap">
+                <h3 class="kitchen__book-title">the rabbit's review</h3>
+                <p id="kitchen-review" class="kitchen__review">cook something and i'll say it to your face.</p>
+                <p id="kitchen-tip" class="kitchen__tip"></p>
               </div>
             </div>
 
             <div class="scene">
               <div class="kitchen__book-wrap">
                 <h3 class="kitchen__book-title">your recipe book</h3>
+                <p id="kitchen-stats" class="micro">no dishes yet.</p>
                 <ul id="recipe-book" class="recipe-book"></ul>
+                <p id="recipe-more" class="micro recipe-more"></p>
+                <div id="kitchen-badges" class="badges" role="group" aria-label="Kitchen badges"></div>
                 <p id="recipe-empty" class="micro">nothing saved yet. cook something questionable.</p>
               </div>
             </div>

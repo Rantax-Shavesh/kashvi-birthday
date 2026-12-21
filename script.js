@@ -1583,6 +1583,12 @@ const SONGS = [
   const reviewEl = $('#kitchen-review');
   const bookEl = $('#recipe-book');
   const emptyEl = $('#recipe-empty');
+  const verdictEl = $('#kitchen-verdict');
+  const tipEl = $('#kitchen-tip');
+  const placeholder = $('#kitchen-placeholder');
+  const statsEl = $('#kitchen-stats');
+  const badgesEl = $('#kitchen-badges');
+  const recipeMore = $('#recipe-more');
 
   const PANTRY = {
     base: [
@@ -1629,7 +1635,66 @@ const SONGS = [
     ],
   };
 
+  const NOTES = {
+    maggi: 'maggi: the backbone of the nation.',
+    bread: 'bread: the canvas of the desperate.',
+    rice: 'rice at 2 AM is a lifestyle.',
+    potato: "potato: you're speaking my language.",
+    roti: 'roti energy.',
+    pasta: 'pasta? in this economy?',
+    cheese: 'cheese: brave.',
+    butter: 'butter makes it legal.',
+    egg: "egg: now it's a meal.",
+    onion: 'onion: the drama ingredient.',
+    tomato: 'tomato: vitamins, allegedly.',
+    corn: 'corn: the fun one.',
+    chocolate: 'chocolate: why.',
+    chilli: 'chilli flakes: who hurt you.',
+    chaat: 'chaat masala: delhi approves.',
+    oregano: 'oregano: fancy.',
+    garam: 'garam masala: grandma energy.',
+    sugar: 'sugar: bold. wrong, but bold.',
+    ketchup: "ketchup: the people's sauce.",
+    mayo: 'mayo: controversial.',
+    schezwan: 'schezwan: bold.',
+    white: 'white sauce: okay, chef.',
+    sev: 'sev: the crunch of champions.',
+    lemon: 'lemon: a squeeze of hope.',
+    coriander: 'coriander: green confetti.',
+    'cheese-slice': 'cheese slice: go big.',
+    tawa: 'the tawa gave it edges.',
+    microwave: 'the microwave did it in 90 seconds and felt no shame.',
+    airfryer: 'air fried. that does not make it healthy.',
+    jugaad: 'the jugaad method is a legal grey area.',
+  };
+
+  const VERDICTS = {
+    5: 'certified banger',
+    4: 'street-food approved',
+    3: 'technically food',
+    2: 'a crime, but a fun one',
+    1: 'the rabbit has left the kitchen',
+  };
+
+  const TIPS = [
+    'tip: sev fixes everything. even when it does not.',
+    'tip: if it looks bad, add coriander and call it rustic.',
+    'tip: cheese is not a personality. it is a strategy.',
+    'tip: when in doubt, more butter.',
+    'tip: chilly potato is always the answer.',
+    'tip: this stays between us and the pan.',
+    'tip: taste it before you judge it. then judge it anyway.',
+  ];
+
+  const OPENERS_GOOD = ['okay. this is actually good.', 'chef. CHEF.', 'i would pay for this. in coins.', 'fine. FINE. it is good.'];
+  const OPENERS_MID = ['solid. i have eaten worse at weddings.', 'hostel food energy, but with ambition.', 'respectable. barely.'];
+  const OPENERS_BAD = ['this is a threat, not a dish.', 'i have questions. and a lawyer.', 'the pan is asking for a transfer.', 'i would not feed this to my enemies.'];
+  const CLOSERS_GOOD = ['would eat again at 3 AM.', 'delhi street food would adopt you.'];
+  const CLOSERS_MID = ['would not photograph it.', 'i am keeping the recipe. for evidence.'];
+  const CLOSERS_BAD = ['the rabbit is crying. and not the happy kind.', 'we will not speak of this again.', 'serve it in the dark so nobody sees.'];
+
   const LIMITS = { base: 1, addon: 2, masala: 1, sauce: 1, topping: 1, method: 1 };
+  let cooking = false;
   const chosen = {};
   for (const group of Object.keys(PANTRY)) chosen[group] = new Set();
 
@@ -1683,7 +1748,7 @@ const SONGS = [
       else if (!method) statusEl.textContent = `${base.label} is waiting. pick a method.`;
       else statusEl.textContent = 'ready when you are.';
     }
-    if (cookBtn) cookBtn.disabled = !(base && method);
+    if (cookBtn) cookBtn.disabled = cooking || !(base && method);
   };
 
   for (const row of groups) {
@@ -1696,16 +1761,22 @@ const SONGS = [
       chip.dataset.id = item.id;
       chip.setAttribute('aria-pressed', 'false');
       chip.addEventListener('click', () => {
+        if (cooking) return;
         const set = chosen[group];
         const wasActive = set.has(item.id);
         if (wasActive) set.delete(item.id);
         else {
+          let evicted = null;
           if (set.size >= LIMITS[group]) {
             if (LIMITS[group] === 1) set.clear();
-            else set.delete([...set][0]);
+            else {
+              evicted = [...set][0];
+              set.delete(evicted);
+            }
           }
           set.add(item.id);
           flyToPan(item.emoji || '✦', chip);
+          if (evicted) announce(`${evicted} out, ${item.label} in.`);
         }
         chip.classList.remove('pop');
         void chip.offsetWidth;
@@ -1722,25 +1793,65 @@ const SONGS = [
   let recipes = [];
   try { recipes = JSON.parse(store.get(KEY) || '[]'); } catch { recipes = []; }
   if (!Array.isArray(recipes)) recipes = [];
-  recipes = recipes.filter(recipe => recipe && typeof recipe === 'object');
+  recipes = recipes
+    .filter(recipe => recipe && typeof recipe === 'object')
+    .map(recipe => ({ ...recipe, tags: Array.isArray(recipe.tags) ? recipe.tags : [] }))
+    .slice(0, 12);
 
   const renderBook = () => {
     if (!bookEl) return;
     bookEl.textContent = '';
+
     recipes.slice(0, 12).forEach(recipe => {
       const li = document.createElement('li');
       li.className = 'recipe';
+
       const name = document.createElement('span');
       name.className = 'recipe__name';
       name.textContent = String(recipe.name || 'untitled dish');
+
+      const verdict = document.createElement('span');
+      verdict.className = 'recipe__verdict';
+      verdict.textContent = String(recipe.verdict || 'saved dish');
+
       const stars = document.createElement('span');
       stars.className = 'recipe__stars';
       const rating = Math.max(0, Math.min(5, Math.round(Number(recipe.stars) || 0)));
       stars.textContent = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-      li.append(name, stars);
+
+      li.append(name, verdict, stars);
       bookEl.append(li);
     });
+
+    if (statsEl) {
+      const ratings = recipes.map(r => Math.max(0, Math.min(5, Math.round(Number(r.stars) || 0))));
+      statsEl.textContent = recipes.length
+        ? `${recipes.length} dish${recipes.length === 1 ? '' : 'es'} cooked · best ${Math.max(...ratings)}★`
+        : 'no dishes yet.';
+    }
+
+    if (badgesEl) {
+      badgesEl.textContent = '';
+      const any = fn => recipes.some(fn);
+      const badges = [
+        ['first dish', recipes.length >= 1],
+        ['five dishes', recipes.length >= 5],
+        ['chaos chef', any(r => Number(r.chaos) >= 9)],
+        ['sweet heat', any(r => (r.tags || []).includes('sweet-heat'))],
+        ['chilly certified', any(r => (r.tags || []).includes('chilly'))],
+        ["rabbit's favourite", any(r => Math.round(Number(r.stars) || 0) >= 5)],
+      ];
+
+      badges.forEach(([labelText, earned]) => {
+        const badge = document.createElement('span');
+        badge.className = 'badge' + (earned ? ' is-earned' : '');
+        badge.textContent = labelText;
+        badgesEl.append(badge);
+      });
+    }
+
     if (emptyEl) emptyEl.hidden = recipes.length > 0;
+    if (recipeMore) recipeMore.textContent = recipes.length > 3 ? `showing the latest three · ${recipes.length} saved` : '';
   };
 
   const saveRecipe = recipe => {
@@ -1750,15 +1861,16 @@ const SONGS = [
     renderBook();
   };
 
-  const dishName = picked => {
+  const dishName = (picked, stars) => {
     const base = picked.find(p => p.group === 'base');
     const addon = picked.find(p => p.group === 'addon');
     const sauce = picked.find(p => p.group === 'sauce');
+    const masala = picked.find(p => p.group === 'masala');
     const method = picked.find(p => p.group === 'method');
-    const hero = addon?.label || sauce?.label || '';
+    const hero = addon?.label || sauce?.label || masala?.label || '';
     const chaos = picked.reduce((sum, p) => sum + (p.chaos || 0), 0);
-    const prefix = chaos >= 8 ? 'Unhinged' : chaos >= 6 ? '2 AM' : "Chef's";
-    const style = method?.id === 'airfryer' ? 'Crispy' : method?.id === 'microwave' ? 'Express' : method?.id === 'jugaad' ? 'Jugaad' : 'Special';
+    const prefix = chaos >= 9 ? 'Unhinged' : chaos >= 7 ? '2 AM' : stars >= 4 ? "Chef's" : 'Suspicious';
+    const style = method?.id === 'airfryer' ? 'Crispy' : method?.id === 'microwave' ? 'Express' : method?.id === 'jugaad' ? 'Jugaad' : stars >= 4 ? 'Deluxe' : 'Special';
     const cap = word => word.replace(/\b\w/g, c => c.toUpperCase());
     return `${prefix} ${hero ? cap(hero) + ' ' : ''}${cap(base?.label || 'mystery')} ${style}`;
   };
@@ -1771,34 +1883,46 @@ const SONGS = [
     const topping = picked.find(p => p.group === 'topping');
     if (!base || !method) return;
 
+    let bonus = 0;
+    if (has('potato') && has('chilli') && has('ketchup')) bonus += 3;
+    if (has('maggi') && has('cheese')) bonus += 2;
+    if (has('bread') && has('cheese')) bonus += 1;
+    if (has('rice') && has('butter')) bonus += 1;
+    if (has('chocolate') && has('chilli')) bonus -= 1;
+    if (has('chocolate') && has('onion')) bonus -= 3;
+    if (has('sugar') && has('schezwan')) bonus -= 2;
+
     const spice = Math.min(10, 1 + picked.reduce((sum, p) => sum + (p.spice || 0), 0));
-    const comfort = Math.min(10, picked.reduce((sum, p) => sum + (p.comfort || 0), 0));
-    const chaos = Math.min(10, 2 + picked.filter(p => p.chaos).length + (method?.id === 'jugaad' ? 3 : method?.id === 'microwave' ? 1 : 0));
-    const looks = Math.min(10, (topping ? 3 : 0) + (method?.id === 'airfryer' ? 2 : 0) + (base?.id === 'bread' ? 1 : 0) + Math.round(rand(0, 2)));
-    const avg = (spice + comfort + chaos + looks) / 4;
-    const full = Math.max(1, Math.round(avg / 2));
+    const comfort = Math.min(10, picked.reduce((sum, p) => sum + (p.comfort || 0), 0) + (has('butter') || has('cheese') ? 1 : 0));
+    const chaos = Math.min(10, 2 + picked.filter(p => p.chaos).length + (method.id === 'jugaad' ? 3 : method.id === 'microwave' ? 1 : 0) + (has('chocolate') ? 2 : 0));
+    const looks = Math.min(10, (topping ? 3 : 0) + (method.id === 'airfryer' ? 2 : 0) + (base.id === 'bread' ? 1 : 0) + Math.round(rand(0, 2)));
+    const overall = Math.max(1, Math.min(10, (spice + comfort + chaos + looks) / 4 + 1.5 + bonus * .5));
+    const full = Math.max(1, Math.min(5, Math.round(overall / 2 + .5)));
+    const verdict = VERDICTS[full];
 
     let review;
-    if (has('potato') && has('chilli') && has('ketchup')) review = 'This is chilly potato with extra steps. I respect it. 10/10.';
-    else if (has('chocolate') && has('chilli')) review = 'Bold. Probably illegal. The rabbit cried.';
-    else if (has('chocolate') && has('onion')) review = 'You are banned from the kitchen.';
-    else if (has('maggi') && has('cheese')) review = "Chef's kiss. This is the national dish of 2 AM.";
-    else if (has('bread') && has('chocolate')) review = "That's a sandwich in denial.";
-    else if (spice >= 8) review = 'My tongue left the room. The rabbit is sweating.';
-    else if (comfort >= 8) review = 'I would eat this in the dark, standing up. That is the highest honour I have.';
-    else if (chaos >= 8) review = 'This is less a dish and more a dare.';
-    else if (looks >= 8) review = 'Plating? In this economy? The rabbit is impressed.';
-    else if (avg >= 6) review = 'Solid. Would order again. Would not tell anyone I did.';
-    else if (avg >= 4) review = 'Edible in the way that a prank is edible.';
-    else review = 'The rabbit has filed a complaint with the kitchen.';
+    if (has('potato') && has('chilli') && has('ketchup')) review = 'this is chilly potato with extra steps. i respect it. 10/10.';
+    else if (has('chocolate') && has('onion') && full <= 2) review = 'you are banned from the kitchen.';
+    else if (has('chocolate') && has('chilli')) review = 'bold. probably illegal. the rabbit cried.';
+    else if (has('maggi') && has('cheese')) review = "chef's kiss. this is the national dish of 2 AM.";
+    else if (has('bread') && has('chocolate')) review = "that's a sandwich in denial.";
+    else {
+      const opener = pick(full >= 4 ? OPENERS_GOOD : full === 3 ? OPENERS_MID : OPENERS_BAD);
+      const callout = pick(picked.filter(p => p.group !== 'method'));
+      review = `${opener} ${callout ? NOTES[callout.id] || '' : ''} ${NOTES[method.id] || ''} ${pick(full >= 4 ? CLOSERS_GOOD : full === 3 ? CLOSERS_MID : CLOSERS_BAD)}`
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
-    if (method?.id === 'jugaad') review += ' The jugaad method added… character.';
-
-    const name = dishName(picked);
+    const name = dishName(picked, full);
     if (dishEl) dishEl.textContent = name;
     if (starsEl) starsEl.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
+    if (verdictEl) verdictEl.textContent = verdict;
+    announce(`${name}. ${verdict}. ${full} out of 5 stars.`);
     typeText(reviewEl, review, 12);
+    if (tipEl) tipEl.textContent = pick(TIPS);
     if (result) result.hidden = false;
+    if (placeholder) placeholder.hidden = true;
 
     if (metersEl) {
       metersEl.textContent = '';
@@ -1806,7 +1930,10 @@ const SONGS = [
         const row = document.createElement('div');
         row.className = 'kitchen__meter';
         const nameEl = document.createElement('span');
-        nameEl.textContent = label;
+        nameEl.append(document.createTextNode(label + ' '));
+        const num = document.createElement('b');
+        num.textContent = value;
+        nameEl.append(num);
         const bar = document.createElement('span');
         bar.className = 'kitchen__meter-bar';
         const meterFill = document.createElement('span');
@@ -1818,12 +1945,18 @@ const SONGS = [
       });
     }
 
-    saveRecipe({ name, stars: full, emoji: base?.emoji || '🍽️' });
+    const tags = [];
+    if (has('potato') && has('chilli') && has('ketchup')) tags.push('chilly');
+    if (has('chocolate') && has('chilli')) tags.push('sweet-heat');
+    if (has('cheese')) tags.push('cheese');
+
+    saveRecipe({ name, stars: full, verdict, emoji: base.emoji || '🍽️', chaos, tags });
   };
 
   if (cookBtn) {
     cookBtn.addEventListener('click', () => {
-      if (cookBtn.disabled) return;
+      if (cookBtn.disabled || cooking) return;
+      cooking = true;
       cookBtn.disabled = true;
       cookBtn.textContent = 'cooking…';
       kitchen.classList.add('is-cooking');
@@ -1832,16 +1965,22 @@ const SONGS = [
       window.setTimeout(() => {
         kitchen.classList.remove('is-cooking');
         if (pan) pan.classList.remove('is-cooking');
+        cooking = false;
         cookBtn.textContent = 'cook it 🍳';
         updatePan();
+
+        const dialog = cookBtn.closest('dialog');
+        if (!dialog || !dialog.open) return;
+
         judge();
         sfx.sparkle();
-        cookBtn.closest('dialog')?.dispatchEvent(new CustomEvent('scene', { detail: { name: 'result' } }));
+        dialog.dispatchEvent(new CustomEvent('scene', { detail: { name: 'result' } }));
+        window.requestAnimationFrame(() => result?.focus({ preventScroll: true }));
       }, 1300);
     });
   }
 
-  renderBook();
+  try { renderBook(); } catch { /* keep the rest of the site alive */ }
   updatePan();
 })();
 
