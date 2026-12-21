@@ -1140,10 +1140,19 @@ const SONGS = [
 ];
 
 (() => {
-  const list = $('#song-list');
-  if (!list) return;
+  const lists = $$('.song-list');
+  if (!lists.length) return;
+
+  let target = 0;
+  let used = 0;
 
   for (const song of SONGS) {
+    const capacity = Number(lists[target].dataset.take || 99);
+    if (used >= capacity && target < lists.length - 1) {
+      target++;
+      used = 0;
+    }
+
     const li = document.createElement('li');
     li.className = 'song';
 
@@ -1181,7 +1190,8 @@ const SONGS = [
     eq.innerHTML = '<i></i><i></i><i></i>';
 
     li.append(meta, spice, eq, link);
-    list.append(li);
+    lists[target].append(li);
+    used++;
   }
 })();
 
@@ -1503,7 +1513,17 @@ const SONGS = [
 
 /* ---------- open-when notes ---------- */
 (() => {
-  $$('.note').forEach((note, index) => {
+  const notes = $$('.note');
+
+  const closeNote = note => {
+    note.classList.remove('is-open');
+    const toggle = note.querySelector('.note__toggle');
+    const body = note.querySelector('.note__body');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    if (body) body.inert = true;
+  };
+
+  notes.forEach((note, index) => {
     const toggle = note.querySelector('.note__toggle');
     const body = note.querySelector('.note__body');
     if (!toggle || !body) return;
@@ -1513,6 +1533,10 @@ const SONGS = [
     body.inert = true;
 
     toggle.addEventListener('click', () => {
+      const willOpen = !note.classList.contains('is-open');
+      if (willOpen && window.matchMedia('(max-width: 680px)').matches) {
+        notes.forEach(other => { if (other !== note) closeNote(other); });
+      }
       const open = note.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
       body.inert = !open;
@@ -1812,6 +1836,7 @@ const SONGS = [
         updatePan();
         judge();
         sfx.sparkle();
+        cookBtn.closest('dialog')?.dispatchEvent(new CustomEvent('scene', { detail: { name: 'result' } }));
       }, 1300);
     });
   }
@@ -1822,11 +1847,11 @@ const SONGS = [
 
 /* ---------- delhi, your version ---------- */
 (() => {
-  const list = $('#delhi-places');
+  const lists = $$('.delhi__list');
   const vibesRow = $('#delhi-vibes');
   const btn = $('#delhi-btn');
   const result = $('#delhi-result');
-  if (!list || !btn) return;
+  if (!lists.length || !btn) return;
 
   const PLACES = [
     { id: 'india-gate', name: 'India Gate & Kartavya Path', area: 'Central Delhi', tags: ['iconic', 'green', 'photo'], note: 'the classic evening walk. bring a chilly potato.' },
@@ -1863,8 +1888,17 @@ const SONGS = [
   const save = () => store.set(KEY, JSON.stringify({ been: [...been], vibes: [...vibes] }));
 
   const renderList = () => {
-    list.textContent = '';
+    lists.forEach(l => { l.textContent = ''; });
+    let target = 0;
+    let used = 0;
+
     PLACES.forEach(place => {
+      const capacity = Number(lists[target].dataset.take || 99);
+      if (used >= capacity && target < lists.length - 1) {
+        target++;
+        used = 0;
+      }
+
       const li = document.createElement('li');
       li.className = 'delhi__item';
 
@@ -1892,7 +1926,8 @@ const SONGS = [
       });
 
       li.append(name, toggle);
-      list.append(li);
+      lists[target].append(li);
+      used++;
     });
   };
 
@@ -2004,4 +2039,65 @@ const SONGS = [
     timers = [];
     frame.src = 'about:blank';
   });
+})();
+
+/* ---------- the scene pager (phones only) ---------- */
+(() => {
+  const isPhone = () => window.matchMedia('(max-width: 680px)').matches;
+
+  for (const host of $$('[data-scenes]')) {
+    const dialog = host.closest('dialog');
+    if (!dialog) continue;
+    const scenes = $$(':scope > .scene', host);
+    if (scenes.length < 2) continue;
+
+    const pager = document.createElement('div');
+    pager.className = 'pager';
+    pager.hidden = true;
+    pager.innerHTML = `
+      <button class="pager__btn" type="button" data-dir="-1" aria-label="Previous page">‹</button>
+      <span class="pager__count" aria-live="polite">1 / ${scenes.length}</span>
+      <button class="pager__btn" type="button" data-dir="1" aria-label="Next page">›</button>
+    `;
+
+    const foot = dialog.querySelector('.gift-dialog__foot');
+    if (foot) foot.before(pager);
+    else dialog.querySelector('.gift-dialog__panel')?.append(pager);
+
+    const count = pager.querySelector('.pager__count');
+    const buttons = $$('.pager__btn', pager);
+    let index = 0;
+
+    const update = () => {
+      scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === index));
+      count.textContent = `${index + 1} / ${scenes.length}`;
+      buttons[0].disabled = index === 0;
+      buttons[1].disabled = index === scenes.length - 1;
+      pager.hidden = !isPhone();
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const nextIndex = Math.max(0, Math.min(scenes.length - 1, index + Number(button.dataset.dir)));
+        if (nextIndex === index) return;
+        index = nextIndex;
+        update();
+        sfx.blip();
+      });
+    }
+
+    dialog.addEventListener('scene', event => {
+      const detail = event.detail || {};
+      const at = typeof detail.index === 'number'
+        ? detail.index
+        : scenes.findIndex(scene => scene.dataset.scene === detail.name);
+      if (at < 0) return;
+      index = Math.max(0, Math.min(scenes.length - 1, at));
+      update();
+    });
+
+    dialog.addEventListener('close', () => { index = 0; update(); });
+    window.addEventListener('resize', update);
+    update();
+  }
 })();

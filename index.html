@@ -467,7 +467,15 @@
       <h2 id="gift-playlist-title" class="gift-dialog__title">Chatpate Songs</h2>
       <div class="gift-dialog__body">
         <p class="card__hint">Same energy as you: loud, fun, and impossible to skip. Links open on YouTube because I have zero budget and no DJ licence.</p>
-        <ol id="song-list" class="song-list"></ol>
+        <div class="playlist-pages" data-scenes>
+          <div class="scene">
+            <ol class="song-list" data-take="5"></ol>
+          </div>
+          <div class="scene">
+            <ol class="song-list" data-take="4"></ol>
+            <p class="micro">that's the playlist. no skips, no shuffling, no mercy.</p>
+          </div>
+        </div>
       </div>
       <footer class="gift-dialog__foot">
         <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
@@ -604,46 +612,58 @@
             <p id="kitchen-status" class="kitchen__status" aria-live="polite">the pan is empty. add something.</p>
           </div>
 
-          <div class="kitchen__controls">
-            <div class="chip-group">
-              <p class="chip-label">base <span class="chip-label__hint">pick one</span></p>
-              <div class="chip-row" data-group="base"></div>
+          <div class="kitchen__controls" data-scenes>
+            <div class="scene">
+              <div class="chip-group">
+                <p class="chip-label">base <span class="chip-label__hint">pick one</span></p>
+                <div class="chip-row" data-group="base"></div>
+              </div>
+              <div class="chip-group">
+                <p class="chip-label">add-ons <span class="chip-label__hint">up to two</span></p>
+                <div class="chip-row" data-group="addon"></div>
+              </div>
             </div>
-            <div class="chip-group">
-              <p class="chip-label">add-ons <span class="chip-label__hint">up to two</span></p>
-              <div class="chip-row" data-group="addon"></div>
+
+            <div class="scene">
+              <div class="chip-group">
+                <p class="chip-label">masala <span class="chip-label__hint">pick one</span></p>
+                <div class="chip-row" data-group="masala"></div>
+              </div>
+              <div class="chip-group">
+                <p class="chip-label">sauce <span class="chip-label__hint">pick one</span></p>
+                <div class="chip-row" data-group="sauce"></div>
+              </div>
+              <div class="chip-group">
+                <p class="chip-label">topping <span class="chip-label__hint">pick one</span></p>
+                <div class="chip-row" data-group="topping"></div>
+              </div>
             </div>
-            <div class="chip-group">
-              <p class="chip-label">masala <span class="chip-label__hint">pick one</span></p>
-              <div class="chip-row" data-group="masala"></div>
+
+            <div class="scene">
+              <div class="chip-group">
+                <p class="chip-label">method <span class="chip-label__hint">pick one</span></p>
+                <div class="chip-row" data-group="method"></div>
+              </div>
+              <button id="cook-btn" class="btn btn--primary" type="button" disabled>cook it 🍳</button>
             </div>
-            <div class="chip-group">
-              <p class="chip-label">sauce <span class="chip-label__hint">pick one</span></p>
-              <div class="chip-row" data-group="sauce"></div>
+
+            <div class="scene" data-scene="result">
+              <div id="kitchen-result" class="kitchen__result" hidden>
+                <p id="kitchen-dish" class="kitchen__dish"></p>
+                <p id="kitchen-stars" class="kitchen__stars"></p>
+                <div id="kitchen-meters" class="kitchen__meters"></div>
+                <p id="kitchen-review" class="kitchen__review"></p>
+              </div>
             </div>
-            <div class="chip-group">
-              <p class="chip-label">topping <span class="chip-label__hint">pick one</span></p>
-              <div class="chip-row" data-group="topping"></div>
+
+            <div class="scene">
+              <div class="kitchen__book-wrap">
+                <h3 class="kitchen__book-title">your recipe book</h3>
+                <ul id="recipe-book" class="recipe-book"></ul>
+                <p id="recipe-empty" class="micro">nothing saved yet. cook something questionable.</p>
+              </div>
             </div>
-            <div class="chip-group">
-              <p class="chip-label">method <span class="chip-label__hint">pick one</span></p>
-              <div class="chip-row" data-group="method"></div>
-            </div>
-            <button id="cook-btn" class="btn btn--primary" type="button" disabled>cook it 🍳</button>
           </div>
-        </div>
-
-        <div id="kitchen-result" class="kitchen__result" hidden>
-          <p id="kitchen-dish" class="kitchen__dish"></p>
-          <p id="kitchen-stars" class="kitchen__stars"></p>
-          <div id="kitchen-meters" class="kitchen__meters"></div>
-          <p id="kitchen-review" class="kitchen__review"></p>
-        </div>
-
-        <div class="kitchen__book-wrap">
-          <h3 class="kitchen__book-title">your recipe book</h3>
-          <ul id="recipe-book" class="recipe-book"></ul>
-          <p id="recipe-empty" class="micro">nothing saved yet. cook something questionable.</p>
         </div>
       </div>
       <footer class="gift-dialog__foot">
@@ -662,24 +682,34 @@
       </header>
       <h2 id="gift-delhi-title" class="gift-dialog__title">Delhi, Your Version</h2>
       <div class="gift-dialog__body">
-        <p class="card__hint">Mark where you've been, pick what you love, and I'll guess your Delhi type plus three places to hit next.</p>
+        <div class="delhi-pages" data-scenes>
+          <div class="scene">
+            <p class="card__hint">Mark where you've been. Then tell me what you like.</p>
+            <ul class="delhi__list" data-take="7"></ul>
+          </div>
 
-        <ul id="delhi-places" class="delhi__list"></ul>
+          <div class="scene">
+            <ul class="delhi__list" data-take="7"></ul>
+            <p class="micro">that's all fourteen. you can change your answers anytime.</p>
+          </div>
 
-        <div class="chip-group">
-          <p class="chip-label">what do you actually like?</p>
-          <div class="chip-row" id="delhi-vibes">
-            <button class="chip" type="button" data-vibe="food">food</button>
-            <button class="chip" type="button" data-vibe="green">green</button>
-            <button class="chip" type="button" data-vibe="shopping">shopping</button>
-            <button class="chip" type="button" data-vibe="chaos">chaos</button>
-            <button class="chip" type="button" data-vibe="quiet">quiet</button>
+          <div class="scene">
+            <div class="chip-group">
+              <p class="chip-label">what do you actually like?</p>
+              <div class="chip-row" id="delhi-vibes">
+                <button class="chip" type="button" data-vibe="food">food</button>
+                <button class="chip" type="button" data-vibe="green">green</button>
+                <button class="chip" type="button" data-vibe="shopping">shopping</button>
+                <button class="chip" type="button" data-vibe="chaos">chaos</button>
+                <button class="chip" type="button" data-vibe="quiet">quiet</button>
+              </div>
+            </div>
+
+            <button id="delhi-btn" class="btn btn--primary" type="button">read my Delhi</button>
+            <div id="delhi-result" class="delhi__result" hidden aria-live="polite"></div>
+            <p class="micro">ask the taller one to take you. he'll pay. (he won't.)</p>
           </div>
         </div>
-
-        <button id="delhi-btn" class="btn btn--primary" type="button">read my Delhi</button>
-        <div id="delhi-result" class="delhi__result" hidden aria-live="polite"></div>
-        <p class="micro">ask the taller one to take you. he'll pay. (he won't.)</p>
       </div>
       <footer class="gift-dialog__foot">
         <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
@@ -698,29 +728,40 @@
       </header>
       <h2 id="gift-letter-title" class="gift-dialog__title">The Last Gift</h2>
       <div class="gift-dialog__body">
-        <div class="letter-body">
-          <p class="letter__kicker">last thing, promise</p>
-          <h2>Kashvi,</h2>
-          <p>you're 15 now. which is wild, because you still laugh like you're 7 and you argue about height like you're 5.</p>
-          <p>i made this instead of buying something, partly because i have 0 rupees and partly because anything from a shop would've been boring. you're not boring.</p>
-          <p>thank you for being the friend who replies at 2 AM, who remembers the tiny things, and who calls me small even though we both know the truth. (we do not both know the truth.)</p>
-          <p>you said you want to be Katrina Kaif. honestly? she'd be lucky to play you. your entrance is already better.</p>
-          <p>there's a to-do list and a breathing thing in here too, because you stay up late anyway. might as well make the 2 AM hours count. and i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
-          <p>and PS: being born the day after Christmas means everyone is too tired to celebrate you properly. i'm not tired. i made you eleven gifts.</p>
-          <div class="signoff">
-            <p class="signoff__lead">with lavender, chilly potato, and far too much free time,</p>
-            <p class="signoff__name">the taller one</p>
-            <svg class="signoff__stroke" viewBox="0 0 220 16" aria-hidden="true" focusable="false">
-              <path d="M3 11 C 40 3, 80 14, 120 8 S 190 4, 217 9" />
-            </svg>
-            <p class="signoff__meta">your friend · delhi · 26.12</p>
-            <span class="signoff__stamp" aria-hidden="true">still taller ✓</span>
+        <div class="letter-body" data-scenes>
+          <div class="scene">
+            <p class="letter__kicker">last thing, promise</p>
+            <h2>Kashvi,</h2>
+            <p>you're 15 now. which is wild, because you still laugh like you're 7 and you argue about height like you're 5.</p>
+            <p>i made this instead of buying something, partly because i have 0 rupees and partly because anything from a shop would've been boring. you're not boring.</p>
           </div>
-          <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
-          <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. see you at 2 AM. 🥔</p>
-          <p id="rickroll-link-wrap" class="rickroll__sneak" hidden>
-            <button id="rickroll-link" class="rickroll__sneak-btn" type="button">okay, one actual last thing →</button>
-          </p>
+
+          <div class="scene">
+            <p>thank you for being the friend who replies at 2 AM, who remembers the tiny things, and who calls me small even though we both know the truth. (we do not both know the truth.)</p>
+            <p>you said you want to be Katrina Kaif. honestly? she'd be lucky to play you. your entrance is already better.</p>
+          </div>
+
+          <div class="scene">
+            <p>there's a to-do list and a breathing thing in here too, because you stay up late anyway. might as well make the 2 AM hours count. and i hope 15 is loud and funny and kind to you. i hope you get everything you want, and the things you didn't know you wanted too.</p>
+            <p>and PS: being born the day after Christmas means everyone is too tired to celebrate you properly. i'm not tired. i made you eleven gifts.</p>
+          </div>
+
+          <div class="scene">
+            <div class="signoff">
+              <p class="signoff__lead">with lavender, chilly potato, and far too much free time,</p>
+              <p class="signoff__name">the taller one</p>
+              <svg class="signoff__stroke" viewBox="0 0 220 16" aria-hidden="true" focusable="false">
+                <path d="M3 11 C 40 3, 80 14, 120 8 S 190 4, 217 9" />
+              </svg>
+              <p class="signoff__meta">your friend · delhi · 26.12</p>
+              <span class="signoff__stamp" aria-hidden="true">still taller ✓</span>
+            </div>
+            <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
+            <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. see you at 2 AM. 🥔</p>
+            <p id="rickroll-link-wrap" class="rickroll__sneak" hidden>
+              <button id="rickroll-link" class="rickroll__sneak-btn" type="button">okay, one actual last thing →</button>
+            </p>
+          </div>
         </div>
       </div>
       <footer class="gift-dialog__foot">
