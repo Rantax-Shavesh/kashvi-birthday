@@ -1,0 +1,3 @@
+# raw photos stay local; only the curated exhibits are published
+*.jpg
+!photos/*.jpg
