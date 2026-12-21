@@ -555,12 +555,20 @@ function burstConfetti(count = 30) {
   });
 })();
 
+/* ---------- it's late, isn't it ---------- */
+(() => {
+  const note = $('#late-note');
+  if (!note) return;
+  const hour = new Date().getHours();
+  if (hour >= 0 && hour < 5) note.hidden = false;
+})();
+
 /* ---------- roast dispenser ---------- */
 const ROASTS = [
-  { text: 'You call me small. Bold, from someone who needs a running start for the top shelf.' },
+  { text: "You say you're from Delhi but still check your phone for which metro line to take." },
   { text: "You're not short. You're just… concentrated." },
   { text: "The rabbit on this page is a drawing and it's still taller than you." },
-  { text: 'Your height has a loading screen.' },
+  { text: 'Your phone is at 8% and you are still watching reels. I can see you.' },
   { text: 'You at 2 AM: "one more reel". You at 9 AM: a documentary about regret.' },
   { text: 'Your sleep schedule is a horror movie with a laugh track.' },
   { text: 'Your blood type is chilly potato.' },
@@ -574,10 +582,10 @@ const ROASTS = [
   { text: 'You laugh at your own jokes before finishing them. Honestly? Respect.' },
   { text: "You argue about height like you're not standing on a chair to do it." },
   { text: "You're 15 and already tired. Welcome to the club, the snacks are over there." },
-  { text: "You'll grow. Maybe not taller, but the rabbit has high hopes for you." },
+  { text: 'You make a normal Tuesday feel like a plan. That is rare.', sweet: true },
   { text: "I asked the rabbit to roast you. The rabbit said it likes you best. Traitor." },
   { text: 'Your Spotify Wrapped is one song looping and you call it a personality.' },
-  { text: 'You\'re five-foot-something, and the "something" is doing a lot of heavy lifting.' },
+  { text: "You guard your favourite chilly potato stall like a state secret." },
   { text: "You're the human version of a chatpata song stuck in my head. In a good way.", sweet: true },
   { text: "You're the friend who remembers the tiny things. That's the real superpower.", sweet: true },
 ];
@@ -741,6 +749,7 @@ const ROASTS = [
   const startBtn = $('#game-start');
 
   const DURATION = 30;
+  const RABBIT_BEST = 24;
   const GROUND_Y = 74;
   const CATCH_ZONE = 44;
 
@@ -1073,7 +1082,7 @@ const ROASTS = [
       if (bestEl) bestEl.textContent = best;
     }
     overlayTitle.textContent = titleFor(score);
-    overlayText.textContent = `You scored ${score} point${score === 1 ? '' : 's'} of chaos. Your best: ${best}.`;
+    overlayText.textContent = `You scored ${score} point${score === 1 ? '' : 's'} of chaos. Your best: ${best}. ${score > RABBIT_BEST ? 'You beat the rabbit. He is sulking.' : `The rabbit's record: ${RABBIT_BEST}.`}`;
     startBtn.textContent = 'play again';
     overlay.hidden = false;
     startBtn.focus();
@@ -1128,15 +1137,15 @@ const ROASTS = [
 
 /* ---------- playlist ---------- */
 const SONGS = [
-  { title: 'Kala Chashma', movie: 'Baar Baar Dekho', spice: 5 },
-  { title: 'Badtameez Dil', movie: 'Yeh Jawaani Hai Deewani', spice: 5 },
-  { title: 'Nachde Ne Saare', movie: 'Baar Baar Dekho', spice: 5 },
-  { title: 'Chikni Chameli', movie: 'Agneepath', spice: 5 },
-  { title: 'Gallan Goodiyaan', movie: 'Dil Dhadakne Do', spice: 4 },
-  { title: 'London Thumakda', movie: 'Queen', spice: 4 },
-  { title: 'Chammak Challo', movie: 'Ra.One', spice: 4 },
-  { title: 'Sadi Gali', movie: 'Tanu Weds Manu', spice: 4 },
-  { title: 'Tum Se Hi', movie: 'Jab We Met', spice: 2 },
+  { title: 'Kala Chashma', movie: 'Baar Baar Dekho', spice: 5, note: 'the one that makes you forget you were tired.' },
+  { title: 'Badtameez Dil', movie: 'Yeh Jawaani Hai Deewani', spice: 5, note: 'for when you are being dramatic in the mirror.' },
+  { title: 'Nachde Ne Saare', movie: 'Baar Baar Dekho', spice: 5, note: 'wedding energy with no wedding.' },
+  { title: 'Chikni Chameli', movie: 'Agneepath', spice: 5, note: "sheila's chaotic cousin." },
+  { title: 'Gallan Goodiyaan', movie: 'Dil Dhadakne Do', spice: 4, note: 'family function, but you are having fun.' },
+  { title: 'London Thumakda', movie: 'Queen', spice: 4, note: 'the only valid alarm tone.' },
+  { title: 'Chammak Challo', movie: 'Ra.One', spice: 4, note: "villain entrance. you'd kill it." },
+  { title: 'Sadi Gali', movie: 'Tanu Weds Manu', spice: 4, note: 'walking into a room like you own it.' },
+  { title: 'Tum Se Hi', movie: 'Jab We Met', spice: 2, note: 'for the 2 AM part of the night.' },
 ];
 
 (() => {
@@ -1165,6 +1174,12 @@ const SONGS = [
     movie.className = 'song__movie';
     movie.textContent = song.movie;
     meta.append(title, movie);
+    if (song.note) {
+      const note = document.createElement('span');
+      note.className = 'song__note';
+      note.textContent = song.note;
+      meta.append(note);
+    }
 
     const spice = document.createElement('span');
     spice.className = 'spice';
@@ -2139,6 +2154,14 @@ const SONGS = [
 
     result.hidden = false;
   };
+
+  const skip = $('#delhi-skip');
+  if (skip) {
+    skip.addEventListener('click', () => {
+      document.getElementById('gift-delhi')?.dispatchEvent(new CustomEvent('scene', { detail: { name: 'vibes' } }));
+      sfx.blip();
+    });
+  }
 
   btn.addEventListener('click', () => { renderResult(); sfx.sparkle(); });
 

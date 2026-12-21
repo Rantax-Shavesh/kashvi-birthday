@@ -70,6 +70,7 @@
           <span class="sticker sticker--pink">katrina in training</span>
         </div>
         <a class="btn btn--primary" href="#gifts">to the gift shelf <span aria-hidden="true">↓</span></a>
+        <p id="late-note" class="hero__late" hidden>it's the middle of the night and you're here. correct behaviour. 🐰</p>
       </div>
 
       <div class="hero__art">
@@ -698,7 +699,7 @@
           <div class="scene">
             <p class="card__hint">Mark where you've been. Then tell me what you like.</p>
             <ul class="delhi__list" data-take="8"></ul>
-            <p class="micro">page one of three. yes, there are a lot.</p>
+            <button id="delhi-skip" class="btn btn--ghost btn--tiny" type="button">skip the list · just recommend →</button>
           </div>
 
           <div class="scene">
@@ -710,7 +711,7 @@
             <p class="micro">that's all twenty-four. you can change your answers anytime.</p>
           </div>
 
-          <div class="scene">
+          <div class="scene" data-scene="vibes">
             <div class="chip-group">
               <p class="chip-label">what do you actually like?</p>
               <div class="chip-row" id="delhi-vibes">

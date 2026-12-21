@@ -179,6 +179,8 @@ img, svg, canvas { max-width: 100%; }
 
 .btn--ghost:hover { background: var(--surface-2); box-shadow: none; }
 
+.btn--tiny { padding: .45rem .8rem; font-size: .74rem; box-shadow: none; border-color: var(--line); }
+
 /* ---------- topbar ---------- */
 .topbar {
   width: min(1120px, 100% - 2.5rem);
@@ -355,6 +357,15 @@ body.night .stars { opacity: 1; }
   font-size: 1.2rem;
   color: var(--text-soft);
   transform: rotate(2deg);
+}
+
+.hero__late {
+  margin-top: .9rem;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--accent);
+  transform: rotate(-1deg);
 }
 
 /* ---------- marquee ---------- */
@@ -849,6 +860,14 @@ body.night .stars { opacity: 1; }
 .song__meta { flex: 1 1 200px; min-width: 0; }
 .song__title { display: block; font-weight: 800; line-height: 1.3; }
 .song__movie { display: block; font-size: .78rem; color: var(--text-soft); }
+
+.song__note {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 1rem;
+  line-height: 1.15;
+  color: var(--accent);
+}
 .spice { flex: 0 0 auto; letter-spacing: .12em; font-size: .88rem; }
 .spice__dim { opacity: .22; }
 
