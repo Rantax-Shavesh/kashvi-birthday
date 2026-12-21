@@ -159,6 +159,7 @@
           <span class="sticker sticker--pink">katrina in training</span>
         </div>
         <a class="btn btn--primary" href="#gifts">to the gift shelf <span aria-hidden="true">↓</span></a>
+        <button id="tease-open" class="hero__tease" type="button">i have something to tell you. (don't ask.)</button>
         <p id="late-note" class="hero__late" hidden>it's the middle of the night and you're here. correct behaviour. 🐰</p>
       </div>
 
@@ -927,6 +928,32 @@
       <footer class="gift-dialog__foot">
         <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
       </footer>
+    </div>
+  </dialog>
+
+  <!-- the tease -->
+  <dialog class="gift-dialog" id="gift-tease" aria-labelledby="gift-tease-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">not a gift · definitely a gift</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close">✕</button>
+      </header>
+      <h2 id="gift-tease-title" class="gift-dialog__title">Don't Read This</h2>
+      <div class="gift-dialog__body">
+        <svg class="tease__envelope" viewBox="0 0 140 92" aria-hidden="true">
+          <rect x="8" y="12" width="124" height="72" rx="9" fill="#F1E9FB" stroke="#3A2D55" stroke-width="3" />
+          <path d="M10 18 L70 56 L130 18" fill="none" stroke="#3A2D55" stroke-width="3" stroke-linecap="round" />
+          <circle cx="70" cy="60" r="15" fill="#D96A8A" stroke="#3A2D55" stroke-width="2.5" />
+          <path d="M63 60 q7 -11 14 0 q-7 11 -14 0" fill="#F7C8DC" stroke="#3A2D55" stroke-width="2" />
+        </svg>
+        <p id="tease-text" class="tease__text">i have something to tell you.</p>
+        <button id="tease-btn" class="btn btn--primary" type="button">tell me</button>
+        <div id="tease-reveal" class="tease__reveal" hidden>
+          <p class="tease__kicker">okay. here it is.</p>
+          <p class="tease__secret">you're my favourite person to be awake at 2 AM with. and the funniest person i know who isn't me. that's the whole secret. happy birthday.</p>
+          <span class="tease__stamp">worth it ✓</span>
+        </div>
+      </div>
     </div>
   </dialog>
 

@@ -2513,3 +2513,60 @@ const SONGS = [
   const btn = $('#print-recipe');
   if (btn) btn.addEventListener('click', () => window.print());
 })();
+
+/* ---------- the thing i wasn't going to tell you ---------- */
+(() => {
+  const opener = $('#tease-open');
+  const dialog = $('#gift-tease');
+  const text = $('#tease-text');
+  const btn = $('#tease-btn');
+  const reveal = $('#tease-reveal');
+  if (!opener || !dialog || !text || !btn || !reveal) return;
+
+  const steps = [
+    { text: 'i have something to tell you.', btn: 'tell me' },
+    { text: 'actually no. never mind.', btn: 'wait, what' },
+    { text: 'you are going to make that face.', btn: 'what face' },
+    { text: 'that one. right there. i can see it from here.', btn: 'PLEASE' },
+    { text: 'okay. one hint: it is about you.', btn: 'okay fine' },
+    { text: 'no. it is too much. forget i said anything.', btn: 'i will not forget' },
+    { text: 'fine. FINE.', btn: 'finally' },
+  ];
+
+  let index = 0;
+  let revealed = false;
+
+  const render = () => {
+    typeText(text, steps[index].text, 18);
+    btn.textContent = steps[index].btn;
+  };
+
+  opener.addEventListener('click', () => {
+    index = 0;
+    revealed = false;
+    text.hidden = false;
+    reveal.hidden = true;
+    dialog.showModal();
+    render();
+    sfx.blip();
+  });
+
+  btn.addEventListener('click', () => {
+    if (revealed) { dialog.close(); return; }
+    if (index < steps.length - 1) {
+      index++;
+      render();
+      sfx.blip();
+      return;
+    }
+    revealed = true;
+    text.hidden = true;
+    reveal.hidden = false;
+    reveal.classList.remove('pop');
+    void reveal.offsetWidth;
+    reveal.classList.add('pop');
+    btn.textContent = 'close';
+    burstConfetti(20);
+    sfx.sparkle();
+  });
+})();
