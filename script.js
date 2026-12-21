@@ -2007,6 +2007,16 @@ const SONGS = [
     { id: 'majnu', name: 'Majnu ka Tila', area: 'North Delhi', tags: ['food', 'quiet', 'photo'], note: 'a little universe of cafés and lanes. very photogenic, very chill.' },
     { id: 'garden-five', name: 'Garden of Five Senses', area: 'South Delhi', tags: ['green', 'quiet', 'photo'], note: 'a proper park for walking around and saying "wow" softly.' },
     { id: 'agrasen', name: 'Agrasen ki Baoli', area: 'Central Delhi', tags: ['quiet', 'photo', 'iconic'], note: 'an ancient stepwell in the middle of the city. spooky in the best way.' },
+    { id: 'champa-gali', name: 'Champa Gali', area: 'Saidulajab, Saket', tags: ['shopping', 'photo', 'food', 'quiet'], note: 'fairy lights, pottery and iced coffee in one lane. your shoes will be in every photo.' },
+    { id: 'lajpat', name: 'Lajpat Nagar Central Market', area: 'Lajpat Nagar', tags: ['shopping', 'chaos', 'cheap', 'food'], note: "bargaining is a personality here. act like you'll walk away and the price halves." },
+    { id: 'qutub', name: 'Qutub Minar', area: 'Mehrauli', tags: ['iconic', 'photo', 'green'], note: 'the tallest brick tower on earth, plus a very good lawn to lie on afterwards.' },
+    { id: 'sanjay-van', name: 'Sanjay Van', area: 'Mehrauli', tags: ['green', 'quiet', 'photo'], note: 'an actual forest inside the city where birds out-volume traffic. daylight only, real shoes.' },
+    { id: 'nizamuddin', name: 'Nizamuddin Dargah', area: 'Nizamuddin West', tags: ['iconic', 'quiet', 'food', 'photo'], note: 'sit on the floor, let the thursday qawwali do the rest. biryani after, obviously.' },
+    { id: 'crafts', name: 'National Crafts Museum + Cafe Lota', area: 'Pragati Maidan', tags: ['quiet', 'photo', 'food', 'green'], note: 'handmade everything, then palak patta chaat in a garden. the good kind of slow.' },
+    { id: 'bangla-sahib', name: 'Gurudwara Bangla Sahib', area: 'near Connaught Place', tags: ['quiet', 'iconic', 'cheap', 'food'], note: 'the pond glows at night and the langar is free. washing dishes is weirdly calming, try it.' },
+    { id: 'cathedral', name: 'Sacred Heart Cathedral', area: 'Ashok Place', tags: ['quiet', 'photo', 'iconic'], note: 'in december it is candles, carols and tinsel. quiet in the best way.' },
+    { id: 'lodhi-art', name: 'Lodhi Art District', area: 'Lodhi Colony', tags: ['photo', 'quiet'], note: 'whole building walls turned into giant paintings. walk slow, look up a lot.' },
+    { id: 'daulat', name: 'Daulat ki Chaat carts', area: 'Old Delhi', tags: ['food', 'cheap', 'chaos'], note: 'it looks like a cloud and tastes like one. winter only, so december is your window.' },
   ];
 
   const VIBES = {
