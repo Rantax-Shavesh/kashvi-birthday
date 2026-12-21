@@ -288,6 +288,7 @@ const CONFETTI_BITS = ['💜', '🥔', '⭐', '🌸', '🐰', '✨'];
 
 function burstConfetti(count = 30) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.innerWidth < 680) count = Math.min(count, 20);
   const layer = document.querySelector('dialog[open] .confetti-layer') || $('#confetti-layer');
   if (!layer) return;
   layer.textContent = '';
@@ -590,6 +591,7 @@ function burstConfetti(count = 30) {
     if (frame) return;
     frame = window.requestAnimationFrame(() => {
       frame = 0;
+      if (document.querySelector('dialog[open]')) return;
       const rect = rabbit.getBoundingClientRect();
       if (!rect.width) return;
       const cx = rect.left + rect.width / 2;
@@ -1014,6 +1016,7 @@ const ROASTS = [
   }
 
   function resize() {
+    if (gameDialog && !gameDialog.open) return;
     const rect = canvas.getBoundingClientRect();
     const wasHidden = W < 10;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1095,9 +1098,7 @@ const ROASTS = [
         score = Math.max(0, score + gained);
         if (hudScore) {
           hudScore.textContent = score;
-          hudScore.classList.remove('pop');
-          void hudScore.offsetWidth;
-          hudScore.classList.add('pop');
+          hudScore.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
         }
         addFloat(item.x, item.y - 14, { points: gained, color: item.type.color });
         spawnParticles(item.x, item.y, item.type.color, item.type.points >= 5 ? 12 : 6);
@@ -2481,7 +2482,11 @@ const SONGS = [
     });
 
     dialog.addEventListener('close', () => { index = 0; update(); });
-    window.addEventListener('resize', update);
+    let resizeFrame = 0;
+    window.addEventListener('resize', () => {
+      if (resizeFrame) return;
+      resizeFrame = window.requestAnimationFrame(() => { resizeFrame = 0; update(); });
+    });
     update();
   }
 })();
