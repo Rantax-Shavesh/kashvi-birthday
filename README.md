@@ -19,7 +19,7 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 
 Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
 
-Everything is saved in `localStorage`: opened gifts, high score, claimed coupons, to-dos, recipes, Delhi picks and theme.
+Everything is saved in `localStorage`: opened gifts, high score, to-dos, recipes, Delhi picks and theme.
 
 ## Run it locally
 
@@ -50,7 +50,7 @@ https://<your-username>.github.io/kashvi-birthday/
 
 ## Make it yours
 
-- `index.html` — the gift shelf, dialog copy, the letter, coupons, notes and Katrina stage text.
+- `index.html` — the gift shelf, dialog copy, the letter, notes and Katrina stage text.
 - `script.js` — `ROASTS` (roast lines), `SONGS` (playlist), `FILMS` / `SCENES` (Katrina booth), `PANTRY` (kitchen ingredients and scoring) and `PLACES` (Delhi list).
 - `styles.css` — colors, fonts and spacing. Everything hangs off the CSS variables at the top.
 

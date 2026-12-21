@@ -543,7 +543,7 @@ body.night .stars { opacity: 1; }
 .gift[data-gift="katrina"] { --paper: #FFC9D8; --ribbon: #C0407A; }
 .gift[data-gift="kit"] { --paper: #CFE3F5; --ribbon: #5B6FA8; }
 .gift[data-gift="playlist"] { --paper: #E0D2F5; --ribbon: #E08A3C; }
-.gift[data-gift="coupons"] { --paper: #FFF0C2; --ribbon: #D9A21B; }
+
 .gift[data-gift="notes"] { --paper: #F3D9F0; --ribbon: #8C6AC4; }
 
 .gift--final {
@@ -885,46 +885,6 @@ body.night .stars { opacity: 1; }
 
 .song__link:hover { border-color: currentColor; }
 
-/* ---------- coupons ---------- */
-.coupon-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-
-.coupon {
-  position: relative;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: .25rem;
-  padding: 1.1rem 1.3rem;
-  background: var(--surface);
-  border: 1.5px dashed var(--accent);
-  border-radius: 16px;
-  cursor: pointer;
-  overflow: hidden;
-  box-shadow: 0 3px 0 var(--line);
-  transition: transform .16s ease, background .3s ease, border-color .3s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.coupon:nth-child(odd) { transform: rotate(-.5deg); }
-.coupon:nth-child(even) { transform: rotate(.5deg); }
-.coupon:hover { transform: translateY(-3px) rotate(0deg); }
-
-.coupon::before,
-.coupon::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--surface);
-  transform: translateY(-50%);
-  transition: background .3s ease;
-}
-
-.coupon::before { left: -9px; border-right: 1.5px dashed var(--accent); }
-.coupon::after { right: -9px; border-left: 1.5px dashed var(--accent); }
-
 .coupon__kicker {
   font-size: .62rem;
   font-weight: 800;
@@ -935,27 +895,6 @@ body.night .stars { opacity: 1; }
 
 .coupon__title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; line-height: 1.2; }
 .coupon__fine { font-size: .75rem; color: var(--text-soft); }
-
-.coupon__stamp {
-  position: absolute;
-  right: .8rem;
-  top: 50%;
-  transform: translateY(-50%) rotate(-10deg) scale(1.4);
-  border: 3px solid #A8355B;
-  color: #A8355B;
-  border-radius: 6px;
-  padding: .12rem .4rem;
-  font-weight: 900;
-  font-size: .66rem;
-  letter-spacing: .12em;
-  opacity: 0;
-  transition: opacity .25s ease, transform .25s ease;
-  pointer-events: none;
-}
-
-.coupon.is-claimed { background: var(--surface-2); }
-.coupon.is-claimed .coupon__stamp { opacity: 1; transform: translateY(-50%) rotate(-10deg) scale(1); }
-.coupon.is-claimed .coupon__title { text-decoration: line-through; text-decoration-color: #A8355B; }
 
 /* ---------- open-when notes ---------- */
 .notes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -1331,7 +1270,6 @@ body.night .stars { opacity: 1; }
 }
 
 @media (max-width: 680px) {
-  .coupon-grid { grid-template-columns: 1fr; }
   .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar__tag { font-size: 1.1rem; }
   .theme-toggle { font-size: .7rem; padding: .45rem .7rem; }
@@ -1729,8 +1667,6 @@ body.night .stars { opacity: 1; }
 .note__body { perspective: 600px; }
 .note.is-open .note__body > div { animation: unfold .4s ease; }
 
-.coupon.is-stamping { animation: stamp-thud .35s ease; }
-
 .katrina__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
 .katrina__stage.is-rolling .katrina__flash { animation: camera-flash .55s ease; }
 
@@ -1784,13 +1720,6 @@ body.night .stars { opacity: 1; }
 
 @keyframes unfold {
   from { transform: rotateX(-70deg); transform-origin: top; opacity: .2; }
-}
-
-@keyframes stamp-thud {
-  0% { transform: scale(1); }
-  30% { transform: scale(.97) rotate(-1deg); }
-  60% { transform: scale(1.01); }
-  100% { transform: scale(1); }
 }
 
 @keyframes camera-flash {
@@ -2049,12 +1978,9 @@ body.night .stars { opacity: 1; }
   .song__link { font-size: .62rem; }
   .song .eq { display: none; }
 
-  .coupon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-  .coupon { padding: .7rem .8rem; border-radius: 13px; }
   .coupon__kicker { font-size: .55rem; }
   .coupon__title { font-size: .9rem; }
   .coupon__fine { font-size: .64rem; }
-  .coupon__stamp { font-size: .55rem; right: .35rem; }
 
   .notes-grid { gap: .55rem; }
   .note__toggle { padding: .9rem 1rem; }
@@ -2219,20 +2145,7 @@ body.night .stars { opacity: 1; }
 
 .secret-coupon__code { margin-top: .35rem; font: 800 .7rem var(--font-body); letter-spacing: .12em; color: var(--accent); }
 
-.wallet { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
-
-.wallet__ticket {
-  display: flex;
-  flex-direction: column;
-  gap: .15rem;
-  padding: .55rem .8rem;
-  border: 1.5px dashed var(--accent);
-  border-radius: 10px;
-  background: var(--surface);
-}
-
-.wallet__title { font-weight: 800; font-size: .8rem; }
-.wallet__code { font-size: .62rem; letter-spacing: .1em; color: var(--text-soft); }
+.wallet { display: none; }
 
 .recipe-card {
   margin-bottom: 1.2rem;

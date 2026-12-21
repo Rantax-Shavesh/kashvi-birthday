@@ -2466,7 +2466,7 @@ const SONGS = [
       sfx.sparkle();
       burstConfetti(10);
       sync();
-      announce(found.size >= TOTAL ? 'all eleven rabbits found. the shelf has a secret for you.' : `${found.size} of ${TOTAL} rabbits found.`);
+      announce(found.size >= TOTAL ? 'all ten rabbits found. the shelf has a secret for you.' : `${found.size} of ${TOTAL} rabbits found.`);
     });
     host.append(btn);
   };
