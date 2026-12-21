@@ -2363,6 +2363,59 @@ body.night .stars { opacity: 1; }
   transform: rotate(-6deg);
 }
 
+/* ---------- the very serious lock ---------- */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  place-items: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(900px 520px at 88% -8%, #F3E6FF 0%, transparent 60%),
+    radial-gradient(800px 480px at -8% 100%, #FFE9DC 0%, transparent 55%),
+    var(--bg);
+}
+
+html.is-gated .gate { display: grid; }
+html.is-gated body { overflow: hidden; }
+
+.gate__card {
+  width: min(460px, 100%);
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .6rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+}
+
+.gate__icon { width: 84px; height: 84px; }
+.gate__kicker { font-family: var(--font-hand); font-size: 1.15rem; color: var(--accent); }
+.gate__title { font-size: clamp(1.5rem, 4vw, 2rem); }
+.gate__sub { font-size: .9rem; color: var(--text-soft); }
+
+.gate__form { display: flex; gap: .5rem; width: 100%; margin-top: .5rem; }
+
+.gate__form input {
+  flex: 1;
+  min-width: 0;
+  padding: .7rem .9rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .95rem;
+}
+
+.gate__hint { min-height: 1.4em; font-family: var(--font-hand); font-size: 1.15rem; color: var(--text-soft); }
+.gate.is-shaking .gate__card { animation: bubble-shake .35s ease; }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

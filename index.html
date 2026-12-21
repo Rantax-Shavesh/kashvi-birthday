@@ -20,6 +20,9 @@
   <meta name="twitter:image" content="https://rantax-shavesh.github.io/kashvi-birthday/og-image.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="theme-color" content="#F7F1FA" />
+  <script>
+    try { if (localStorage.getItem('kashvi-unlocked') !== '1') document.documentElement.classList.add('is-gated'); } catch (e) {}
+  </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,6 +31,19 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="gate" class="gate">
+    <div class="gate__card">
+      <img class="gate__icon" src="icon.svg" alt="" />
+      <p class="gate__kicker">private-ish</p>
+      <h2 class="gate__title">This shelf is for one person.</h2>
+      <p class="gate__sub">Type your name to open it. (Yes, this is the lock. It's a very serious lock.)</p>
+      <form id="gate-form" class="gate__form">
+        <input id="gate-input" type="text" autocomplete="off" autocapitalize="words" placeholder="your name" aria-label="Your name" />
+        <button class="btn btn--primary" type="submit">let me in</button>
+      </form>
+      <p id="gate-hint" class="gate__hint" aria-live="polite"></p>
+    </div>
+  </div>
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-maggi" viewBox="0 0 64 64">
       <path d="M12 24 q10 -12 20 0 t20 0" fill="none" stroke="#E0A93B" stroke-width="6" stroke-linecap="round" />

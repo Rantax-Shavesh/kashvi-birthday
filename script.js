@@ -175,6 +175,42 @@ const sfx = (() => {
   });
 })();
 
+/* ---------- the very serious lock ---------- */
+(() => {
+  const gate = $('#gate');
+  if (!gate) return;
+
+  if (!document.documentElement.classList.contains('is-gated')) {
+    gate.remove();
+    return;
+  }
+
+  const form = $('#gate-form');
+  const input = $('#gate-input');
+  const hint = $('#gate-hint');
+  if (!form || !input) return;
+
+  let attempts = 0;
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const answer = input.value.trim().toLowerCase();
+    if (/kash|kaif/.test(answer)) {
+      store.set('kashvi-unlocked', '1');
+      location.reload();
+      return;
+    }
+    attempts++;
+    hint.textContent = attempts === 1 ? 'not you. try again.' : "psst. it's the birthday girl's name.";
+    input.value = '';
+    input.focus();
+    gate.classList.remove('is-shaking');
+    void gate.offsetWidth;
+    gate.classList.add('is-shaking');
+    sfx.blip();
+  });
+})();
+
 /* ---------- the opening title card ---------- */
 (() => {
   const intro = $('#intro');
@@ -192,7 +228,7 @@ const sfx = (() => {
     window.setTimeout(() => intro.remove(), 520);
   };
 
-  if (seen || prefersReducedMotion()) { intro.remove(); return; }
+  if (seen || prefersReducedMotion() || document.documentElement.classList.contains('is-gated')) { intro.remove(); return; }
   try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
 
   document.body.classList.add('is-intro');
