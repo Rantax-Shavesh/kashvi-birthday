@@ -374,13 +374,13 @@ function burstConfetti(count = 30) {
 
     const capsuleText = $('#capsule-text');
     if (capsuleText) {
-      const unlock = new Date('2027-12-25T00:00:00+05:30');
+      const unlock = new Date('2027-12-26T00:00:00+05:30');
       const now = new Date();
       if (now >= unlock) {
         capsuleText.textContent = "hi. it's a year later. you survived 15. i hope you still stay up too late, still love chilly potato, and still argue about height. you're still short. - the taller one";
       } else {
         const days = Math.ceil((unlock - now) / 86400000);
-        capsuleText.textContent = `locked until 25.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
+        capsuleText.textContent = `locked until 26.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
       }
     }
   };
@@ -1263,7 +1263,7 @@ const SONGS = [
 
     g.fillStyle = '#C9BBE6';
     g.font = '500 42px Caveat, cursive';
-    g.fillText('a birthday picture · 25.12', 540, 1180);
+    g.fillText('a birthday picture · 26.12', 540, 1180);
 
     g.font = '54px serif';
     g.fillText('🐰', 540, 1260);

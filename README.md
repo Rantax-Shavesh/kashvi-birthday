@@ -18,7 +18,7 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 | 10 · Delhi, Your Version | Mark places you've been, pick your vibes, and get a Delhi type plus three recommendations |
 | 11 · The Last Gift | The birthday letter. Unlocks when the other ten are opened |
 
-Open all ten regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 25.12.2027).
+Open all ten regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
 
 Everything is saved in `localStorage`: opened gifts, high score, claimed coupons, to-dos, recipes, Delhi picks and theme.
 
