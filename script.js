@@ -8,7 +8,8 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let typeToken = 0;
+const typeTokens = new WeakMap();
+
 const announce = text => {
   const status = document.getElementById('sr-status');
   if (status) status.textContent = text;
@@ -17,11 +18,12 @@ const announce = text => {
 const typeText = (el, text, speed = 16) => {
   if (!el) return;
   if (prefersReducedMotion()) { el.textContent = text; announce(text); return; }
-  const token = ++typeToken;
+  const token = (typeTokens.get(el) || 0) + 1;
+  typeTokens.set(el, token);
   el.textContent = '';
   let i = 0;
   const step = () => {
-    if (token !== typeToken) return;
+    if (token !== typeTokens.get(el)) return;
     el.textContent = text.slice(0, ++i);
     if (i < text.length) window.setTimeout(step, speed);
     else announce(text);
@@ -29,12 +31,16 @@ const typeText = (el, text, speed = 16) => {
   step();
 };
 
+const cancelType = el => {
+  if (el) typeTokens.set(el, (typeTokens.get(el) || 0) + 1);
+};
+
 const store = {
   get(key) {
     try { return localStorage.getItem(key); } catch { return null; }
   },
   set(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* private mode, whatever */ }
+    try { localStorage.setItem(key, value); return true; } catch { return false; }
   },
 };
 
@@ -190,14 +196,26 @@ const sfx = (() => {
   const hint = $('#gate-hint');
   if (!form || !input) return;
 
+  for (const el of document.querySelectorAll('body > *:not(#gate)')) el.inert = true;
+  gate.setAttribute('role', 'dialog');
+  gate.setAttribute('aria-modal', 'true');
+  const gateTitle = gate.querySelector('.gate__title');
+  if (gateTitle) {
+    gateTitle.id = gateTitle.id || 'gate-title';
+    gate.setAttribute('aria-labelledby', gateTitle.id);
+  }
+  input.focus();
+
   let attempts = 0;
 
   form.addEventListener('submit', event => {
     event.preventDefault();
     const answer = input.value.trim().toLowerCase();
     if (/kash|kaif/.test(answer)) {
-      store.set('kashvi-unlocked', '1');
-      location.reload();
+      if (store.set('kashvi-unlocked', '1')) { location.reload(); return; }
+      document.documentElement.classList.remove('is-gated');
+      for (const el of document.querySelectorAll('body > *')) el.inert = false;
+      gate.remove();
       return;
     }
     attempts++;
@@ -289,7 +307,15 @@ const CONFETTI_BITS = ['💜', '🥔', '⭐', '🌸', '🐰', '✨'];
 function burstConfetti(count = 30) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (window.innerWidth < 680) count = Math.min(count, 20);
-  const layer = document.querySelector('dialog[open] .confetti-layer') || $('#confetti-layer');
+  const openDialog = document.querySelector('dialog[open]');
+  let layer = openDialog ? openDialog.querySelector('.confetti-layer') : null;
+  if (openDialog && !layer) {
+    layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    openDialog.append(layer);
+  }
+  layer = layer || $('#confetti-layer');
   if (!layer) return;
   layer.textContent = '';
 
@@ -1091,8 +1117,12 @@ const ROASTS = [
       const inCatchY = item.y > catchTop && item.y < H - 18;
       if (inCatchY && Math.abs(item.x - rabbitX) < CATCH_ZONE) {
         const now = performance.now();
-        combo = now - lastCatch < 1200 ? combo + 1 : 1;
-        lastCatch = now;
+        if (item.type.points > 0) {
+          combo = now - lastCatch < 1200 ? combo + 1 : 1;
+          lastCatch = now;
+        } else {
+          combo = 0;
+        }
         const multiplier = combo >= 5 ? 3 : combo >= 3 ? 2 : 1;
         const gained = item.type.points > 0 ? item.type.points * multiplier : item.type.points;
         score = Math.max(0, score + gained);
@@ -1259,6 +1289,7 @@ const ROASTS = [
 
   const gameDialog = canvas.closest('dialog');
   const resetRound = () => {
+    if (playing) saveBest();
     playing = false;
     endless = false;
     lives = 3;
@@ -1945,11 +1976,13 @@ const SONGS = [
     }
   };
 
-  const KITCHEN_ICONS = new Set(['maggi', 'bread', 'rice', 'potato', 'roti', 'pasta', 'cheese', 'butter', 'egg', 'onion', 'tomato', 'corn', 'chocolate', 'cheese-slice']);
+  const ICON_BY_ID = {
+    maggi: 'maggi', bread: 'bread', rice: 'rice', potato: 'potato', roti: 'roti', pasta: 'pasta',
+    cheese: 'cheese', butter: 'butter', egg: 'egg', onion: 'onion', tomato: 'tomato', corn: 'corn',
+    chocolate: 'chocolate', 'cheese-slice': 'cheese-slice', chilli: 'chilli', ketchup: 'sauce',
+  };
 
-  const drawnIds = picked => picked
-    .map(p => KITCHEN_ICONS.has(p.id) ? p.id : p.group === 'masala' ? 'chilli' : p.group === 'sauce' ? 'sauce' : null)
-    .filter(Boolean);
+  const drawnIds = picked => picked.map(p => ICON_BY_ID[p.id]).filter(Boolean);
 
   const updatePan = () => {
     const picked = allChosen();
@@ -2601,8 +2634,11 @@ const SONGS = [
       return;
     }
     revealed = true;
+    cancelType(text);
     text.hidden = true;
     reveal.hidden = false;
+    reveal.setAttribute('tabindex', '-1');
+    reveal.focus();
     reveal.classList.remove('pop');
     void reveal.offsetWidth;
     reveal.classList.add('pop');
@@ -2610,4 +2646,6 @@ const SONGS = [
     burstConfetti(20);
     sfx.sparkle();
   });
+
+  dialog.addEventListener('close', () => cancelType(text));
 })();
