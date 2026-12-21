@@ -1042,32 +1042,7 @@ body.night .stars { opacity: 1; }
 .katrina__stage.is-rolling .katrina__cast { animation: fade-up .6s .4s ease both; }
 
 /* ---------- 2 AM kit ---------- */
-.kit { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.6rem; align-items: start; }
-
-.kit__timer { display: flex; flex-direction: column; align-items: center; gap: .8rem; text-align: center; }
-
-.timer { position: relative; width: min(190px, 100%); aspect-ratio: 1; }
-
-.timer__ring { width: 100%; height: 100%; transform: rotate(-90deg); }
-
-.timer__track { fill: none; stroke: var(--surface-2); stroke-width: 8; }
-
-.timer__progress {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 8;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 1s linear, stroke .3s ease;
-}
-
-.timer__face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-
-#timer-display { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-
-.timer__mode { font-family: var(--font-hand); font-size: 1.2rem; color: var(--text-soft); }
-
-.kit__controls { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
-.kit__controls .btn { padding: .55rem .9rem; font-size: .8rem; }
+.kit { display: flex; flex-direction: column; gap: 1.5rem; }
 
 .kit__todo h4 { font-size: 1.1rem; }
 
@@ -1307,7 +1282,6 @@ body.night .stars { opacity: 1; }
 }
 
 @media (max-width: 680px) {
-  .kit { grid-template-columns: 1fr; }
   .coupon-grid { grid-template-columns: 1fr; }
   .gift-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .topbar__tag { font-size: 1.1rem; }
@@ -1335,6 +1309,311 @@ body.night .stars { opacity: 1; }
   .signoff__stamp { position: static; display: inline-block; margin-top: .6rem; }
   .shelf-bar { gap: .6rem; }
   .shelf-bar__text { font-size: 1.05rem; }
+}
+
+/* =========================================================
+   v3 · cinematic layer, kitchen, delhi, drawer
+   ========================================================= */
+
+/* ---------- cinematic entrances ---------- */
+.hero__copy > * { animation: fade-up .6s backwards; }
+.hero__copy > *:nth-child(1) { animation-delay: .05s; }
+.hero__copy > *:nth-child(2) { animation-delay: .12s; }
+.hero__copy > *:nth-child(3) { animation-delay: .2s; }
+.hero__copy > *:nth-child(4) { animation-delay: .28s; }
+.hero__copy > *:nth-child(5) { animation-delay: .36s; }
+.hero__art { animation: fade-up .8s .25s backwards; }
+
+.gift { animation: fade-up .5s backwards; animation-delay: calc(var(--i, 0) * 55ms + .1s); }
+
+.gift.is-unwrapping { transform: translateY(-3px) rotate(-2deg); }
+.gift.is-unwrapping .gift__box { animation: unwrap-shake .32s ease; }
+
+.gift-dialog[open] .gift-dialog__bar { animation: fade-up .4s backwards; }
+.gift-dialog[open] .gift-dialog__title { animation: fade-up .45s .05s backwards; }
+.gift-dialog[open] .gift-dialog__body > * { animation: fade-up .5s backwards; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(1) { animation-delay: .1s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(2) { animation-delay: .16s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(3) { animation-delay: .22s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(4) { animation-delay: .28s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(5) { animation-delay: .34s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(6) { animation-delay: .4s; }
+.gift-dialog[open] .gift-dialog__body > *:nth-child(n+7) { animation-delay: .46s; }
+.gift-dialog[open] .gift-dialog__foot { animation: fade-up .5s .3s backwards; }
+
+.drawer:not([hidden]) { animation: fade-up .6s backwards; }
+.kitchen__result:not([hidden]), .delhi__result:not([hidden]) { animation: pop-in .35s ease; }
+
+@keyframes unwrap-shake {
+  25% { transform: rotate(-6deg) scale(1.05); }
+  60% { transform: rotate(4deg) scale(1.03); }
+}
+
+/* ---------- the appeal ---------- */
+.certificate__appeal {
+  margin-top: .35rem;
+  padding: .3rem .75rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-soft);
+  font: 800 .68rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: background .2s ease, transform .15s ease;
+}
+
+.certificate__appeal:hover { background: var(--surface-2); transform: translateY(-1px); }
+
+.certificate__appeal-log {
+  margin: 0;
+  min-height: 1.2em;
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--text-soft);
+}
+
+/* ---------- the signature draws itself ---------- */
+.signoff__stroke path { stroke-dasharray: 240; stroke-dashoffset: 240; animation: draw-sign 1.4s .5s ease forwards; }
+
+@keyframes draw-sign { to { stroke-dashoffset: 0; } }
+
+/* ---------- generic chips ---------- */
+.chip-group { display: flex; flex-direction: column; gap: .4rem; }
+
+.chip-label {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .95rem;
+}
+
+.chip-label__hint { font-family: var(--font-hand); font-size: 1rem; font-weight: 500; color: var(--text-soft); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.chip {
+  padding: .38rem .75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  font: 700 .82rem var(--font-body);
+  transition: transform .12s ease, background .2s ease, border-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip:hover { transform: translateY(-1px); border-color: var(--accent); }
+.chip.is-active { background: #7A57B4; border-color: #7A57B4; color: #fff; }
+
+/* ---------- kitchen ---------- */
+.kitchen {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.kitchen__stage { position: sticky; top: .5rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+
+.kitchen__pan {
+  position: relative;
+  width: min(240px, 100%);
+  aspect-ratio: 1.25;
+  border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 50% 32%, #3A2D55, #221933 72%);
+  border: 6px solid #4B3C6B;
+  box-shadow: inset 0 12px 22px rgba(0, 0, 0, .45), 0 12px 0 -4px rgba(43, 33, 64, .25);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.kitchen__contents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .15rem;
+  padding: 1rem;
+  font-size: 1.9rem;
+  line-height: 1;
+  min-height: 3rem;
+}
+
+.kitchen__steam {
+  position: absolute;
+  top: .6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  color: rgba(255, 255, 255, .35);
+  opacity: 0;
+}
+
+.kitchen__pan.is-cooking { animation: pan-shake .35s ease-in-out infinite; }
+.kitchen__pan.is-cooking .kitchen__steam { opacity: 1; animation: steam 1.2s ease-in-out infinite; }
+
+.kitchen__status {
+  min-height: 2.4em;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--text-soft);
+}
+
+.kitchen__controls { display: flex; flex-direction: column; gap: .9rem; }
+.kitchen__controls > .btn { align-self: flex-start; }
+
+.kitchen__result {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.kitchen__dish { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.kitchen__stars { color: #D9A21B; letter-spacing: .12em; font-size: 1.1rem; }
+.kitchen__meters { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0; }
+
+.kitchen__meter {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  align-items: center;
+  gap: .6rem;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.kitchen__meter-bar { height: 8px; border-radius: 999px; background: rgba(43, 33, 64, .12); overflow: hidden; }
+
+.kitchen__meter-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--accent));
+  transition: width .6s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.kitchen__review { font-family: var(--font-hand); font-size: 1.32rem; line-height: 1.3; color: var(--text); }
+.kitchen__book-title { font-size: 1.1rem; margin-bottom: .3rem; }
+
+.recipe-book { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+
+.recipe {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: .82rem;
+}
+
+.recipe__name { font-weight: 800; }
+.recipe__stars { color: #D9A21B; white-space: nowrap; }
+
+@keyframes pan-shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@keyframes steam { 50% { transform: translate(-50%, -8px); opacity: .15; } }
+
+/* ---------- delhi ---------- */
+.delhi__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.delhi__item {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.delhi__name { flex: 1; font-size: .86rem; font-weight: 700; line-height: 1.25; }
+.delhi__area { display: block; font-size: .68rem; font-weight: 600; color: var(--text-soft); }
+
+.delhi__been {
+  flex: 0 0 auto;
+  padding: .28rem .55rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 800 .62rem var(--font-body);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.delhi__been[aria-pressed="true"] { background: #7A57B4; border-color: #7A57B4; color: #fff; }
+
+.delhi__result { display: flex; flex-direction: column; gap: .6rem; }
+.delhi__type { font-family: var(--font-hand); font-size: 1.55rem; line-height: 1.2; color: var(--accent); }
+.delhi__rec { padding: .7rem .8rem; border-radius: 12px; background: var(--surface-2); }
+.delhi__rec-name { font-family: var(--font-display); font-weight: 700; }
+.delhi__rec-note { font-size: .8rem; color: var(--text-soft); }
+
+/* ---------- the drawer ---------- */
+.drawer { border-top: 1.5px dashed var(--line); }
+.drawer__tools { margin-bottom: 1.2rem; }
+
+.drawer__tools .kit {
+  padding: 1.2rem;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.drawer__shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.2rem; }
+
+.shortcut {
+  padding: .45rem .8rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 800 .76rem var(--font-body);
+  cursor: pointer;
+  transition: transform .15s ease, background .2s ease;
+}
+
+.shortcut:hover { transform: translateY(-1px); background: var(--surface-2); }
+
+.capsule { padding: 1.1rem 1.2rem; border: 1.5px dashed var(--accent); border-radius: 16px; background: var(--surface-2); }
+.capsule__kicker { font-family: var(--font-hand); font-size: 1.15rem; color: var(--accent); }
+.capsule h3 { font-size: 1.15rem; margin: .1rem 0 .3rem; }
+.capsule__text { font-size: .85rem; color: var(--text-soft); }
+
+/* ---------- gift paper for the new gifts ---------- */
+.gift[data-gift="kitchen"] { --paper: #D9F0E4; --ribbon: #D96A8A; }
+.gift[data-gift="delhi"] { --paper: #F5E1C8; --ribbon: #5B6FA8; }
+
+/* ---------- v3 responsive ---------- */
+@media (max-width: 700px) {
+  .kitchen { grid-template-columns: 1fr; }
+  .kitchen__stage { position: static; }
 }
 
 /* ---------- reduced motion ---------- */

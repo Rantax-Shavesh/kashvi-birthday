@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="A lavender rabbit">
+  <rect width="512" height="512" rx="112" fill="#EFE7FB" />
+  <g stroke="#3A2D55" stroke-width="10" fill="#F5EFFF">
+    <ellipse cx="200" cy="150" rx="42" ry="120" transform="rotate(-8 200 150)" />
+    <ellipse cx="312" cy="150" rx="42" ry="120" transform="rotate(8 312 150)" />
+  </g>
+  <g fill="#F7C8DC">
+    <ellipse cx="200" cy="162" rx="18" ry="82" transform="rotate(-8 200 162)" />
+    <ellipse cx="312" cy="162" rx="18" ry="82" transform="rotate(8 312 162)" />
+  </g>
+  <ellipse cx="256" cy="330" rx="132" ry="112" fill="#F5EFFF" stroke="#3A2D55" stroke-width="10" />
+  <ellipse cx="180" cy="352" rx="22" ry="14" fill="#F7C8DC" opacity=".9" />
+  <ellipse cx="332" cy="352" rx="22" ry="14" fill="#F7C8DC" opacity=".9" />
+  <circle cx="212" cy="318" r="12" fill="#3A2D55" />
+  <circle cx="300" cy="318" r="12" fill="#3A2D55" />
+  <path d="M256 344 l-11 11 h22 z" fill="#E88BB0" />
+  <path d="M256 355 q0 14 -16 16 M256 355 q0 14 16 16" fill="none" stroke="#3A2D55" stroke-width="7" stroke-linecap="round" />
+  <path d="M196 356 h-36 M196 372 l-32 8 M316 356 h36 M316 372 l32 8" stroke="#3A2D55" stroke-width="6" stroke-linecap="round" opacity=".5" />
+</svg>

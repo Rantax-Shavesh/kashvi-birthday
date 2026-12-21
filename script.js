@@ -6,6 +6,23 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const rand = (min, max) => Math.random() * (max - min) + min;
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let typeToken = 0;
+const typeText = (el, text, speed = 16) => {
+  if (!el) return;
+  if (prefersReducedMotion()) { el.textContent = text; return; }
+  const token = ++typeToken;
+  el.textContent = '';
+  let i = 0;
+  const step = () => {
+    if (token !== typeToken) return;
+    el.textContent = text.slice(0, ++i);
+    if (i < text.length) window.setTimeout(step, speed);
+  };
+  step();
+};
+
 const store = {
   get(key) {
     try { return localStorage.getItem(key); } catch { return null; }
@@ -54,6 +71,24 @@ const sfx = (() => {
     catch(points) {
       tone(points > 0 ? 620 + points * 60 : 180, .1, 'triangle', .05, points > 0 ? 220 : -80);
     },
+    sizzle() {
+      const ac = audio();
+      if (!ac) return;
+      const duration = .6;
+      const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * duration), ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 2600;
+      const amp = ac.createGain();
+      amp.gain.value = .025;
+      src.connect(filter).connect(amp).connect(ac.destination);
+      src.start();
+    },
+    stamp() { tone(170, .12, 'square', .05, -60); },
     sparkle() {
       tone(880, .12, 'sine', .04, 300);
       window.setTimeout(() => tone(1320, .16, 'sine', .035, 200), 90);
@@ -206,6 +241,56 @@ function burstConfetti(count = 30) {
   const total = regular.length;
   const dialogFor = id => document.getElementById('gift-' + id);
 
+  gifts.forEach((gift, index) => gift.style.setProperty('--i', index));
+
+  const drawer = $('#drawer');
+  let drawerBuilt = false;
+
+  const buildDrawer = () => {
+    if (drawerBuilt || !drawer) return;
+    drawerBuilt = true;
+    drawer.hidden = false;
+
+    const moveKit = () => {
+      const tools = $('#drawer-tools');
+      const kit = $('#kit-content');
+      if (tools && kit) tools.append(kit);
+
+      const kitBody = document.querySelector('#gift-kit .gift-dialog__body');
+      if (kitBody) kitBody.innerHTML = '<p class="card__hint">The kit moved downstairs. It lives in your drawer now, always open.</p>';
+    };
+
+    const kitDialog = document.querySelector('#gift-kit');
+    if (kitDialog && kitDialog.open) kitDialog.addEventListener('close', moveKit, { once: true });
+    else moveKit();
+
+    const shortcuts = $('#drawer-shortcuts');
+    if (shortcuts) {
+      gifts
+        .filter(g => g.dataset.gift !== 'kit' && !g.classList.contains('gift--final'))
+        .forEach(g => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shortcut';
+          btn.textContent = g.querySelector('.gift__label').textContent.replace('The ', '');
+          btn.addEventListener('click', () => openGift(g.dataset.gift));
+          shortcuts.append(btn);
+        });
+    }
+
+    const capsuleText = $('#capsule-text');
+    if (capsuleText) {
+      const unlock = new Date('2027-12-25T00:00:00+05:30');
+      const now = new Date();
+      if (now >= unlock) {
+        capsuleText.textContent = "hi. it's a year later. you survived 15. i hope you still stay up too late, still love chilly potato, and still argue about height. you're still short. - the taller one";
+      } else {
+        const days = Math.ceil((unlock - now) / 86400000);
+        capsuleText.textContent = `locked until 25.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
+      }
+    }
+  };
+
   const update = () => {
     const count = regular.filter(g => opened.has(g.dataset.gift)).length;
     progress.textContent = `${count} of ${total} opened`;
@@ -220,22 +305,40 @@ function burstConfetti(count = 30) {
     const unlocked = count >= total;
     finalGift.disabled = !unlocked;
     finalGift.classList.toggle('is-locked', !unlocked);
-    finalHint.textContent = unlocked ? 'unlocked. open it.' : 'unlocks when the other eight are open';
+    finalHint.textContent = unlocked ? 'unlocked. open it.' : 'unlocks when the rest are open';
+    if (unlocked) buildDrawer();
   };
 
+  let opening = false;
   const openGift = id => {
+    if (opening) return;
     if (id === 'letter' && finalGift.disabled) return;
     const dialog = dialogFor(id);
     if (!dialog) return;
 
-    dialog.showModal();
-    if (!opened.has(id)) {
-      opened.add(id);
-      store.set(KEY, JSON.stringify([...opened]));
-      sfx.unwrap();
+    const card = gifts.find(g => g.dataset.gift === id);
+
+    const show = () => {
+      opening = false;
+      if (card) card.classList.remove('is-unwrapping');
+      dialog.showModal();
+      if (!opened.has(id)) {
+        opened.add(id);
+        store.set(KEY, JSON.stringify([...opened]));
+        sfx.unwrap();
+      }
+      update();
+      window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
+    };
+
+    if (card && !prefersReducedMotion()) {
+      opening = true;
+      card.classList.add('is-unwrapping');
+      sfx.blip();
+      window.setTimeout(show, 280);
+    } else {
+      show();
     }
-    update();
-    window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
   };
 
   gifts.forEach(gift => gift.addEventListener('click', () => openGift(gift.dataset.gift)));
@@ -312,7 +415,7 @@ const ROASTS = [
     last = idx;
 
     const roast = ROASTS[idx];
-    line.textContent = roast.text;
+    typeText(line, roast.text);
     line.classList.toggle('roast-line--sweet', Boolean(roast.sweet));
     line.classList.remove('pop');
     void line.offsetWidth;
@@ -330,6 +433,8 @@ const ROASTS = [
   const btn = $('#tall-btn');
   const log = $('#court-log');
   const cert = $('#certificate');
+  const appealBtn = $('#appeal-btn');
+  const appealLog = $('#appeal-log');
   if (!stage || !btn || !log || !cert) return;
 
   const MAX = 8;
@@ -393,6 +498,22 @@ const ROASTS = [
   btn.addEventListener('click', evade);
   btn.addEventListener('touchstart', evade, { passive: false });
   btn.addEventListener('focus', evade);
+
+  const appeals = [
+    'appeal received. reviewed by the rabbit. denied.',
+    'you appealed the appeal. the rabbit is tired. denied.',
+    'new evidence submitted: you are still short. denied.',
+    'the stamp is final. the rabbit has left the building. denied.',
+  ];
+  let appealCount = 0;
+  if (appealBtn) {
+    appealBtn.addEventListener('click', () => {
+      if (appealLog) appealLog.textContent = appeals[Math.min(appealCount, appeals.length - 1)];
+      appealCount++;
+      appealBtn.textContent = 'appeal again';
+      sfx.stamp();
+    });
+  }
 })();
 
 /* ---------- chilly potato catch ---------- */
@@ -428,6 +549,9 @@ const ROASTS = [
   let items = [];
   let floats = [];
   let particles = [];
+  let combo = 0;
+  let lastCatch = 0;
+  let shake = 0;
   let score = 0;
   let timeLeft = DURATION;
   let elapsed = 0;
@@ -520,6 +644,8 @@ const ROASTS = [
   function render() {
     if (!W || !H) return;
     ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0) ctx.translate(rand(-1, 1) * shake * 9, rand(-1, 1) * shake * 9);
 
     ctx.fillStyle = 'rgba(201,178,234,.35)';
     ctx.beginPath();
@@ -560,6 +686,14 @@ const ROASTS = [
       ctx.fillText(f.text, f.x, f.y);
       ctx.globalAlpha = 1;
     }
+
+    if (combo >= 2 && performance.now() - lastCatch < 1000) {
+      ctx.fillStyle = '#7A57B4';
+      ctx.font = '800 16px Nunito, sans-serif';
+      ctx.fillText(`combo x${combo >= 5 ? 3 : combo >= 3 ? 2 : 1}`, W / 2, 26);
+    }
+
+    ctx.restore();
   }
 
   function resize() {
@@ -627,16 +761,22 @@ const ROASTS = [
 
       const inCatchY = item.y > catchTop && item.y < H - 18;
       if (inCatchY && Math.abs(item.x - rabbitX) < CATCH_ZONE) {
-        score = Math.max(0, score + item.type.points);
+        const now = performance.now();
+        combo = now - lastCatch < 1200 ? combo + 1 : 1;
+        lastCatch = now;
+        const multiplier = combo >= 5 ? 3 : combo >= 3 ? 2 : 1;
+        const gained = item.type.points > 0 ? item.type.points * multiplier : item.type.points;
+        score = Math.max(0, score + gained);
         if (hudScore) {
           hudScore.textContent = score;
           hudScore.classList.remove('pop');
           void hudScore.offsetWidth;
           hudScore.classList.add('pop');
         }
-        addFloat(item.x, item.y - 14, item.type);
+        addFloat(item.x, item.y - 14, { points: gained, color: item.type.color });
         spawnParticles(item.x, item.y, item.type.color);
-        sfx.catch(item.type.points);
+        shake = item.type.points >= 5 ? .6 : item.type.points < 0 ? .3 : .12;
+        sfx.catch(gained);
         return false;
       }
       return item.y < H + 34;
@@ -655,6 +795,8 @@ const ROASTS = [
       f.life -= dt * 1.4;
       return f.life > 0;
     });
+
+    shake = Math.max(0, shake - dt * 2.2);
 
     render();
 
@@ -683,6 +825,9 @@ const ROASTS = [
     items = [];
     floats = [];
     particles = [];
+    combo = 0;
+    shake = 0;
+    lastCatch = 0;
     if (hudScore) hudScore.textContent = '0';
     if (hudTime) hudTime.textContent = String(DURATION);
     overlay.hidden = true;
@@ -730,6 +875,9 @@ const ROASTS = [
     items = [];
     floats = [];
     particles = [];
+    combo = 0;
+    shake = 0;
+    lastCatch = 0;
     score = 0;
     timeLeft = DURATION;
     if (hudScore) hudScore.textContent = '0';
@@ -806,6 +954,7 @@ const SONGS = [
   const film = $('#katrina-film');
   const caption = $('#katrina-caption');
   const petals = $('#katrina-petals');
+  const posterBtn = $('#poster-btn');
   if (!btn || !stage) return;
 
   const FILMS = [
@@ -832,14 +981,17 @@ const SONGS = [
   ];
 
   let lastFilm = -1;
+  let currentFilm = FILMS[0];
 
   btn.addEventListener('click', () => {
     let idx;
     do { idx = Math.floor(Math.random() * FILMS.length); } while (idx === lastFilm && FILMS.length > 1);
     lastFilm = idx;
 
-    film.textContent = `in “${FILMS[idx]}”`;
+    currentFilm = FILMS[idx];
+    film.textContent = `in “${currentFilm}”`;
     caption.textContent = pick(SCENES);
+    if (posterBtn) posterBtn.hidden = false;
 
     stage.classList.remove('is-rolling');
     void stage.offsetWidth;
@@ -858,83 +1010,74 @@ const SONGS = [
 
     sfx.sparkle();
   });
-})();
 
-/* ---------- 2 AM kit: focus timer ---------- */
-(() => {
-  const display = $('#timer-display');
-  const modeEl = $('#timer-mode');
-  const toggle = $('#timer-toggle');
-  const reset = $('#timer-reset');
-  const ring = $('#timer-progress');
-  const hint = $('#timer-hint');
-  if (!display || !ring) return;
+  const makePoster = title => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const g = canvas.getContext('2d');
 
-  const FOCUS = 25 * 60;
-  const BREAK = 5 * 60;
-  const RADIUS = 52;
-  const CIRC = 2 * Math.PI * RADIUS;
+    const bg = g.createRadialGradient(540, 240, 60, 540, 720, 920);
+    bg.addColorStop(0, '#4A2A67');
+    bg.addColorStop(.55, '#241635');
+    bg.addColorStop(1, '#150D23');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, 1080, 1350);
 
-  ring.style.strokeDasharray = String(CIRC);
+    g.fillStyle = 'rgba(255,240,200,.07)';
+    g.beginPath();
+    g.moveTo(540, 0);
+    g.lineTo(230, 1350);
+    g.lineTo(850, 1350);
+    g.closePath();
+    g.fill();
 
-  let mode = 'focus';
-  let total = FOCUS;
-  let remaining = FOCUS;
-  let ticking = false;
-  let interval = null;
+    g.strokeStyle = 'rgba(255,233,168,.55)';
+    g.lineWidth = 3;
+    g.strokeRect(48, 48, 984, 1254);
 
-  const render = () => {
-    const m = Math.floor(remaining / 60);
-    const s = remaining % 60;
-    display.textContent = `${m}:${String(s).padStart(2, '0')}`;
-    modeEl.textContent = mode;
-    ring.style.strokeDashoffset = String(CIRC * (1 - remaining / total));
-    toggle.textContent = ticking ? 'pause' : `start ${mode}`;
-  };
+    g.textAlign = 'center';
+    g.fillStyle = '#FFF6EC';
+    g.font = '500 38px Caveat, cursive';
+    g.fillText('shri shri productions presents', 540, 260);
 
-  const setMode = next => {
-    mode = next;
-    total = mode === 'focus' ? FOCUS : BREAK;
-    remaining = total;
-    render();
-  };
+    g.fillStyle = '#FFE9A8';
+    g.font = '900 128px Fraunces, Georgia, serif';
+    g.fillText('KASHVI', 540, 560);
+    g.fillText('KAIF', 540, 700);
 
-  const tick = () => {
-    remaining--;
-    if (remaining <= 0) {
-      const finished = mode;
-      window.clearInterval(interval);
-      interval = null;
-      ticking = false;
-      setMode(finished === 'focus' ? 'break' : 'focus');
-      hint.textContent = finished === 'focus'
-        ? 'focus done. stretch, drink water. hit start when you want the break.'
-        : 'break over. hit start for another round.';
-      sfx.chime();
-      return;
+    g.fillStyle = '#FFF6EC';
+    g.font = 'italic 500 46px Fraunces, Georgia, serif';
+    g.fillText('in', 540, 790);
+
+    g.fillStyle = '#F7C8DC';
+    g.font = '700 54px Fraunces, Georgia, serif';
+    const words = `“${title}”`.split(' ');
+    const lines = [];
+    let line = '';
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (g.measureText(test).width > 860 && line) { lines.push(line); line = word; }
+      else line = test;
     }
-    render();
+    if (line) lines.push(line);
+    lines.forEach((l, i) => g.fillText(l, 540, 880 + i * 70));
+
+    g.fillStyle = '#C9BBE6';
+    g.font = '500 42px Caveat, cursive';
+    g.fillText('a birthday picture · 25.12', 540, 1180);
+
+    g.font = '54px serif';
+    g.fillText('🐰', 540, 1260);
+
+    const link = document.createElement('a');
+    link.download = 'kashvi-kaif-poster.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    sfx.sparkle();
   };
 
-  toggle.addEventListener('click', () => {
-    ticking = !ticking;
-    if (ticking) {
-      interval = window.setInterval(tick, 1000);
-      sfx.blip();
-    } else {
-      window.clearInterval(interval);
-    }
-    render();
-  });
-
-  reset.addEventListener('click', () => {
-    ticking = false;
-    window.clearInterval(interval);
-    hint.textContent = '25 min focus · 5 min break · rabbit supervises.';
-    setMode('focus');
-  });
-
-  render();
+  if (posterBtn) posterBtn.addEventListener('click', () => makePoster(currentFilm));
 })();
 
 /* ---------- 2 AM kit: the list ---------- */
@@ -1123,4 +1266,375 @@ const SONGS = [
     line.classList.add('pop');
     btn.textContent = 'again? okay 🐰';
   });
+})();
+
+/* ---------- the kitchen ---------- */
+(() => {
+  const kitchen = $('.kitchen');
+  if (!kitchen) return;
+
+  const groups = $$('.chip-row[data-group]', kitchen);
+  const pan = $('#kitchen-pan');
+  const contents = $('#kitchen-contents');
+  const statusEl = $('#kitchen-status');
+  const cookBtn = $('#cook-btn');
+  const result = $('#kitchen-result');
+  const dishEl = $('#kitchen-dish');
+  const starsEl = $('#kitchen-stars');
+  const metersEl = $('#kitchen-meters');
+  const reviewEl = $('#kitchen-review');
+  const bookEl = $('#recipe-book');
+  const emptyEl = $('#recipe-empty');
+
+  const PANTRY = {
+    base: [
+      { id: 'maggi', label: 'maggi', emoji: '🍜', spice: 1, comfort: 4, chaos: 1 },
+      { id: 'bread', label: 'bread', emoji: '🍞', spice: 0, comfort: 3, chaos: 1 },
+      { id: 'rice', label: 'rice', emoji: '🍚', spice: 0, comfort: 4, chaos: 1 },
+      { id: 'potato', label: 'potato', emoji: '🥔', spice: 0, comfort: 5, chaos: 1 },
+      { id: 'roti', label: 'roti', emoji: '🫓', spice: 0, comfort: 4, chaos: 1 },
+      { id: 'pasta', label: 'pasta', emoji: '🍝', spice: 0, comfort: 3, chaos: 2 },
+    ],
+    addon: [
+      { id: 'cheese', label: 'cheese', emoji: '🧀', spice: 0, comfort: 3, chaos: 1 },
+      { id: 'butter', label: 'butter', emoji: '🧈', spice: 0, comfort: 3, chaos: 1 },
+      { id: 'egg', label: 'egg', emoji: '🥚', spice: 0, comfort: 2, chaos: 1 },
+      { id: 'onion', label: 'onion', emoji: '🧅', spice: 1, comfort: 1, chaos: 1 },
+      { id: 'tomato', label: 'tomato', emoji: '🍅', spice: 0, comfort: 1, chaos: 1 },
+      { id: 'corn', label: 'corn', emoji: '🌽', spice: 0, comfort: 2, chaos: 1 },
+      { id: 'chocolate', label: 'chocolate', emoji: '🍫', spice: 0, comfort: 2, chaos: 3 },
+    ],
+    masala: [
+      { id: 'chilli', label: 'chilli flakes', spice: 4, comfort: 0, chaos: 1 },
+      { id: 'chaat', label: 'chaat masala', spice: 2, comfort: 2, chaos: 1 },
+      { id: 'oregano', label: 'oregano', spice: 0, comfort: 1, chaos: 0 },
+      { id: 'garam', label: 'garam masala', spice: 2, comfort: 2, chaos: 0 },
+      { id: 'sugar', label: 'sugar', spice: 0, comfort: 2, chaos: 2 },
+    ],
+    sauce: [
+      { id: 'ketchup', label: 'ketchup', spice: 0, comfort: 2, chaos: 0 },
+      { id: 'mayo', label: 'mayo', spice: 0, comfort: 2, chaos: 1 },
+      { id: 'schezwan', label: 'schezwan', spice: 3, comfort: 1, chaos: 1 },
+      { id: 'white', label: 'white sauce', spice: 0, comfort: 3, chaos: 1 },
+    ],
+    topping: [
+      { id: 'sev', label: 'sev', spice: 1, comfort: 1, chaos: 0 },
+      { id: 'lemon', label: 'lemon', spice: 0, comfort: 1, chaos: 0 },
+      { id: 'coriander', label: 'coriander', spice: 0, comfort: 1, chaos: 0 },
+      { id: 'cheese-slice', label: 'cheese slice', emoji: '🧀', spice: 0, comfort: 2, chaos: 1 },
+    ],
+    method: [
+      { id: 'tawa', label: 'tawa' },
+      { id: 'microwave', label: 'microwave' },
+      { id: 'airfryer', label: 'air fryer' },
+      { id: 'jugaad', label: 'jugaad' },
+    ],
+  };
+
+  const LIMITS = { base: 1, addon: 2, masala: 1, sauce: 1, topping: 1, method: 1 };
+  const chosen = {};
+  for (const group of Object.keys(PANTRY)) chosen[group] = new Set();
+
+  const allChosen = () => Object.entries(chosen).flatMap(([group, set]) =>
+    [...set].map(id => ({ group, ...PANTRY[group].find(item => item.id === id) })));
+
+  const syncChips = () => {
+    for (const row of groups) {
+      const group = row.dataset.group;
+      for (const chip of $$('.chip', row)) chip.classList.toggle('is-active', chosen[group].has(chip.dataset.id));
+    }
+  };
+
+  const updatePan = () => {
+    const picked = allChosen();
+    const base = picked.find(p => p.group === 'base');
+    const method = picked.find(p => p.group === 'method');
+    if (contents) contents.textContent = picked.filter(p => p.emoji).map(p => p.emoji).join(' ');
+    if (statusEl) {
+      if (!base) statusEl.textContent = 'the pan is empty. add something.';
+      else if (!method) statusEl.textContent = `${base.label} is waiting. pick a method.`;
+      else statusEl.textContent = 'ready when you are.';
+    }
+    if (cookBtn) cookBtn.disabled = !(base && method);
+  };
+
+  for (const row of groups) {
+    const group = row.dataset.group;
+    for (const item of PANTRY[group]) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = item.label;
+      chip.dataset.id = item.id;
+      chip.addEventListener('click', () => {
+        const set = chosen[group];
+        if (set.has(item.id)) set.delete(item.id);
+        else {
+          if (set.size >= LIMITS[group]) {
+            if (LIMITS[group] === 1) set.clear();
+            else set.delete([...set][0]);
+          }
+          set.add(item.id);
+        }
+        syncChips();
+        updatePan();
+        sfx.blip();
+      });
+      row.append(chip);
+    }
+  }
+
+  const KEY = 'kashvi-recipes';
+  let recipes = [];
+  try { recipes = JSON.parse(store.get(KEY) || '[]'); } catch { recipes = []; }
+  if (!Array.isArray(recipes)) recipes = [];
+
+  const renderBook = () => {
+    if (!bookEl) return;
+    bookEl.textContent = '';
+    recipes.slice(0, 12).forEach(recipe => {
+      const li = document.createElement('li');
+      li.className = 'recipe';
+      const name = document.createElement('span');
+      name.className = 'recipe__name';
+      name.textContent = recipe.name;
+      const stars = document.createElement('span');
+      stars.className = 'recipe__stars';
+      stars.textContent = '★'.repeat(recipe.stars) + '☆'.repeat(5 - recipe.stars);
+      li.append(name, stars);
+      bookEl.append(li);
+    });
+    if (emptyEl) emptyEl.hidden = recipes.length > 0;
+  };
+
+  const saveRecipe = recipe => {
+    recipes.unshift(recipe);
+    recipes = recipes.slice(0, 12);
+    store.set(KEY, JSON.stringify(recipes));
+    renderBook();
+  };
+
+  const dishName = picked => {
+    const base = picked.find(p => p.group === 'base');
+    const addon = picked.find(p => p.group === 'addon');
+    const sauce = picked.find(p => p.group === 'sauce');
+    const method = picked.find(p => p.group === 'method');
+    const hero = addon?.label || sauce?.label || '';
+    const chaos = picked.reduce((sum, p) => sum + (p.chaos || 0), 0);
+    const prefix = chaos >= 8 ? 'Unhinged' : chaos >= 6 ? '2 AM' : "Chef's";
+    const style = method?.id === 'airfryer' ? 'Crispy' : method?.id === 'microwave' ? 'Express' : method?.id === 'jugaad' ? 'Jugaad' : 'Special';
+    const cap = word => word.replace(/\b\w/g, c => c.toUpperCase());
+    return `${prefix} ${hero ? cap(hero) + ' ' : ''}${cap(base.label)} ${style}`;
+  };
+
+  const judge = () => {
+    const picked = allChosen();
+    const has = id => picked.some(p => p.id === id);
+    const base = picked.find(p => p.group === 'base');
+    const method = picked.find(p => p.group === 'method');
+    const topping = picked.find(p => p.group === 'topping');
+
+    const spice = Math.min(10, 1 + picked.reduce((sum, p) => sum + (p.spice || 0), 0));
+    const comfort = Math.min(10, picked.reduce((sum, p) => sum + (p.comfort || 0), 0));
+    const chaos = Math.min(10, 2 + picked.filter(p => p.chaos).length + (method?.id === 'jugaad' ? 3 : method?.id === 'microwave' ? 1 : 0));
+    const looks = Math.min(10, (topping ? 3 : 0) + (method?.id === 'airfryer' ? 2 : 0) + (base?.id === 'bread' ? 1 : 0) + Math.round(rand(0, 2)));
+    const avg = (spice + comfort + chaos + looks) / 4;
+    const full = Math.max(1, Math.round(avg / 2));
+
+    let review;
+    if (has('potato') && has('chilli') && has('ketchup')) review = 'This is chilly potato with extra steps. I respect it. 10/10.';
+    else if (has('chocolate') && has('chilli')) review = 'Bold. Probably illegal. The rabbit cried.';
+    else if (has('chocolate') && has('onion')) review = 'You are banned from the kitchen.';
+    else if (has('maggi') && has('cheese')) review = "Chef's kiss. This is the national dish of 2 AM.";
+    else if (has('bread') && has('chocolate')) review = "That's a sandwich in denial.";
+    else if (spice >= 8) review = 'My tongue left the room. The rabbit is sweating.';
+    else if (comfort >= 8) review = 'I would eat this in the dark, standing up. That is the highest honour I have.';
+    else if (chaos >= 8) review = 'This is less a dish and more a dare.';
+    else if (looks >= 8) review = 'Plating? In this economy? The rabbit is impressed.';
+    else if (avg >= 6) review = 'Solid. Would order again. Would not tell anyone I did.';
+    else if (avg >= 4) review = 'Edible in the way that a prank is edible.';
+    else review = 'The rabbit has filed a complaint with the kitchen.';
+
+    if (method?.id === 'jugaad') review += ' The jugaad method added… character.';
+
+    const name = dishName(picked);
+    if (dishEl) dishEl.textContent = name;
+    if (starsEl) starsEl.textContent = '★'.repeat(full) + '☆'.repeat(5 - full);
+    typeText(reviewEl, review, 12);
+    if (result) result.hidden = false;
+
+    if (metersEl) {
+      metersEl.textContent = '';
+      [['spice', spice], ['comfort', comfort], ['chaos', chaos], ['looks', looks]].forEach(([label, value]) => {
+        const row = document.createElement('div');
+        row.className = 'kitchen__meter';
+        const nameEl = document.createElement('span');
+        nameEl.textContent = label;
+        const bar = document.createElement('span');
+        bar.className = 'kitchen__meter-bar';
+        const meterFill = document.createElement('span');
+        meterFill.className = 'kitchen__meter-fill';
+        bar.append(meterFill);
+        row.append(nameEl, bar);
+        metersEl.append(row);
+        window.requestAnimationFrame(() => { meterFill.style.width = `${value * 10}%`; });
+      });
+    }
+
+    saveRecipe({ name, stars: full, emoji: base?.emoji || '🍽️' });
+  };
+
+  if (cookBtn) {
+    cookBtn.addEventListener('click', () => {
+      if (cookBtn.disabled) return;
+      cookBtn.disabled = true;
+      cookBtn.textContent = 'cooking…';
+      if (pan) pan.classList.add('is-cooking');
+      sfx.sizzle();
+      window.setTimeout(() => {
+        if (pan) pan.classList.remove('is-cooking');
+        cookBtn.textContent = 'cook it 🍳';
+        cookBtn.disabled = false;
+        judge();
+        sfx.sparkle();
+      }, 1300);
+    });
+  }
+
+  renderBook();
+  updatePan();
+})();
+
+/* ---------- delhi, your version ---------- */
+(() => {
+  const list = $('#delhi-places');
+  const vibesRow = $('#delhi-vibes');
+  const btn = $('#delhi-btn');
+  const result = $('#delhi-result');
+  if (!list || !btn) return;
+
+  const PLACES = [
+    { id: 'india-gate', name: 'India Gate & Kartavya Path', area: 'Central Delhi', tags: ['iconic', 'green', 'photo'], note: 'the classic evening walk. bring a chilly potato.' },
+    { id: 'lodhi', name: 'Lodhi Garden', area: 'Lodhi Road', tags: ['green', 'quiet', 'photo'], note: 'trees, ruins, dogs. the Delhi reset button.' },
+    { id: 'sunder', name: 'Sunder Nursery', area: 'Nizamuddin', tags: ['green', 'quiet', 'photo'], note: 'the prettiest quiet in Delhi. bring the rabbit (me).' },
+    { id: 'humayun', name: "Humayun's Tomb", area: 'Nizamuddin', tags: ['iconic', 'green', 'photo'], note: 'red sandstone and perfect light. your film poster location.' },
+    { id: 'chandni', name: 'Chandni Chowk', area: 'Old Delhi', tags: ['food', 'chaos', 'shopping'], note: 'go hungry, leave changed. paranthe wali gali is a personality test.' },
+    { id: 'dilli-haat', name: 'Dilli Haat', area: 'INA', tags: ['food', 'shopping', 'photo'], note: 'handicrafts, momos, and a lot of things you will want to buy.' },
+    { id: 'hauz-khas', name: 'Hauz Khas Village & Deer Park', area: 'South Delhi', tags: ['food', 'green', 'photo'], note: 'lake, deer, and cafés that charge for the vibe.' },
+    { id: 'cp', name: 'Connaught Place', area: 'Central Delhi', tags: ['shopping', 'food', 'iconic'], note: 'the default Delhi plan. still undefeated.' },
+    { id: 'sarojini', name: 'Sarojini Nagar Market', area: 'South Delhi', tags: ['shopping', 'chaos', 'cheap'], note: "bring cash and a strong opinion. leave with three things you didn't need." },
+    { id: 'khan', name: 'Khan Market', area: 'Central Delhi', tags: ['food', 'shopping', 'quiet'], note: 'cafés, bookshop energy, and the most expensive potato you will ever see.' },
+    { id: 'hudson', name: 'Hudson Lane', area: 'North Campus', tags: ['food', 'cheap', 'chaos'], note: 'student food territory. everything is fried, everything is fine.' },
+    { id: 'majnu', name: 'Majnu ka Tila', area: 'North Delhi', tags: ['food', 'quiet', 'photo'], note: 'a little universe of cafes and lanes. very photogenic, very chill.' },
+    { id: 'garden-five', name: 'Garden of Five Senses', area: 'South Delhi', tags: ['green', 'quiet', 'photo'], note: 'a proper park for walking around and saying "wow" softly.' },
+    { id: 'agrasen', name: 'Agrasen ki Baoli', area: 'Central Delhi', tags: ['quiet', 'photo', 'iconic'], note: 'an ancient stepwell in the middle of the city. spooky in the best way.' },
+  ];
+
+  const VIBES = {
+    food: 'Chandni Chowk main character',
+    green: 'Sunder Nursery slow-walker',
+    shopping: 'Sarojini survivor',
+    chaos: 'metro-rush gremlin',
+    quiet: 'Lodhi Garden hermit',
+  };
+
+  const KEY = 'kashvi-delhi';
+  let saved = {};
+  try { saved = JSON.parse(store.get(KEY) || '{}') || {}; } catch { saved = {}; }
+
+  const been = new Set(Array.isArray(saved.been) ? saved.been : []);
+  const vibes = new Set(Array.isArray(saved.vibes) ? saved.vibes : []);
+
+  const save = () => store.set(KEY, JSON.stringify({ been: [...been], vibes: [...vibes] }));
+
+  const renderList = () => {
+    list.textContent = '';
+    PLACES.forEach(place => {
+      const li = document.createElement('li');
+      li.className = 'delhi__item';
+
+      const name = document.createElement('span');
+      name.className = 'delhi__name';
+      name.textContent = place.name;
+      const area = document.createElement('span');
+      area.className = 'delhi__area';
+      area.textContent = place.area;
+      name.append(area);
+
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'delhi__been';
+      toggle.textContent = 'been there';
+      toggle.setAttribute('aria-pressed', String(been.has(place.id)));
+      toggle.setAttribute('aria-label', `I have been to ${place.name}`);
+      toggle.addEventListener('click', () => {
+        if (been.has(place.id)) been.delete(place.id);
+        else been.add(place.id);
+        toggle.setAttribute('aria-pressed', String(been.has(place.id)));
+        save();
+        sfx.pop();
+      });
+
+      li.append(name, toggle);
+      list.append(li);
+    });
+  };
+
+  const renderVibes = () => {
+    if (!vibesRow) return;
+    for (const chip of $$('.chip', vibesRow)) {
+      chip.classList.toggle('is-active', vibes.has(chip.dataset.vibe));
+      chip.addEventListener('click', () => {
+        const vibe = chip.dataset.vibe;
+        if (vibes.has(vibe)) vibes.delete(vibe);
+        else vibes.add(vibe);
+        chip.classList.toggle('is-active', vibes.has(vibe));
+        save();
+        sfx.blip();
+      });
+    }
+  };
+
+  const typeLine = () => {
+    const names = [...vibes].map(v => VIBES[v]).filter(Boolean);
+    return names.length ? names.join(' × ') : 'a Delhi person with no notes. mysterious.';
+  };
+
+  const recommend = () => PLACES
+    .map(place => ({
+      place,
+      score: place.tags.filter(tag => vibes.has(tag)).length * 2 + (been.has(place.id) ? 0 : 1.5),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(entry => entry.place);
+
+  const renderResult = () => {
+    result.textContent = '';
+
+    const type = document.createElement('p');
+    type.className = 'delhi__type';
+    type.textContent = typeLine();
+    result.append(type);
+
+    recommend().forEach(place => {
+      const card = document.createElement('div');
+      card.className = 'delhi__rec';
+      const name = document.createElement('p');
+      name.className = 'delhi__rec-name';
+      name.textContent = place.name;
+      const note = document.createElement('p');
+      note.className = 'delhi__rec-note';
+      note.textContent = place.note;
+      card.append(name, note);
+      result.append(card);
+    });
+
+    result.hidden = false;
+  };
+
+  btn.addEventListener('click', () => { renderResult(); sfx.sparkle(); });
+
+  renderList();
+  renderVibes();
 })();

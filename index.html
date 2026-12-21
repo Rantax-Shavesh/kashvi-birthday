@@ -6,6 +6,7 @@
   <title>Happy 15th, Kashvi 🐰</title>
   <meta name="description" content="A tiny birthday website for Kashvi: nine gifts, rabbit-approved, lavender-certified, chilly-potato-powered." />
   <meta name="theme-color" content="#F7F1FA" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +37,7 @@
       <div class="hero__copy">
         <p class="eyebrow">a very tiny corner of the internet</p>
         <h1>Happy 15th,<br /><span class="hero__name">Kashvi</span></h1>
-        <p class="hero__sub">Born on December 25th, which means the calendar really said <em>“one gift is enough for you.”</em> We disagree. There are nine of them on the shelf.</p>
+        <p class="hero__sub">Born on December 25th, which means the calendar really said <em>“one gift is enough for you.”</em> We disagree. There are eleven of them on the shelf.</p>
         <div class="sticker-row">
           <span class="sticker sticker--lav">christmas-birthday survivor</span>
           <span class="sticker sticker--peach">certified 2 AM resident</span>
@@ -103,8 +104,8 @@
     <section id="gifts" class="section">
       <header class="section__head">
         <p class="eyebrow">the gift shelf</p>
-        <h2>Nine gifts. One at a time.</h2>
-        <p>Open them in any order. The last one unlocks when the other eight are open.</p>
+        <h2>Eleven gifts. One at a time.</h2>
+        <p>Open them in any order. The last one unlocks when the rest are open.</p>
       </header>
 
       <div class="shelf-bar">
@@ -149,7 +150,7 @@
           <span class="gift__tag">05</span>
           <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
           <span class="gift__label">The 2 AM Kit</span>
-          <span class="gift__tease">focus timer, list, breathing</span>
+          <span class="gift__tease">a list and a breather</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
 
@@ -177,18 +178,50 @@
           <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
 
+        <button class="gift" data-gift="kitchen" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">09</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">The Kitchen</span>
+          <span class="gift__tease">cook. the rabbit judges.</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
+
+        <button class="gift" data-gift="delhi" type="button" aria-haspopup="dialog">
+          <span class="gift__tag">10</span>
+          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__label">Delhi, Your Version</span>
+          <span class="gift__tease">been there? liked that?</span>
+          <span class="gift__done" aria-hidden="true">opened ✓</span>
+        </button>
+
         <button class="gift gift--final is-locked" data-gift="letter" type="button" aria-haspopup="dialog" disabled aria-describedby="final-hint">
           <span class="gift__tag">the last one</span>
           <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
           <span class="gift__meta">
             <span class="gift__label">The Last Gift</span>
-            <span class="gift__tease" id="final-hint">unlocks when the other eight are open</span>
+            <span class="gift__tease" id="final-hint">unlocks when the rest are open</span>
           </span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
       </div>
 
       <p class="micro shelf-note">your progress is saved on this device, so you can come back at 2 AM and continue.</p>
+    </section>
+
+    <!-- ============ THE DRAWER · appears once everything is open ============ -->
+    <section id="drawer" class="section drawer" hidden>
+      <header class="section__head">
+        <p class="eyebrow">everything's open</p>
+        <h2>The drawer stays open.</h2>
+        <p>No more boxes. The useful stuff lives here now, and every gift is one tap away.</p>
+      </header>
+      <div class="drawer__tools" id="drawer-tools"></div>
+      <div class="drawer__shortcuts" id="drawer-shortcuts"></div>
+      <article class="capsule" id="capsule">
+        <p class="capsule__kicker">one more thing</p>
+        <h3>A note for next year</h3>
+        <p id="capsule-text" class="capsule__text"></p>
+      </article>
     </section>
   </main>
 
@@ -278,6 +311,8 @@
             <p>Status: <strong>SMOL</strong> (scientifically)</p>
             <p class="certificate__fine">Issued by The Rabbit, a drawing, who is still taller than you. Valid forever. Non-transferable. Non-negotiable.</p>
             <span class="certificate__stamp">SMOL ✓</span>
+            <button id="appeal-btn" class="certificate__appeal" type="button">file an appeal</button>
+            <p id="appeal-log" class="certificate__appeal-log" aria-live="polite"></p>
           </div>
         </div>
       </div>
@@ -341,6 +376,7 @@
         </div>
         <p id="katrina-caption" class="katrina__caption" aria-live="polite">a dramatic entrance awaits.</p>
         <button id="katrina-btn" class="btn btn--primary" type="button">roll my entrance 🎬</button>
+        <button id="poster-btn" class="btn btn--ghost" type="button" hidden>save the poster ↓</button>
         <p class="micro">each roll is a brand-new fake film. screenshots encouraged.</p>
       </div>
       <footer class="gift-dialog__foot">
@@ -360,25 +396,7 @@
       <h2 id="gift-kit-title" class="gift-dialog__title">The 2 AM Kit</h2>
       <div class="gift-dialog__body">
         <p class="card__hint">For the nights you're actually awake. No judgment.</p>
-        <div class="kit">
-          <div class="kit__timer">
-            <div class="timer">
-              <svg class="timer__ring" viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="timer__track" cx="60" cy="60" r="52" />
-                <circle id="timer-progress" class="timer__progress" cx="60" cy="60" r="52" />
-              </svg>
-              <div class="timer__face">
-                <span id="timer-display">25:00</span>
-                <span id="timer-mode" class="timer__mode">focus</span>
-              </div>
-            </div>
-            <div class="kit__controls">
-              <button id="timer-toggle" class="btn btn--dark" type="button">start focus</button>
-              <button id="timer-reset" class="btn btn--ghost" type="button">reset</button>
-            </div>
-            <p id="timer-hint" class="micro">25 min focus · 5 min break · rabbit supervises.</p>
-          </div>
-
+        <div class="kit" id="kit-content">
           <div class="kit__todo">
             <h4>the 2 AM list</h4>
             <p class="micro">one thing at a time. saved on this device.</p>
@@ -389,13 +407,13 @@
             <ul id="todo-list" class="todo-list"></ul>
             <p id="todo-empty" class="micro">nothing here. suspicious. add something.</p>
           </div>
-        </div>
 
-        <div class="breathe">
-          <button id="breathe-btn" class="btn btn--ghost" type="button">stressed? breathe with the rabbit</button>
-          <div id="breathe-demo" class="breathe__demo" hidden>
-            <span id="breathe-circle" class="breathe__circle" aria-hidden="true"></span>
-            <span id="breathe-text" class="breathe__text" aria-live="polite">breathe in…</span>
+          <div class="breathe">
+            <button id="breathe-btn" class="btn btn--ghost" type="button">stressed? breathe with the rabbit</button>
+            <div id="breathe-demo" class="breathe__demo" hidden>
+              <span id="breathe-circle" class="breathe__circle" aria-hidden="true"></span>
+              <span id="breathe-text" class="breathe__text" aria-live="polite">breathe in…</span>
+            </div>
           </div>
         </div>
       </div>
@@ -533,7 +551,111 @@
     </div>
   </dialog>
 
-  <!-- 09 · the letter (final) -->
+  <!-- 09 · kitchen -->
+  <dialog class="gift-dialog" id="gift-kitchen" aria-labelledby="gift-kitchen-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 09 · chef's discretion</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-kitchen-title" class="gift-dialog__title">The Kitchen</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Pick your ingredients. The rabbit judges. He has no filter and no formal training.</p>
+
+        <div class="kitchen">
+          <div class="kitchen__stage">
+            <div class="kitchen__pan" id="kitchen-pan">
+              <div class="kitchen__contents" id="kitchen-contents" aria-hidden="true"></div>
+              <span class="kitchen__steam" aria-hidden="true">~ ~ ~</span>
+            </div>
+            <p id="kitchen-status" class="kitchen__status" aria-live="polite">the pan is empty. add something.</p>
+          </div>
+
+          <div class="kitchen__controls">
+            <div class="chip-group">
+              <p class="chip-label">base <span class="chip-label__hint">pick one</span></p>
+              <div class="chip-row" data-group="base"></div>
+            </div>
+            <div class="chip-group">
+              <p class="chip-label">add-ons <span class="chip-label__hint">up to two</span></p>
+              <div class="chip-row" data-group="addon"></div>
+            </div>
+            <div class="chip-group">
+              <p class="chip-label">masala <span class="chip-label__hint">pick one</span></p>
+              <div class="chip-row" data-group="masala"></div>
+            </div>
+            <div class="chip-group">
+              <p class="chip-label">sauce <span class="chip-label__hint">pick one</span></p>
+              <div class="chip-row" data-group="sauce"></div>
+            </div>
+            <div class="chip-group">
+              <p class="chip-label">topping <span class="chip-label__hint">pick one</span></p>
+              <div class="chip-row" data-group="topping"></div>
+            </div>
+            <div class="chip-group">
+              <p class="chip-label">method <span class="chip-label__hint">pick one</span></p>
+              <div class="chip-row" data-group="method"></div>
+            </div>
+            <button id="cook-btn" class="btn btn--primary" type="button" disabled>cook it 🍳</button>
+          </div>
+        </div>
+
+        <div id="kitchen-result" class="kitchen__result" hidden aria-live="polite">
+          <p id="kitchen-dish" class="kitchen__dish"></p>
+          <p id="kitchen-stars" class="kitchen__stars"></p>
+          <div id="kitchen-meters" class="kitchen__meters"></div>
+          <p id="kitchen-review" class="kitchen__review"></p>
+        </div>
+
+        <div class="kitchen__book-wrap">
+          <h3 class="kitchen__book-title">your recipe book</h3>
+          <ul id="recipe-book" class="recipe-book"></ul>
+          <p id="recipe-empty" class="micro">nothing saved yet. cook something questionable.</p>
+        </div>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 10 · delhi -->
+  <dialog class="gift-dialog" id="gift-delhi" aria-labelledby="gift-delhi-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 10 · your city, your rules</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-delhi-title" class="gift-dialog__title">Delhi, Your Version</h2>
+      <div class="gift-dialog__body">
+        <p class="card__hint">Mark where you've been, pick what you love, and I'll guess your Delhi type plus three places to hit next.</p>
+
+        <ul id="delhi-places" class="delhi__list"></ul>
+
+        <div class="chip-group">
+          <p class="chip-label">what do you actually like?</p>
+          <div class="chip-row" id="delhi-vibes">
+            <button class="chip" type="button" data-vibe="food">food</button>
+            <button class="chip" type="button" data-vibe="green">green</button>
+            <button class="chip" type="button" data-vibe="shopping">shopping</button>
+            <button class="chip" type="button" data-vibe="chaos">chaos</button>
+            <button class="chip" type="button" data-vibe="quiet">quiet</button>
+          </div>
+        </div>
+
+        <button id="delhi-btn" class="btn btn--primary" type="button">read my Delhi</button>
+        <div id="delhi-result" class="delhi__result" hidden aria-live="polite"></div>
+        <p class="micro">ask the taller one to take you. he'll pay. (he won't.)</p>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+        <button class="btn btn--primary" type="button" data-next>next unopened gift →</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 11 · the letter (final) -->
   <dialog class="gift-dialog" id="gift-letter" aria-labelledby="gift-letter-title">
     <div class="confetti-layer" aria-hidden="true"></div>
     <div class="gift-dialog__panel">
