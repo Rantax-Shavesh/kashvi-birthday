@@ -2086,7 +2086,8 @@ body.night .stars { opacity: 1; }
   .certificate__stamp { font-size: .7rem; }
 
   .game__stage { height: clamp(240px, 38dvh, 360px); }
-  .katrina__stage { min-height: clamp(180px, 28dvh, 240px); }
+  .katrina__stage { min-height: clamp(150px, 24dvh, 240px); }
+  .katrina__caption { min-height: 2.2em; }
   .todo-list { max-height: 150px; }
   .signoff { margin: .9rem 0 .8rem; }
   .signoff__stroke { margin-bottom: .3rem; }
@@ -2156,6 +2157,124 @@ body.night .stars { opacity: 1; }
   .game__overlay-text { display: none; }
   .gift-dialog__title { font-size: 1.25rem; margin-bottom: .3rem; }
   .gift-dialog__foot { margin-top: .3rem; padding-top: .4rem; }
+}
+
+/* ---------- v9 · extras ---------- */
+.poster-photo { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+.poster-photo__preview { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+
+.poster-photo__remove { background: none; border: 0; padding: 0; font-size: .72rem; color: var(--text-soft); text-decoration: underline; cursor: pointer; }
+
+.rabbit-count {
+  flex: 0 0 auto;
+  padding: .3rem .6rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 800 .72rem var(--font-body);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform .15s ease, background .2s ease, border-color .2s ease;
+}
+
+.rabbit-count:hover { transform: translateY(-1px); }
+.rabbit-count.is-complete { background: var(--accent-soft); border-color: var(--accent); animation: rabbit-pulse 2s ease-in-out infinite; }
+
+.hidden-rabbit {
+  position: absolute;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  opacity: .2;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.hidden-rabbit:hover, .hidden-rabbit:focus-visible { opacity: 1; transform: scale(1.35) rotate(-8deg); }
+.hidden-rabbit.is-found { opacity: .05; pointer-events: none; }
+.hidden-rabbit.pos-a { top: 66px; right: 14px; }
+.hidden-rabbit.pos-b { top: 42%; left: 8px; }
+.hidden-rabbit.pos-c { top: 58%; right: 8px; }
+.hidden-rabbit.pos-d { bottom: 160px; left: 12px; }
+.hero__art { position: relative; }
+.hidden-rabbit.pos-hero { top: auto; left: auto; right: 0; bottom: 1.2rem; }
+
+.secret-coupon {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: 1.1rem 1.3rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.secret-coupon__code { margin-top: .35rem; font: 800 .7rem var(--font-body); letter-spacing: .12em; color: var(--accent); }
+
+.wallet { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+
+.wallet__ticket {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .55rem .8rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.wallet__title { font-weight: 800; font-size: .8rem; }
+.wallet__code { font-size: .62rem; letter-spacing: .1em; color: var(--text-soft); }
+
+.recipe-card {
+  margin-bottom: 1.2rem;
+  padding: 1.2rem 1.3rem;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.recipe-card h3 { font-size: 1.3rem; margin: .1rem 0 .2rem; }
+.recipe-card__note { font-size: .8rem; color: var(--text-soft); margin-bottom: .8rem; }
+.recipe-card__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: .9rem; }
+
+.recipe-card__cols h4 {
+  font-family: var(--font-body);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: .35rem;
+}
+
+.recipe-card__cols ul, .recipe-card__cols ol { margin: 0; padding-left: 1.1rem; font-size: .8rem; color: var(--text-soft); line-height: 1.55; }
+.recipe-card__cols li { margin-bottom: .18rem; }
+
+@media (max-width: 680px) {
+  .katrina__stage { padding: .9rem; }
+  #gift-katrina .gift-dialog__body { gap: .55rem; }
+}
+
+@keyframes rabbit-pulse { 50% { transform: scale(1.06); } }
+
+@media (max-width: 560px) {
+  .recipe-card__cols { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #recipe-card, #recipe-card * { visibility: visible; }
+  #recipe-card { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border: 0; box-shadow: none; background: #fff; color: #000; }
+  #recipe-card .btn { display: none; }
 }
 
 /* ---------- reduced motion ---------- */

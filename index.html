@@ -153,6 +153,7 @@
       <div class="shelf-bar">
         <p id="shelf-progress" class="shelf-bar__text">0 of 10 opened</p>
         <div class="shelf-bar__track" aria-hidden="true"><span id="shelf-fill" class="shelf-bar__fill"></span></div>
+        <button id="rabbit-count" class="rabbit-count" type="button" aria-label="Hidden rabbits found">🐰 0/11</button>
       </div>
 
       <div class="gift-grid" id="gift-grid">
@@ -259,6 +260,40 @@
       </header>
       <div class="drawer__tools" id="drawer-tools"></div>
       <div class="drawer__shortcuts" id="drawer-shortcuts"></div>
+      <div id="coupon-wallet" class="wallet"></div>
+
+      <article class="recipe-card" id="recipe-card">
+        <p class="capsule__kicker">actually useful</p>
+        <h3>Real chilly potato</h3>
+        <p class="recipe-card__note">not the kitchen version. the real one, from a Delhi kitchen.</p>
+        <div class="recipe-card__cols">
+          <div>
+            <h4>you need</h4>
+            <ul>
+              <li>3 potatoes, cut into fries</li>
+              <li>2 tbsp cornflour</li>
+              <li>oil for frying</li>
+              <li>1 onion + 1 capsicum, sliced</li>
+              <li>2 tbsp ketchup</li>
+              <li>1 tbsp chilli sauce</li>
+              <li>1 tsp honey</li>
+              <li>sesame + spring onion</li>
+            </ul>
+          </div>
+          <div>
+            <h4>do this</h4>
+            <ol>
+              <li>soak the fries in water, then dry them fully.</li>
+              <li>toss with cornflour and salt. fry until golden. cry once.</li>
+              <li>stir-fry onion and capsicum on high heat.</li>
+              <li>add ketchup, chilli sauce, honey and salt. toss the fries in.</li>
+              <li>finish with sesame and spring onion. eat immediately.</li>
+            </ol>
+          </div>
+        </div>
+        <button id="print-recipe" class="btn btn--ghost btn--tiny" type="button">print it</button>
+      </article>
+
       <article class="capsule" id="capsule">
         <p class="capsule__kicker">one more thing</p>
         <h3>A note for next year</h3>
@@ -387,6 +422,7 @@
               <p id="game-overlay-title" class="game__overlay-title" role="status" aria-live="polite">ready?</p>
               <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
               <button id="game-start" class="btn btn--primary" type="button">start catching</button>
+              <button id="game-endless" class="btn btn--ghost" type="button" hidden>endless mode →</button>
             </div>
           </div>
           <p id="game-help" class="micro">move with your finger, mouse, or arrow keys · only your high score is saved</p>
@@ -420,6 +456,12 @@
         <p id="katrina-caption" class="katrina__caption" aria-live="polite">a dramatic entrance awaits.</p>
         <button id="katrina-btn" class="btn btn--primary" type="button">roll my entrance 🎬</button>
         <button id="poster-btn" class="btn btn--ghost" type="button" hidden>save the poster ↓</button>
+        <div class="poster-photo">
+          <label class="btn btn--ghost btn--tiny" for="poster-photo">add your face 📷</label>
+          <input id="poster-photo" class="sr-only" type="file" accept="image/*" />
+          <img id="poster-photo-preview" class="poster-photo__preview" alt="Your photo preview" hidden />
+          <button id="poster-photo-remove" class="poster-photo__remove" type="button" hidden>remove</button>
+        </div>
         <p class="micro">each roll is a brand-new fake film. screenshots encouraged.</p>
       </div>
       <footer class="gift-dialog__foot">
@@ -793,6 +835,30 @@
       </div>
       <footer class="gift-dialog__foot">
         <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- the secret -->
+  <dialog class="gift-dialog" id="gift-secret" aria-labelledby="gift-secret-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">secret · you found them all</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-secret-title" class="gift-dialog__title">The Rabbit's Favour</h2>
+      <div class="gift-dialog__body">
+        <p>You found all eleven rabbits. The rabbit is honoured and slightly exposed.</p>
+        <div class="secret-coupon">
+          <span class="coupon__kicker">good for one</span>
+          <span class="coupon__title">real favour</span>
+          <span class="coupon__fine">redeemable whenever · no expiry · no screenshot needed</span>
+          <span class="secret-coupon__code">KSHV-RABBIT-011</span>
+        </div>
+        <p class="micro">just say the word. the rabbit will pretend he did not hear it.</p>
+      </div>
+      <footer class="gift-dialog__foot">
+        <button class="btn btn--ghost" type="button" data-close>close</button>
       </footer>
     </div>
   </dialog>

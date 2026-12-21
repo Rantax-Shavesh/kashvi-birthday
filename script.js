@@ -402,6 +402,26 @@ function burstConfetti(count = 30) {
       shortcuts.append(stickerLink);
     }
 
+    const wallet = $('#coupon-wallet');
+    if (wallet) {
+      const titles = { chilly: 'chilly potato plate', call: 'late-night call', roast: 'roast immunity pass', homework: 'homework rescue', movie: 'movie night', metro: 'metro ride' };
+      let claimed = [];
+      try { claimed = JSON.parse(store.get('kashvi-coupons') || '[]'); } catch { claimed = []; }
+      (Array.isArray(claimed) ? claimed : []).forEach(id => {
+        const ticket = document.createElement('div');
+        ticket.className = 'wallet__ticket';
+        const title = document.createElement('span');
+        title.className = 'wallet__title';
+        title.textContent = titles[id] || id;
+        const code = document.createElement('span');
+        code.className = 'wallet__code';
+        code.textContent = `KSHV-${id.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)}-${String((id.length * 37) % 97).padStart(2, '0')}`;
+        ticket.append(title, code);
+        wallet.append(ticket);
+      });
+      if (!claimed.length) wallet.hidden = true;
+    }
+
     const capsuleText = $('#capsule-text');
     if (capsuleText) {
       const unlock = new Date('2027-12-26T00:00:00+05:30');
@@ -790,6 +810,8 @@ const ROASTS = [
   const overlayTitle = $('#game-overlay-title');
   const overlayText = $('#game-overlay-text');
   const startBtn = $('#game-start');
+  const endlessBtn = $('#game-endless');
+  const timeWrap = hudTime ? hudTime.parentElement : null;
 
   const DURATION = 30;
   const RABBIT_BEST = 24;
@@ -821,6 +843,8 @@ const ROASTS = [
   let elapsed = 0;
   let spawnIn = 0;
   let playing = false;
+  let endless = false;
+  let lives = 3;
   let rafId = 0;
   let lastTs = 0;
   const storedBest = Number(store.get('kashvi-best'));
@@ -951,6 +975,14 @@ const ROASTS = [
       ctx.globalAlpha = 1;
     }
 
+    if (endless) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#C25B5B';
+      ctx.font = '800 18px Nunito, sans-serif';
+      ctx.fillText('♥'.repeat(Math.max(0, lives)), 16, 26);
+      ctx.textAlign = 'center';
+    }
+
     if (combo >= 2 && performance.now() - lastCatch < 1000) {
       ctx.fillStyle = '#7A57B4';
       ctx.font = '800 16px Nunito, sans-serif';
@@ -1012,8 +1044,10 @@ const ROASTS = [
     }
 
     elapsed += dt;
-    timeLeft -= dt;
-    if (hudTime) hudTime.textContent = Math.max(0, Math.ceil(timeLeft));
+    if (!endless) {
+      timeLeft -= dt;
+      if (hudTime) hudTime.textContent = Math.max(0, Math.ceil(timeLeft));
+    }
 
     spawnIn -= dt;
     if (spawnIn <= 0) {
@@ -1054,11 +1088,17 @@ const ROASTS = [
         shake = item.type.points >= 5 ? .6 : item.type.points < 0 ? .3 : .12;
         if (item.type.points >= 5) hitstop = .07;
         if (item.type.points < 0) flash = .4;
+        if (endless && item.type.points < 0) lives--;
         sfx.catch(gained);
         return false;
       }
       return item.y < H + 34;
     });
+
+    if (endless && lives <= 0) {
+      endEndless();
+      return;
+    }
 
     particles = particles.filter(p => {
       p.x += p.vx * dt;
@@ -1079,7 +1119,7 @@ const ROASTS = [
 
     render();
 
-    if (timeLeft <= 0) {
+    if (!endless && timeLeft <= 0) {
       end();
       return;
     }
@@ -1097,6 +1137,10 @@ const ROASTS = [
   const start = () => {
     if (playing) return;
     playing = true;
+    endless = false;
+    lives = 3;
+    if (timeWrap) timeWrap.style.display = '';
+    if (endlessBtn) endlessBtn.hidden = true;
     score = 0;
     timeLeft = DURATION;
     elapsed = 0;
@@ -1117,13 +1161,18 @@ const ROASTS = [
     rafId = requestAnimationFrame(loop);
   };
 
-  const end = () => {
-    playing = false;
+  const saveBest = () => {
     if (score > best) {
       best = score;
       store.set('kashvi-best', String(best));
       if (bestEl) bestEl.textContent = best;
     }
+  };
+
+  const end = () => {
+    playing = false;
+    saveBest();
+    if (endlessBtn) endlessBtn.hidden = false;
     overlayTitle.textContent = titleFor(score);
     overlayText.textContent = `You scored ${score} point${score === 1 ? '' : 's'} of chaos. Your best: ${best}. ${score > RABBIT_BEST ? 'You beat the rabbit. He is sulking.' : `The rabbit's record: ${RABBIT_BEST}.`}`;
     startBtn.textContent = 'play again';
@@ -1131,6 +1180,46 @@ const ROASTS = [
     startBtn.focus();
     render();
     sfx.chime();
+  };
+
+  const endEndless = () => {
+    playing = false;
+    endless = false;
+    saveBest();
+    overlayTitle.textContent = score >= 25 ? 'endless legend' : score >= 12 ? 'endless snack goblin' : 'the broccoli won';
+    overlayText.textContent = `Endless run: ${score} points. Your best: ${best}.`;
+    startBtn.textContent = 'play again';
+    if (endlessBtn) endlessBtn.hidden = false;
+    overlay.hidden = false;
+    if (timeWrap) timeWrap.style.display = '';
+    if (hudTime) hudTime.textContent = String(DURATION);
+    startBtn.focus();
+    render();
+    sfx.chime();
+  };
+
+  const startEndless = () => {
+    if (playing) return;
+    endless = true;
+    playing = true;
+    lives = 3;
+    score = 0;
+    elapsed = 0;
+    spawnIn = 0;
+    items = [];
+    floats = [];
+    particles = [];
+    combo = 0;
+    shake = 0;
+    hitstop = 0;
+    flash = 0;
+    lastCatch = 0;
+    if (hudScore) hudScore.textContent = '0';
+    if (timeWrap) timeWrap.style.display = 'none';
+    overlay.hidden = true;
+    canvas.focus();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(loop);
   };
 
   const moveTo = clientX => {
@@ -1149,10 +1238,15 @@ const ROASTS = [
 
   window.addEventListener('resize', resize);
   startBtn.addEventListener('click', start);
+  if (endlessBtn) endlessBtn.addEventListener('click', startEndless);
 
   const gameDialog = canvas.closest('dialog');
   const resetRound = () => {
     playing = false;
+    endless = false;
+    lives = 3;
+    if (timeWrap) timeWrap.style.display = '';
+    if (endlessBtn) endlessBtn.hidden = true;
     if (rafId) window.cancelAnimationFrame(rafId);
     rafId = 0;
     items = [];
@@ -1262,6 +1356,9 @@ const SONGS = [
   const caption = $('#katrina-caption');
   const petals = $('#katrina-petals');
   const posterBtn = $('#poster-btn');
+  const photoInput = $('#poster-photo');
+  const photoPreview = $('#poster-photo-preview');
+  const photoRemove = $('#poster-photo-remove');
   if (!btn || !stage) return;
 
   const FILMS = [
@@ -1289,6 +1386,47 @@ const SONGS = [
 
   let lastFilm = -1;
   let currentFilm = FILMS[0];
+  let posterPhoto = null;
+  let posterPhotoUrl = null;
+
+  const readPhoto = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+  if (photoInput) {
+    photoInput.addEventListener('change', async () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      try {
+        posterPhoto = await readPhoto(file);
+        if (posterPhotoUrl) URL.revokeObjectURL(posterPhotoUrl);
+        posterPhotoUrl = URL.createObjectURL(file);
+        if (photoPreview) { photoPreview.src = posterPhotoUrl; photoPreview.hidden = false; }
+        if (photoRemove) photoRemove.hidden = false;
+        sfx.pop();
+      } catch {
+        posterPhoto = null;
+        caption.textContent = 'that photo did not survive the red carpet. try a jpg.';
+      }
+    });
+  }
+
+  if (photoRemove) {
+    photoRemove.addEventListener('click', () => {
+      posterPhoto = null;
+      if (photoInput) photoInput.value = '';
+      if (photoPreview) { photoPreview.hidden = true; photoPreview.removeAttribute('src'); }
+      photoRemove.hidden = true;
+    });
+  }
 
   btn.addEventListener('click', () => {
     let idx;
@@ -1349,14 +1487,33 @@ const SONGS = [
     g.font = '500 38px Caveat, cursive';
     g.fillText('shri shri productions presents', 540, 260);
 
+    let offset = 0;
+    if (posterPhoto) {
+      offset = 90;
+      g.save();
+      g.beginPath();
+      g.arc(540, 380, 140, 0, Math.PI * 2);
+      g.clip();
+      const scale = Math.max(280 / posterPhoto.width, 280 / posterPhoto.height);
+      const dw = posterPhoto.width * scale;
+      const dh = posterPhoto.height * scale;
+      g.drawImage(posterPhoto, 540 - dw / 2, 380 - dh / 2, dw, dh);
+      g.restore();
+      g.beginPath();
+      g.arc(540, 380, 140, 0, Math.PI * 2);
+      g.strokeStyle = '#FFE9A8';
+      g.lineWidth = 5;
+      g.stroke();
+    }
+
     g.fillStyle = '#FFE9A8';
     g.font = '900 128px Fraunces, Georgia, serif';
-    g.fillText('KASHVI', 540, 560);
-    g.fillText('KAIF', 540, 700);
+    g.fillText('KASHVI', 540, 560 + offset);
+    g.fillText('KAIF', 540, 700 + offset);
 
     g.fillStyle = '#FFF6EC';
     g.font = 'italic 500 46px Fraunces, Georgia, serif';
-    g.fillText('in', 540, 790);
+    g.fillText('in', 540, 790 + offset);
 
     g.fillStyle = '#F7C8DC';
     g.font = '700 54px Fraunces, Georgia, serif';
@@ -1369,7 +1526,7 @@ const SONGS = [
       else line = test;
     }
     if (line) lines.push(line);
-    lines.forEach((l, i) => g.fillText(l, 540, 880 + i * 70));
+    lines.forEach((l, i) => g.fillText(l, 540, 880 + offset + i * 70));
 
     g.fillStyle = '#C9BBE6';
     g.font = '500 42px Caveat, cursive';
@@ -2324,4 +2481,68 @@ const SONGS = [
     window.addEventListener('resize', update);
     update();
   }
+})();
+
+/* ---------- the rabbit hunt ---------- */
+(() => {
+  const TOTAL = 11;
+  const KEY = 'kashvi-rabbits';
+  let found = new Set();
+  try { found = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { found = new Set(); }
+
+  const counter = $('#rabbit-count');
+  const positions = ['pos-a', 'pos-b', 'pos-c', 'pos-d'];
+
+  const sync = () => {
+    if (!counter) return;
+    counter.textContent = `🐰 ${found.size}/${TOTAL}`;
+    const done = found.size >= TOTAL;
+    counter.classList.toggle('is-complete', done);
+    counter.setAttribute('aria-label', done ? 'All rabbits found. Open your secret.' : `${found.size} of ${TOTAL} hidden rabbits found`);
+  };
+
+  const addRabbit = (host, id, posClass) => {
+    if (!host) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `hidden-rabbit ${posClass}`;
+    btn.dataset.rabbit = id;
+    btn.setAttribute('aria-label', 'Found a hidden rabbit');
+    btn.textContent = '🐰';
+    if (found.has(id)) btn.classList.add('is-found');
+    btn.addEventListener('click', () => {
+      if (found.has(id)) return;
+      found.add(id);
+      store.set(KEY, JSON.stringify([...found]));
+      btn.classList.add('is-found');
+      sfx.sparkle();
+      burstConfetti(10);
+      sync();
+      announce(found.size >= TOTAL ? 'all eleven rabbits found. the shelf has a secret for you.' : `${found.size} of ${TOTAL} rabbits found.`);
+    });
+    host.append(btn);
+  };
+
+  ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'coupons', 'notes', 'kitchen', 'delhi'].forEach((id, index) => {
+    addRabbit(document.querySelector(`#gift-${id} .gift-dialog__panel`), id, positions[index % positions.length]);
+  });
+  addRabbit(document.querySelector('.hero__art'), 'hero', 'pos-hero');
+
+  if (counter) {
+    counter.addEventListener('click', () => {
+      if (found.size < TOTAL) {
+        announce('not yet. the rabbits are shy. try inside the gifts.');
+        return;
+      }
+      document.getElementById('gift-secret')?.showModal();
+    });
+  }
+
+  sync();
+})();
+
+/* ---------- print the real recipe ---------- */
+(() => {
+  const btn = $('#print-recipe');
+  if (btn) btn.addEventListener('click', () => window.print());
 })();
