@@ -392,6 +392,14 @@ function burstConfetti(count = 30) {
           btn.addEventListener('click', () => openGift(g.dataset.gift));
           shortcuts.append(btn);
         });
+
+      const stickerLink = document.createElement('a');
+      stickerLink.className = 'shortcut';
+      stickerLink.href = 'stickers/';
+      stickerLink.target = '_blank';
+      stickerLink.rel = 'noopener';
+      stickerLink.textContent = 'rabbit stickers ↗';
+      shortcuts.append(stickerLink);
     }
 
     const capsuleText = $('#capsule-text');

@@ -27,8 +27,15 @@
     <ellipse cx="208" cy="302" rx="12" ry="8" fill="#3A2D55"/>
     <ellipse cx="304" cy="302" rx="12" ry="8" fill="#3A2D55"/>
     <path d="M232 368 q24 -16 48 0" fill="none" stroke="#3A2D55" stroke-width="6"/>
-    <path d="M150 140 q-20 2 -20 -18 q0 -14 16 -16 M362 140 q20 2 20 -18 q0 -14 -16 -16" fill="none" stroke="#3A2D55" stroke-width="5" opacity=".8"/>
-    <path d="M386 222 q4 8 12 12 q-8 4 -12 12 q-4 -8 -12 -12 q8 -4 12 -12" fill="#D96A8A"/>
+    <g fill="#F7C8DC" stroke="#3A2D55" stroke-width="4">
+      <circle cx="88" cy="146" r="12"/>
+      <circle cx="104" cy="136" r="16"/>
+      <circle cx="120" cy="148" r="10"/>
+      <circle cx="424" cy="146" r="12"/>
+      <circle cx="408" cy="136" r="16"/>
+      <circle cx="392" cy="148" r="10"/>
+    </g>
+    <path d="M380 218 q6 12 18 18 q-12 6 -18 18 q-6 -12 -18 -18 q12 -6 18 -18" fill="#D96A8A" stroke="#3A2D55" stroke-width="2"/>
     <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>
   </g>
 </svg>

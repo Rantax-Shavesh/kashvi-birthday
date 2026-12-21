@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rabbit sticker pack · for Kashvi 🐰</title>
+  <meta name="description" content="Eight rabbit stickers for Kashvi's birthday: 512×512 PNGs with transparent backgrounds, SVG sources included." />
+  <style>
+    :root {
+      --bg: #F7F1FA;
+      --surface: #FFFDF8;
+      --surface-2: #F1E9FB;
+      --text: #2B2140;
+      --text-soft: #5B4E75;
+      --line: rgba(43, 33, 64, .14);
+      --accent: #7A57B4;
+      --pink: #F7C8DC;
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-hand: "Caveat", "Comic Sans MS", cursive;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: var(--font-body);
+      color: var(--text);
+      background:
+        radial-gradient(900px 480px at 90% -6%, #F3E6FF 0%, transparent 60%),
+        radial-gradient(760px 420px at -6% 30%, #FFE9DC 0%, transparent 55%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; padding: clamp(1.6rem, 4vw, 3rem) 0 2.5rem; }
+
+    header { max-width: 640px; margin-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+
+    .eyebrow {
+      margin: 0 0 .4rem;
+      font-family: var(--font-hand);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
+      letter-spacing: -.02em;
+      line-height: 1.05;
+      margin: 0 0 .6rem;
+    }
+
+    .sub { margin: 0; color: var(--text-soft); line-height: 1.65; }
+    .sub strong { color: var(--text); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: .55rem;
+      padding: 1rem 1rem 1.05rem;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 var(--line);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .card:nth-child(odd):hover { transform: translateY(-4px) rotate(-.6deg); box-shadow: 0 8px 0 var(--line); }
+    .card:nth-child(even):hover { transform: translateY(-4px) rotate(.6deg); box-shadow: 0 8px 0 var(--line); }
+
+    .thumb {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1.5px dashed var(--line);
+      background: conic-gradient(#F1E9FB 25%, #FFFDF8 0 50%, #F1E9FB 0 75%, #FFFDF8 0) 0 0 / 22px 22px;
+    }
+
+    .thumb img { width: 82%; height: 82%; object-fit: contain; display: block; }
+
+    .name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.06rem;
+      line-height: 1.2;
+    }
+
+    .file { margin: -.25rem 0 0; font-size: .68rem; letter-spacing: .04em; color: var(--text-soft); opacity: .8; }
+
+    .actions { display: flex; gap: .4rem; margin-top: auto; }
+
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      padding: .5rem .6rem;
+      border: 1.5px solid var(--text);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font: 800 .74rem/1.2 var(--font-body);
+      text-decoration: none;
+      box-shadow: 0 3px 0 var(--text);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--text); }
+    .btn:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--text); }
+
+    .btn--primary { background: #7A57B4; color: #fff; }
+
+    .tip {
+      margin-top: 1.4rem;
+      font-size: .8rem;
+      color: var(--text-soft);
+    }
+
+    footer {
+      margin-top: 2.2rem;
+      padding-top: 1.2rem;
+      border-top: 1.5px dashed var(--line);
+      font-family: var(--font-hand);
+      font-size: 1.2rem;
+      color: var(--text-soft);
+      text-align: center;
+    }
+
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">happy 15th, kashvi · 26.12</p>
+      <h1>Rabbit sticker pack</h1>
+      <p class="sub">Eight moods of one very opinionated rabbit. Every sticker is <strong>512×512 px with a transparent background</strong>, ready for WhatsApp. SVG is the source of truth; PNGs are rendered from it.</p>
+    </header>
+
+    <main class="grid">
+      <article class="card">
+        <div class="thumb"><img src="happy.png" alt="Happy rabbit sticker with sparkles and a big smile" width="512" height="512" /></div>
+        <h2 class="name">happy</h2>
+        <p class="file">happy.png · happy.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="happy.png" download>PNG ↓</a>
+          <a class="btn" href="happy.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="judging.png" alt="Judging rabbit sticker with a side-eye and one raised eyebrow" width="512" height="512" /></div>
+        <h2 class="name">judging</h2>
+        <p class="file">judging.png · judging.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="judging.png" download>PNG ↓</a>
+          <a class="btn" href="judging.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="crying.png" alt="Crying rabbit sticker with tears and a wailing mouth" width="512" height="512" /></div>
+        <h2 class="name">crying</h2>
+        <p class="file">crying.png · crying.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="crying.png" download>PNG ↓</a>
+          <a class="btn" href="crying.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="sunglasses.png" alt="Rabbit sticker wearing dark sunglasses, kala chashma style" width="512" height="512" /></div>
+        <h2 class="name">sunglasses · kala chashma</h2>
+        <p class="file">sunglasses.png · sunglasses.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="sunglasses.png" download>PNG ↓</a>
+          <a class="btn" href="sunglasses.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="chef.png" alt="Chef rabbit sticker wearing a white toque" width="512" height="512" /></div>
+        <h2 class="name">chef</h2>
+        <p class="file">chef.png · chef.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="chef.png" download>PNG ↓</a>
+          <a class="btn" href="chef.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="sleepy.png" alt="Sleepy rabbit sticker with droopy eyes, a yawn and Zzz" width="512" height="512" /></div>
+        <h2 class="name">sleepy</h2>
+        <p class="file">sleepy.png · sleepy.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="sleepy.png" download>PNG ↓</a>
+          <a class="btn" href="sleepy.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="angry.png" alt="Angry rabbit sticker with furrowed brows, steam puffs and a frown" width="512" height="512" /></div>
+        <h2 class="name">angry</h2>
+        <p class="file">angry.png · angry.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="angry.png" download>PNG ↓</a>
+          <a class="btn" href="angry.svg" download>SVG</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb"><img src="love.png" alt="Rabbit in love sticker with heart eyes and floating hearts" width="512" height="512" /></div>
+        <h2 class="name">love</h2>
+        <p class="file">love.png · love.svg</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="love.png" download>PNG ↓</a>
+          <a class="btn" href="love.svg" download>SVG</a>
+        </div>
+      </article>
+    </main>
+
+    <p class="tip">tip: on a phone, long-press the PNG and save it to your photos, then add it as a WhatsApp sticker. The checkerboard behind each sticker is just there to prove the background is actually transparent.</p>
+
+    <footer>made with lavender, chilly potato and far too much free time · Delhi · 26.12</footer>
+  </div>
+</body>
+</html>

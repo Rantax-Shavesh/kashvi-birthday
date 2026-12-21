@@ -23,8 +23,8 @@
       <path d="M364 340 L408 332"/>
       <path d="M364 352 L412 352"/>
     </g>
-    <path d="M204 182 C 180 184 164 166 168 146 C 172 126 192 118 208 126 C 210 102 230 86 256 86 C 282 86 302 102 304 126 C 320 118 340 126 344 146 C 348 166 332 184 308 182 Z" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
-    <rect x="200" y="176" width="112" height="32" rx="9" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
+    <path d="M200 182 C 176 186 158 168 162 146 C 166 124 188 114 206 124 C 208 96 230 78 256 78 C 282 78 304 96 306 124 C 324 114 346 124 350 146 C 354 168 336 186 312 182 Z" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
+    <rect x="196" y="176" width="120" height="34" rx="10" fill="#FFFDF8" stroke="#3A2D55" stroke-width="6"/>
     <path d="M192 304 q16 -18 32 0 M288 304 q16 -18 32 0" fill="none" stroke="#3A2D55" stroke-width="6"/>
     <path d="M230 352 q26 22 52 0" fill="none" stroke="#3A2D55" stroke-width="5"/>
     <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>

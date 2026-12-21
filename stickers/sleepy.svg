@@ -28,9 +28,9 @@
     <ellipse cx="304" cy="309" rx="6" ry="4" fill="#3A2D55"/>
     <ellipse cx="256" cy="356" rx="10" ry="12" fill="#3A2D55"/>
     <ellipse cx="256" cy="362" rx="6" ry="4" fill="#F7C8DC"/>
-    <path d="M 368 226 h 14 l -14 14 h 14" fill="none" stroke="#3A2D55" stroke-width="5"/>
-    <path d="M 392 190 h 20 l -20 20 h 20" fill="none" stroke="#3A2D55" stroke-width="5"/>
-    <path d="M 418 146 h 28 l -28 28 h 28" fill="none" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M 376 224 h 14 l -14 14 h 14" fill="none" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M 400 188 h 20 l -20 20 h 20" fill="none" stroke="#3A2D55" stroke-width="5"/>
+    <path d="M 426 144 h 28 l -28 28 h 28" fill="none" stroke="#3A2D55" stroke-width="5"/>
     <path d="M256 330 l-10 11 h20 z" fill="#E88BB0"/>
   </g>
 </svg>
