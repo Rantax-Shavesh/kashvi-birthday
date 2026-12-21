@@ -1628,6 +1628,59 @@ body.night .stars { opacity: 1; }
 .gift[data-gift="kitchen"] { --paper: #D9F0E4; --ribbon: #D96A8A; }
 .gift[data-gift="delhi"] { --paper: #F5E1C8; --ribbon: #5B6FA8; }
 
+/* ---------- the actual last thing ---------- */
+.rickroll__sneak { margin-top: .4rem; }
+
+.rickroll__sneak-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: 700 1.05rem var(--font-hand);
+  color: var(--text-soft);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color .2s ease;
+}
+
+.rickroll__sneak-btn:hover { color: var(--accent); }
+
+.rickroll__loading { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem 0; }
+
+.rickroll__progress { font-family: var(--font-hand); font-size: 1.35rem; color: var(--text-soft); }
+
+.rickroll__bar {
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+#rickroll-fill {
+  display: block;
+  height: 100%;
+  width: 3%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--accent));
+  transition: width .3s ease;
+}
+
+.rickroll__video { display: flex; flex-direction: column; gap: .7rem; }
+
+.rickroll__video iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 14px;
+  background: #000;
+}
+
+.rickroll__caption { font-family: var(--font-hand); font-size: 1.4rem; color: var(--accent); text-align: center; }
+
+.rickroll__fallback { text-align: center; font-size: .78rem; }
+.rickroll__fallback a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- v3 responsive ---------- */
 @media (max-width: 700px) {
   .kitchen { grid-template-columns: 1fr; }

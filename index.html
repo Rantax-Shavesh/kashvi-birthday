@@ -686,11 +686,36 @@
           </div>
           <button id="confetti-btn" class="btn btn--primary" type="button">one last thing →</button>
           <p id="final-line" class="final-line" hidden>happy birthday, Kashvi. now go eat something fried. see you at 2 AM. 🥔</p>
+          <p id="rickroll-link-wrap" class="rickroll__sneak" hidden>
+            <button id="rickroll-link" class="rickroll__sneak-btn" type="button">okay, one actual last thing →</button>
+          </p>
         </div>
       </div>
       <footer class="gift-dialog__foot">
         <button class="btn btn--ghost" type="button" data-close>back to the shelf</button>
       </footer>
+    </div>
+  </dialog>
+
+  <!-- the actual last thing -->
+  <dialog class="gift-dialog" id="gift-rickroll" aria-labelledby="gift-rickroll-title">
+    <div class="gift-dialog__panel">
+      <header class="gift-dialog__bar">
+        <p class="gift-dialog__kicker">gift 12 · definitely real</p>
+        <button class="gift-dialog__close" type="button" data-close aria-label="Close gift">✕</button>
+      </header>
+      <h2 id="gift-rickroll-title" class="gift-dialog__title">The Actual Last Gift</h2>
+      <div class="gift-dialog__body">
+        <div id="rickroll-loading" class="rickroll__loading">
+          <p id="rickroll-progress" class="rickroll__progress" aria-live="polite">locating your final gift… 3%</p>
+          <div class="rickroll__bar" aria-hidden="true"><span id="rickroll-fill"></span></div>
+        </div>
+        <div id="rickroll-video" class="rickroll__video" hidden>
+          <iframe id="rickroll-frame" title="A very special birthday song" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <p class="rickroll__caption">you've been rickrolled. happy birthday, Kashvi. 🐰</p>
+          <p class="rickroll__fallback"><a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">or watch it on YouTube ↗</a></p>
+        </div>
+      </div>
     </div>
   </dialog>
 

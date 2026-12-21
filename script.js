@@ -1289,6 +1289,10 @@ const SONGS = [
     void line.offsetWidth;
     line.classList.add('pop');
     btn.textContent = 'again? okay 🐰';
+    window.setTimeout(() => {
+      const wrap = $('#rickroll-link-wrap');
+      if (wrap) wrap.hidden = false;
+    }, 1200);
   });
 })();
 
@@ -1678,4 +1682,48 @@ const SONGS = [
 
   renderList();
   renderVibes();
+})();
+
+/* ---------- the actual last thing ---------- */
+(() => {
+  const link = $('#rickroll-link');
+  const dialog = $('#gift-rickroll');
+  if (!link || !dialog) return;
+
+  const loading = $('#rickroll-loading');
+  const progress = $('#rickroll-progress');
+  const fill = $('#rickroll-fill');
+  const video = $('#rickroll-video');
+  const frame = $('#rickroll-frame');
+  const steps = [3, 17, 34, 52, 71, 89, 97, 100];
+
+  let timers = [];
+
+  link.addEventListener('click', () => {
+    dialog.showModal();
+    loading.hidden = false;
+    video.hidden = true;
+    progress.textContent = 'locating your final gift… 3%';
+    fill.style.width = '3%';
+
+    timers.forEach(window.clearTimeout);
+    timers = steps.map((value, index) => window.setTimeout(() => {
+      progress.textContent = value < 100 ? `locating your final gift… ${value}%` : 'downloading 1 (one) song… 100%';
+      fill.style.width = value + '%';
+      if (value === 100) {
+        timers.push(window.setTimeout(() => {
+          loading.hidden = true;
+          video.hidden = false;
+          frame.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
+          sfx.sparkle();
+        }, 500));
+      }
+    }, 220 + index * 300));
+  });
+
+  dialog.addEventListener('close', () => {
+    timers.forEach(window.clearTimeout);
+    timers = [];
+    frame.src = 'about:blank';
+  });
 })();
