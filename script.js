@@ -207,7 +207,7 @@ function burstConfetti(count = 30) {
     'she stays up late. i respect it.',
     "chilly potato? don't mind if i do.",
     'this is a lot of lavender. perfect.',
-    'nine gifts. i wrapped all of them. badly.',
+    'eleven gifts. i wrapped all of them. badly.',
     'delhi traffic could never catch me. i hop.',
     'i was told there would be carrots.',
     'katrina would love this shelf.',
@@ -392,8 +392,8 @@ const ROASTS = [
   { text: 'You laugh at your own jokes before finishing them. Honestly? Respect.' },
   { text: "You argue about height like you're not standing on a chair to do it." },
   { text: "You're 15 and already tired. Welcome to the club, the snacks are over there." },
-  { text: "One day you'll grow. Emotionally, I mean. Probably." },
-  { text: "I asked the rabbit to roast you. The rabbit said you're his favourite. Traitor." },
+  { text: "You'll grow. Maybe not taller, but the rabbit has high hopes for you." },
+  { text: "I asked the rabbit to roast you. The rabbit said it likes you best. Traitor." },
   { text: 'Your Spotify Wrapped is one song looping and you call it a personality.' },
   { text: 'You\'re five-foot-something, and the "something" is doing a lot of heavy lifting.' },
   { text: "You're the human version of a chatpata song stuck in my head. In a good way.", sweet: true },
@@ -940,7 +940,7 @@ const SONGS = [
       encodeURIComponent(`${song.title} ${song.movie} song`);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'play ↗';
+    link.textContent = 'find it ↗';
 
     li.append(meta, spice, link);
     list.append(li);
@@ -960,7 +960,7 @@ const SONGS = [
   const FILMS = [
     'Chilly Potato Ki Jawaani',
     'Namastey Delhi',
-    '2 AM: Ek Prem Kahani',
+    '2 AM: Ek Chilly Potato Kahani',
     'Tiger Zinda Hai (But Sleepy)',
     'Mere Brother Ki Rabbit',
     'Kala Chashma, Uski Height Nahi',
@@ -1525,7 +1525,7 @@ const SONGS = [
     { id: 'sarojini', name: 'Sarojini Nagar Market', area: 'South Delhi', tags: ['shopping', 'chaos', 'cheap'], note: "bring cash and a strong opinion. leave with three things you didn't need." },
     { id: 'khan', name: 'Khan Market', area: 'Central Delhi', tags: ['food', 'shopping', 'quiet'], note: 'cafés, bookshop energy, and the most expensive potato you will ever see.' },
     { id: 'hudson', name: 'Hudson Lane', area: 'North Campus', tags: ['food', 'cheap', 'chaos'], note: 'student food territory. everything is fried, everything is fine.' },
-    { id: 'majnu', name: 'Majnu ka Tila', area: 'North Delhi', tags: ['food', 'quiet', 'photo'], note: 'a little universe of cafes and lanes. very photogenic, very chill.' },
+    { id: 'majnu', name: 'Majnu ka Tila', area: 'North Delhi', tags: ['food', 'quiet', 'photo'], note: 'a little universe of cafés and lanes. very photogenic, very chill.' },
     { id: 'garden-five', name: 'Garden of Five Senses', area: 'South Delhi', tags: ['green', 'quiet', 'photo'], note: 'a proper park for walking around and saying "wow" softly.' },
     { id: 'agrasen', name: 'Agrasen ki Baoli', area: 'Central Delhi', tags: ['quiet', 'photo', 'iconic'], note: 'an ancient stepwell in the middle of the city. spooky in the best way.' },
   ];
@@ -1564,13 +1564,14 @@ const SONGS = [
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'delhi__been';
-      toggle.textContent = 'been there';
+      toggle.textContent = been.has(place.id) ? 'been there ✓' : 'been there';
       toggle.setAttribute('aria-pressed', String(been.has(place.id)));
       toggle.setAttribute('aria-label', `I have been to ${place.name}`);
       toggle.addEventListener('click', () => {
         if (been.has(place.id)) been.delete(place.id);
         else been.add(place.id);
         toggle.setAttribute('aria-pressed', String(been.has(place.id)));
+        toggle.textContent = been.has(place.id) ? 'been there ✓' : 'been there';
         save();
         sfx.pop();
       });
