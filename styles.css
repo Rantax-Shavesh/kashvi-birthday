@@ -1259,7 +1259,7 @@ body.night .stars { opacity: 1; }
 }
 
 @keyframes dialog-in {
-  from { opacity: 0; transform: translateY(12px) scale(.985); }
+  from { opacity: 0; transform: translateY(16px) scale(.975) rotateX(3deg); }
   to { opacity: 1; transform: none; }
 }
 
@@ -1680,6 +1680,101 @@ body.night .stars { opacity: 1; }
 
 .rickroll__fallback { text-align: center; font-size: .78rem; }
 .rickroll__fallback a { color: var(--text-soft); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- v4 · extra cinema ---------- */
+.rabbit__cake { cursor: pointer; }
+.rabbit__cake .flame { transition: opacity .15s ease; }
+.rabbit__cake.is-blown .flame { opacity: 0; }
+
+.rabbit__cake .smoke { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.rabbit__cake.is-blown .smoke { animation: smoke-up 1.3s ease-out forwards; }
+.rabbit__cake.is-blown .smoke--2 { animation-delay: .18s; animation-duration: 1.6s; }
+
+.marquee:hover .marquee__track { animation-play-state: paused; }
+
+.roast-stage.shake { animation: bubble-shake .35s ease; }
+
+.note__body { perspective: 600px; }
+.note.is-open .note__body > div { animation: unfold .4s ease; }
+
+.coupon.is-stamping { animation: stamp-thud .35s ease; }
+
+.katrina__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.katrina__stage.is-rolling .katrina__flash { animation: camera-flash .55s ease; }
+
+.katrina__name { position: relative; }
+
+.katrina__name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .8) 50%, transparent 60%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 3.4s linear infinite;
+  pointer-events: none;
+}
+
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq i { width: 3px; height: 5px; border-radius: 2px; background: var(--accent); opacity: .55; }
+.eq i:nth-child(2) { height: 9px; }
+.eq i:nth-child(3) { height: 6px; }
+.song:hover .eq i { animation: eq .7s ease-in-out infinite alternate; }
+.song:hover .eq i:nth-child(2) { animation-delay: .12s; }
+.song:hover .eq i:nth-child(3) { animation-delay: .24s; }
+
+.gift-dialog[open] .letter-body > * { animation: fade-up .55s backwards; }
+.gift-dialog[open] .letter-body > *:nth-child(1) { animation-delay: .1s; }
+.gift-dialog[open] .letter-body > *:nth-child(2) { animation-delay: .15s; }
+.gift-dialog[open] .letter-body > *:nth-child(3) { animation-delay: .2s; }
+.gift-dialog[open] .letter-body > *:nth-child(4) { animation-delay: .25s; }
+.gift-dialog[open] .letter-body > *:nth-child(5) { animation-delay: .3s; }
+.gift-dialog[open] .letter-body > *:nth-child(6) { animation-delay: .35s; }
+.gift-dialog[open] .letter-body > *:nth-child(7) { animation-delay: .4s; }
+.gift-dialog[open] .letter-body > *:nth-child(8) { animation-delay: .45s; }
+.gift-dialog[open] .letter-body > *:nth-child(9) { animation-delay: .5s; }
+.gift-dialog[open] .letter-body > *:nth-child(10) { animation-delay: .55s; }
+.gift-dialog[open] .letter-body > *:nth-child(11) { animation-delay: .6s; }
+.gift-dialog[open] .letter-body > *:nth-child(12) { animation-delay: .65s; }
+
+@keyframes smoke-up {
+  0% { opacity: .5; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-26px) scale(2.2); }
+}
+
+@keyframes bubble-shake {
+  20% { transform: translateX(-4px) rotate(-.4deg); }
+  50% { transform: translateX(4px) rotate(.4deg); }
+  80% { transform: translateX(-2px); }
+}
+
+@keyframes unfold {
+  from { transform: rotateX(-70deg); transform-origin: top; opacity: .2; }
+}
+
+@keyframes stamp-thud {
+  0% { transform: scale(1); }
+  30% { transform: scale(.97) rotate(-1deg); }
+  60% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+@keyframes camera-flash {
+  0% { opacity: 0; }
+  12% { opacity: .9; }
+  100% { opacity: 0; }
+}
+
+@keyframes shimmer {
+  from { background-position: 220% 0; }
+  to { background-position: -20% 0; }
+}
+
+@keyframes eq {
+  to { height: 12px; }
+}
 
 /* ---------- v3 responsive ---------- */
 @media (max-width: 700px) {

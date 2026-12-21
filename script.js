@@ -95,6 +95,22 @@ const sfx = (() => {
       src.start();
     },
     stamp() { tone(170, .12, 'square', .05, -60); },
+    blow() {
+      const ac = audio();
+      if (!ac) return;
+      const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * .22), ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+      const src = ac.createBufferSource();
+      src.buffer = buffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 900;
+      const amp = ac.createGain();
+      amp.gain.value = .06;
+      src.connect(filter).connect(amp).connect(ac.destination);
+      src.start();
+    },
     sparkle() {
       tone(880, .12, 'sine', .04, 300);
       window.setTimeout(() => tone(1320, .16, 'sine', .035, 200), 90);
@@ -204,6 +220,7 @@ function burstConfetti(count = 30) {
 (() => {
   const btn = $('#rabbit-tap');
   const bubble = $('#rabbit-bubble');
+  const cake = $('.rabbit__cake', btn);
   if (!btn || !bubble) return;
 
   const lines = [
@@ -215,17 +232,39 @@ function burstConfetti(count = 30) {
     'delhi traffic could never catch me. i hop.',
     'i was told there would be carrots.',
     'katrina would love this shelf.',
+    'psst. the cake. blow the candle.',
+  ];
+  const wishes = [
+    "wish made. the rabbit won't tell.",
+    'wish received. processing…',
+    'the candle is out. the wish is safe.',
   ];
   let i = 0;
+  let w = 0;
 
   btn.addEventListener('click', () => {
-    bubble.textContent = lines[i % lines.length];
+    typeText(bubble, lines[i % lines.length]);
     i++;
     bubble.classList.remove('pop');
     void bubble.offsetWidth;
     bubble.classList.add('pop');
     sfx.pop();
   });
+
+  if (cake) {
+    cake.addEventListener('click', event => {
+      event.stopPropagation();
+      if (cake.classList.contains('is-blown')) return;
+      cake.classList.add('is-blown');
+      typeText(bubble, wishes[w % wishes.length]);
+      w++;
+      bubble.classList.remove('pop');
+      void bubble.offsetWidth;
+      bubble.classList.add('pop');
+      sfx.blow();
+      window.setTimeout(() => cake.classList.remove('is-blown'), 6000);
+    });
+  }
 })();
 
 /* ---------- gift shelf: one thing at a time ---------- */
@@ -413,6 +452,7 @@ const ROASTS = [
   const count = $('#roast-count');
   if (!btn || !line) return;
 
+  const FACES = ['🐰', '😏', '😤', '🥹', '🙄', '😭', '🤨'];
   let served = 0;
   let last = -1;
 
@@ -427,6 +467,15 @@ const ROASTS = [
     line.classList.remove('pop');
     void line.offsetWidth;
     line.classList.add('pop');
+
+    const face = $('.rabbit-face');
+    if (face) face.textContent = pick(FACES);
+    const stage = line.closest('.roast-stage');
+    if (stage) {
+      stage.classList.remove('shake');
+      void stage.offsetWidth;
+      stage.classList.add('shake');
+    }
 
     served++;
     if (count) count.textContent = served;
@@ -560,6 +609,8 @@ const ROASTS = [
   let combo = 0;
   let lastCatch = 0;
   let shake = 0;
+  let hitstop = 0;
+  let flash = 0;
   let score = 0;
   let timeLeft = DURATION;
   let elapsed = 0;
@@ -701,6 +752,11 @@ const ROASTS = [
       ctx.fillText(`combo x${combo >= 5 ? 3 : combo >= 3 ? 2 : 1}`, W / 2, 26);
     }
 
+    if (flash > 0) {
+      ctx.fillStyle = `rgba(194, 91, 91, ${(flash * .35).toFixed(3)})`;
+      ctx.fillRect(-20, -20, W + 40, H + 40);
+    }
+
     ctx.restore();
   }
 
@@ -733,8 +789,8 @@ const ROASTS = [
     });
   };
 
-  const spawnParticles = (x, y, color) => {
-    for (let i = 0; i < 6; i++) {
+  const spawnParticles = (x, y, color, count = 6) => {
+    for (let i = 0; i < count; i++) {
       particles.push({ x, y, vx: rand(-90, 90), vy: rand(-140, -20), life: 1, color });
     }
   };
@@ -742,6 +798,13 @@ const ROASTS = [
   function loop(ts) {
     const dt = Math.min((ts - lastTs) / 1000, .05);
     lastTs = ts;
+
+    if (hitstop > 0) {
+      hitstop -= dt;
+      render();
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
 
     elapsed += dt;
     timeLeft -= dt;
@@ -782,8 +845,10 @@ const ROASTS = [
           hudScore.classList.add('pop');
         }
         addFloat(item.x, item.y - 14, { points: gained, color: item.type.color });
-        spawnParticles(item.x, item.y, item.type.color);
+        spawnParticles(item.x, item.y, item.type.color, item.type.points >= 5 ? 12 : 6);
         shake = item.type.points >= 5 ? .6 : item.type.points < 0 ? .3 : .12;
+        if (item.type.points >= 5) hitstop = .07;
+        if (item.type.points < 0) flash = .4;
         sfx.catch(gained);
         return false;
       }
@@ -805,6 +870,7 @@ const ROASTS = [
     });
 
     shake = Math.max(0, shake - dt * 2.2);
+    flash = Math.max(0, flash - dt * 2);
 
     render();
 
@@ -835,6 +901,8 @@ const ROASTS = [
     particles = [];
     combo = 0;
     shake = 0;
+    hitstop = 0;
+    flash = 0;
     lastCatch = 0;
     if (hudScore) hudScore.textContent = '0';
     if (hudTime) hudTime.textContent = String(DURATION);
@@ -887,6 +955,8 @@ const ROASTS = [
     particles = [];
     combo = 0;
     shake = 0;
+    hitstop = 0;
+    flash = 0;
     lastCatch = 0;
     score = 0;
     timeLeft = DURATION;
@@ -952,7 +1022,12 @@ const SONGS = [
     link.rel = 'noopener noreferrer';
     link.textContent = 'find it ↗';
 
-    li.append(meta, spice, link);
+    const eq = document.createElement('span');
+    eq.className = 'eq';
+    eq.setAttribute('aria-hidden', 'true');
+    eq.innerHTML = '<i></i><i></i><i></i>';
+
+    li.append(meta, spice, eq, link);
     list.append(li);
   }
 })();
@@ -1250,6 +1325,8 @@ const SONGS = [
       coupon.setAttribute('aria-pressed', 'true');
       coupon.setAttribute('aria-disabled', 'true');
       store.set('kashvi-coupons', JSON.stringify([...claimedSet]));
+      coupon.classList.add('is-stamping');
+      window.setTimeout(() => coupon.classList.remove('is-stamping'), 400);
       sfx.pop();
     });
   }
