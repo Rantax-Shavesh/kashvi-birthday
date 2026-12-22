@@ -412,6 +412,23 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
 
   let attempts = 0;
 
+  const reject = message => {
+    hint.textContent = message;
+    input.value = '';
+    input.focus();
+    gate.classList.remove('is-shaking');
+    void gate.offsetWidth;
+    gate.classList.add('is-shaking');
+    sfx.blip();
+  };
+
+  // the input is `required` for the mobile keyboard benefits, but the native
+  // bubble must not pre-empt the site's own hint and shake
+  input.addEventListener('invalid', event => {
+    event.preventDefault();
+    reject('the lock needs a name first.');
+  });
+
   form.addEventListener('submit', event => {
     event.preventDefault();
     const answer = input.value.trim().toLowerCase();
@@ -424,13 +441,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
       return;
     }
     attempts++;
-    hint.textContent = attempts === 1 ? 'not you. try again.' : "psst. it's the birthday girl's name.";
-    input.value = '';
-    input.focus();
-    gate.classList.remove('is-shaking');
-    void gate.offsetWidth;
-    gate.classList.add('is-shaking');
-    sfx.blip();
+    reject(attempts === 1 ? 'not you. try again.' : "psst. it's the birthday girl's name.");
   });
 })();
 
@@ -468,9 +479,13 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     others.forEach(el => { el.inert = false; });
     intro.classList.add('is-done');
     document.body.classList.remove('is-intro');
-    revealShelf();
-    if (opened && !document.body.classList.contains('is-birthday')) burstConfetti(40);
-    window.setTimeout(() => intro.remove(), 650);
+    // reveal only once the curtain is gone: the intro sits above the confetti layer,
+    // so a burst fired while it fades would spend its first frames invisible
+    window.setTimeout(() => {
+      intro.remove();
+      revealShelf();
+      if (opened && !document.body.classList.contains('is-birthday')) burstConfetti(40);
+    }, 650);
   };
 
   document.body.classList.add('is-intro');
@@ -836,6 +851,17 @@ function burstFromCard(card, count = 12, rect = null) {
       opening = false;
       if (card) card.classList.remove('is-unwrapping');
       if (tease) tease.textContent = teaseText;
+      if (!dialog.querySelector('.kitchen')) {
+        // the bundle did not arrive: keep the gift unopened so the next tap retries
+        if (tease) {
+          tease.textContent = 'the kitchen did not open. tap to retry.';
+          window.setTimeout(() => {
+            if (tease.textContent === 'the kitchen did not open. tap to retry.') tease.textContent = teaseText;
+          }, 2600);
+        }
+        announce('the kitchen did not load. open the gift again to retry.');
+        return;
+      }
     }
 
     const cardRect = card && !prefersReducedMotion() && !opened.has(id) ? card.getBoundingClientRect() : null;
@@ -1072,7 +1098,7 @@ const ROASTS = [
       if (path) path.setAttribute('d', d || '');
     }
     const mouth = face.querySelector('[data-part="mouth"]');
-    if (mouth) mouth.setAttribute('fill', mood.mouthFill || 'none');
+    if (mouth) mouth.style.fill = mood.mouthFill || 'none';
   };
 
   let served = 0;
@@ -1171,6 +1197,24 @@ const ROASTS = [
     sfx.sparkle();
   };
 
+  // a round left mid-verdict when the dialog closes would come back stuck:
+  // the verdict timer is gone, the button never resolves and evade() stays locked out
+  const resetRound = () => {
+    window.clearTimeout(verdictTimer);
+    verdictTimer = 0;
+    done = false;
+    attempts = 0;
+    lastMove = 0;
+    log.hidden = false;
+    log.textContent = 'press it. i dare you.';
+    btn.hidden = false;
+    btn.style.removeProperty('--court-x');
+    btn.style.removeProperty('--court-y');
+    stage.classList.remove('is-verdict');
+    cert.hidden = true;
+    cert.classList.remove('pop');
+  };
+
   const evade = event => {
     if (done) return;
     if (event && event.cancelable) event.preventDefault();
@@ -1205,7 +1249,16 @@ const ROASTS = [
   btn.addEventListener('touchstart', evade, { passive: false });
   btn.addEventListener('focus', () => { if (!keyboard) evade(); });
 
-  if (courtDialog) courtDialog.addEventListener('closing', () => { window.clearTimeout(verdictTimer); verdictTimer = 0; });
+  if (courtDialog) {
+    const endRound = () => {
+      window.clearTimeout(verdictTimer);
+      verdictTimer = 0;
+      if (done) resetRound();
+    };
+    // closing covers the site's own close path; close also catches Escape (and reduced motion)
+    courtDialog.addEventListener('closing', endRound);
+    courtDialog.addEventListener('close', endRound);
+  }
 
   const appeals = [
     'appeal received. reviewed by the rabbit. denied.',
@@ -1948,6 +2001,7 @@ const SONGS = [
   let currentFilm = FILMS[0];
   let posterPhoto = null;
   let posterPhotoUrl = null;
+  let photoRequest = 0;
 
   const readPhoto = file => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1962,6 +2016,7 @@ const SONGS = [
   });
 
   const resetPhoto = () => {
+    photoRequest++; // a read still in flight must not bring the removed photo back
     posterPhoto = null;
     if (posterPhotoUrl) { URL.revokeObjectURL(posterPhotoUrl); posterPhotoUrl = null; }
     if (photoInput) photoInput.value = '';
@@ -1983,14 +2038,18 @@ const SONGS = [
         resetPhoto();
         return;
       }
+      const request = ++photoRequest;
       try {
-        posterPhoto = await readPhoto(file);
+        const photo = await readPhoto(file);
+        if (request !== photoRequest) return; // a newer pick (or a remove) won
+        posterPhoto = photo;
         if (posterPhotoUrl) URL.revokeObjectURL(posterPhotoUrl);
         posterPhotoUrl = URL.createObjectURL(file);
         if (photoPreview) { photoPreview.src = posterPhotoUrl; photoPreview.hidden = false; }
         if (photoRemove) photoRemove.hidden = false;
         sfx.pop();
       } catch {
+        if (request !== photoRequest) return;
         resetPhoto();
         caption.textContent = 'that photo did not survive the red carpet. try a jpg.';
       }
@@ -2121,9 +2180,9 @@ const SONGS = [
   };
 
   if (posterBtn) {
+    const posterLabel = posterBtn.textContent; // the real label, captured before any status text can overwrite it
     posterBtn.addEventListener('click', async () => {
       if (posterBtn.disabled) return;
-      const label = posterBtn.textContent;
       posterBtn.disabled = true;
       posterBtn.textContent = 'developing…';
       try {
@@ -2150,7 +2209,7 @@ const SONGS = [
         posterBtn.textContent = 'saved ↓';
       } finally {
         posterBtn.disabled = false;
-        window.setTimeout(() => { posterBtn.textContent = label; }, 1600);
+        window.setTimeout(() => { posterBtn.textContent = posterLabel; }, 1600);
       }
     });
   }
@@ -2730,6 +2789,13 @@ initScenePagers();
     btn.setAttribute('aria-label', 'Found a hidden rabbit');
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-rabbit" /></svg>';
     const markFound = () => {
+      // never strand focus on a button that is about to become aria-hidden
+      if (document.activeElement === btn) {
+        const hostDialog = btn.closest('dialog');
+        const fallback = hostDialog ? hostDialog.querySelector('.gift-dialog__close') : counter;
+        if (fallback) fallback.focus();
+        else btn.blur();
+      }
       btn.classList.add('is-found');
       btn.tabIndex = -1;
       btn.setAttribute('aria-hidden', 'true');
@@ -3292,17 +3358,27 @@ initScenePagers();
 /* ---------- the kitchen bundle arrives only when it is needed ---------- */
 const loadKitchen = (() => {
   let promise = null;
+  let cssAdded = false;
   return () => {
     if (promise) return promise;
-    promise = new Promise(resolve => {
+    if (!cssAdded) {
+      cssAdded = true;
       const css = document.createElement('link');
       css.rel = 'stylesheet';
       css.href = 'kitchen.css';
       document.head.append(css);
+    }
+    promise = new Promise(resolve => {
       const js = document.createElement('script');
       js.src = 'kitchen.js';
-      js.onload = resolve;
-      js.onerror = resolve;
+      js.onload = () => resolve(true);
+      js.onerror = () => {
+        // a transient failure must not be cached: drop the script and the promise
+        // so the next open asks the server again
+        js.remove();
+        promise = null;
+        resolve(false);
+      };
       document.head.append(js);
     });
     return promise;
@@ -3314,7 +3390,13 @@ const warmKitchen = () => {
   idle(() => loadKitchen(), { timeout: 2500 });
 };
 
-onShelfRevealed(warmKitchen);
+// warming before the load event would put kitchen.js in the critical path of the page
+const warmWhenLoaded = () => {
+  if (document.readyState === 'complete') warmKitchen();
+  else window.addEventListener('load', warmKitchen, { once: true });
+};
+
+onShelfRevealed(warmWhenLoaded);
 
 /* if nothing is covering the shelf at boot, it is already revealed */
 if (!document.documentElement.classList.contains('is-gated')

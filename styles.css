@@ -1400,6 +1400,18 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 #confetti-layer { z-index: 60; }
 
+/* a dialog is the containing block for its own confetti (position: fixed is
+   trapped by the dialog's animation transform), so give the layer viewport
+   coordinates again: centred on the dialog, which is centred on the screen */
+.gift-dialog .confetti-layer {
+  position: absolute;
+  inset: auto;
+  left: calc(50% - 50vw);
+  top: calc(50% - 50vh);
+  width: 100vw;
+  height: 100vh;
+}
+
 .confetti { position: absolute; top: -40px; animation: confetti-fall 3s ease-in forwards; }
 
 .confetti--pop {
@@ -3000,7 +3012,6 @@ body.night .reply__count.is-full { color: #F09A9A; }
 
 .theme-toggle::before,
 .rabbit-count::before,
-.hidden-rabbit::before,
 .pager__btn::before,
 .todo-form .btn::before {
   content: "";
