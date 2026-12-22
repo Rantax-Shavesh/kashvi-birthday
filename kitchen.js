@@ -2367,7 +2367,7 @@
       </ol>
       <div class="k-page" id="k-page" tabindex="-1"></div>
       <div class="k-actions">
-        <button class="k-btn k-btn--icon" type="button" data-act="back" aria-label="Back a page">‹</button>
+        <button class="k-btn k-btn--back" type="button" data-act="back" aria-label="Back a page"><span class="k-btn__chev" aria-hidden="true">‹</span><span class="k-btn__word">back</span></button>
         <button class="k-btn k-btn--ghost" type="button" data-act="skip">skip</button>
         <button class="k-btn k-btn--primary" type="button" data-act="next">next</button>
       </div>

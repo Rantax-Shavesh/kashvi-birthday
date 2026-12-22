@@ -163,7 +163,19 @@
 .k-btn[hidden] { display: none; }
 .k-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
-.k-btn--icon { width: 44px; padding: 0; font-size: 1.25rem; line-height: 1; }
+/* the back control carries its word: a bare chevron in a circle reads as
+   decoration, not navigation. */
+.k-btn--back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18rem;
+  min-width: 44px;
+  padding: 0 .7rem 0 .55rem;
+  font-size: .78rem;
+}
+
+.k-btn__chev { font-size: 1.25rem; line-height: .8; margin-top: -.08em; }
 
 .k-btn--ghost { border-style: dashed; background: transparent; }
 
@@ -482,20 +494,25 @@
 
 .k-cook__smoke { transition: opacity .2s linear; }
 
-.k-dial { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.k-dial { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding-inline: 5px; }
 .k-dial svg { display: block; width: 100%; max-width: 230px; max-height: 130px; height: auto; }
 
 .k-dial__readout {
   position: absolute;
   left: 50%;
-  bottom: -2px;
+  bottom: 0;
   transform: translateX(-50%);
   margin: 0;
-  font: 800 .92rem/1 var(--font-body, "Nunito", sans-serif);
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  color: var(--k-ink);
+  font: 800 1.28rem/1 var(--font-body, "Nunito", sans-serif);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
 }
 
-.k-dial__readout span { font-size: 12px; opacity: .6; }
+.k-dial__readout span { font-size: .82rem; font-weight: 800; opacity: .55; }
 
 .k-cook__meter {
   height: 8px;
@@ -827,7 +844,7 @@
 
 .k-secret-card__lore { font-size: 12px; line-height: 1.2; color: var(--k-ink-soft); }
 
-.k-tip { margin: 0; font-size: 12px; font-style: italic; color: var(--k-ink-soft); opacity: .9; }
+.k-tip { margin: 0; font-size: 12.5px; font-style: italic; color: var(--k-ink); opacity: .8; }
 
 /* ---------- page 6 · book ---------- */
 .k-book { display: flex; flex-direction: column; gap: 6px; }
@@ -852,20 +869,27 @@
   min-height: 120px;
 }
 
+/* two lines: the dish and its stars, then the rabbit's verdict on its own
+   full-width line so a long name can never squeeze the verdict to "tech…" */
 .k-book__entry {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name stars"
+    "verdict verdict";
   align-items: baseline;
-  gap: .45rem;
-  padding: 4px 7px;
+  column-gap: .45rem;
+  row-gap: 1px;
+  padding: 5px 8px;
   border-radius: 8px;
   background: var(--k-paper-2);
   font-size: 12px;
   min-height: 32px;
 }
 
-.k-book__entry-name { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.k-book__entry-stars { color: var(--k-brass); white-space: nowrap; letter-spacing: .05em; font-size: 12px; }
-.k-book__entry-verdict { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink-soft); font-size: 12px; }
+.k-book__entry-name { grid-area: name; font-weight: 800; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.k-book__entry-stars { grid-area: stars; color: var(--k-brass); white-space: nowrap; letter-spacing: .05em; font-size: 12px; }
+.k-book__entry-verdict { grid-area: verdict; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink-soft); font-size: 12px; line-height: 1.15; }
 .k-book__entry--secret { box-shadow: inset 3px 0 0 var(--k-brass); }
 .k-book__entry-seal { width: 13px; height: 13px; margin-right: 2px; vertical-align: -2px; color: var(--k-brass); }
 
@@ -957,7 +981,17 @@
   .k-book__pager[hidden] { display: none; }
   .k-book__entry:not(.is-shown) { display: none; }
   .k-book__list { min-height: 0; }
-  .k-book__badges { gap: 3px; }
+
+  /* two tidy columns of badges: ten stamps, five even rows, no orphan chip */
+  .k-book__badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 4px; }
+  .k-badge { min-width: 0; }
+  .k-badge > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 370px) {
+  .k-badge { font-size: 11px; letter-spacing: .015em; }
+  .k-badge__seal { display: none; }
+  .k-medal__label { font-size: 11px; letter-spacing: .02em; }
 }
 
 @media (min-width: 681px) {
@@ -1006,6 +1040,80 @@
 /* even shorter phones: the lore may clamp so the card never pushes the page */
 @media (max-height: 500px) and (max-width: 400px) {
   .k-secret-card__lore { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+
+/* ---------- portrait phones: the kitchen owns the dialog body ----------
+   On phones the gift panel is exactly one screen tall, so the kitchen
+   stretches into it instead of ending mid-screen: the page (the game
+   itself) takes every spare pixel, the action row sits directly on the
+   shared footer, and each page distributes its own content. */
+@media (max-width: 680px) and (orientation: portrait) {
+  #gift-kitchen #kitchen-root { flex: 1 1 auto; min-height: 0; display: flex; }
+  #gift-kitchen .kitchen { flex: 1 1 auto; min-height: 0; }
+  #gift-kitchen .k-page { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  #gift-kitchen .k-page > * { flex: 1 1 auto; min-height: 0; }
+  #gift-kitchen .k-actions { flex: 0 0 auto; }
+
+  /* prep - the shelf grows between the tab rail and the method row; rows
+     centre themselves (safely: an overflowing pantry still scrolls) */
+  .k-prep { gap: 8px; }
+  .k-shelf { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .k-tabs { flex: 0 0 auto; }
+  .k-tiles { flex: 1 1 auto; min-height: 118px; height: auto; align-content: safe center; }
+  .k-methods, .k-prep__foot { flex: 0 0 auto; }
+
+  /* chop - the board is the hero, the score strip closes the page */
+  .k-chop { gap: 8px; justify-content: space-between; }
+  .k-chop__svg { max-height: none; }
+
+  /* cook - pan and dial sit in the middle, the heat controls at the foot */
+  .k-cook { gap: 8px; }
+  .k-cook__scene { flex: 1 1 auto; min-height: 84px; justify-content: center; }
+  .k-dial svg { max-height: 150px; }
+  .k-cook__meter, .k-hold, .k-cook__foot { flex: 0 0 auto; }
+
+  /* plate - the plate grows, its garnishes stay in reach */
+  .k-plate-page { gap: 10px; justify-content: center; }
+  .k-plate { flex: 0 0 auto; width: min(100%, 320px); }
+  .k-tokens, .k-plate__line { flex: 0 0 auto; }
+
+  /* verdict - a score sheet spread over the page */
+  .k-verdict { justify-content: space-between; }
+
+  /* book - entries and stamps flow from the top; a full book scrolls itself
+     rather than pushing the page */
+  .k-book { gap: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .k-book__list { flex: 0 0 auto; }
+}
+
+/* tall phones: the same parts, drawn a size up, so a 844px screen is a big
+   kitchen and not a small one floating in paper */
+@media (max-width: 680px) and (orientation: portrait) and (min-height: 700px) {
+  .k-tile { height: 64px; }
+  .k-tile__art .k-icon { width: 34px; height: 34px; }
+  .k-method { min-height: 52px; }
+  .k-method__icon { width: 28px; height: 28px; }
+  .k-hold { min-height: 56px; font-size: 1rem; }
+  .k-cook__meter { height: 10px; }
+  .k-dots i { width: 11px; height: 11px; }
+  .k-token { min-width: 64px; min-height: 58px; }
+  .k-token .k-icon { width: 30px; height: 30px; }
+  .k-book__entry { min-height: 36px; }
+  .k-badge { min-height: 26px; }
+  .k-book__arrow { width: 40px; height: 40px; }
+  .k-review { min-height: 64px; }
+  .k-review__face { width: 34px; height: 34px; }
+  .k-dish { font-size: 1.1rem; }
+}
+
+/* the plate is the one page whose hero is height-hungry: give it back on
+   shorter screens so the garnish row never gets pushed out */
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 720px) {
+  .k-plate { width: min(100%, 290px); }
+}
+
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 620px) {
+  .k-plate { width: min(100%, 260px); }
 }
 
 /* ---------- short landscape phones: stage left, page panel right ---------- */
