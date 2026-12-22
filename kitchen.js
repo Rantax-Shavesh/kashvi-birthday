@@ -16,6 +16,10 @@
   const root = document.getElementById('kitchen-root');
   if (!root) return;
 
+  // effects must live inside the open <dialog>: showModal() puts it in the top layer,
+  // and nothing outside the top layer can paint above it whatever its z-index.
+  const fxLayer = () => root.closest('dialog[open]') || document.body;
+
   /* ---------- tiny local helpers ---------- */
   const q = (sel, el = document) => el.querySelector(sel);
   const qa = (sel, el = document) => [...el.querySelectorAll(sel)];
@@ -30,6 +34,7 @@
   };
   const isMuted = () => storeGet('kashvi-muted') === '1';
   const cap = word => String(word || '').replace(/\b\w/g, c => c.toUpperCase());
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const svgIcon = (id, cls = 'k-icon') =>
     `<svg class="${cls}" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#k-${id}"/></svg>`;
 
@@ -484,6 +489,13 @@
         <path d="M56 24h6v7h-6M8 24H2v7h6" fill="${K.ink}"/>
         <path d="M18 36c3 6 7 9 12 11" fill="none" stroke="${K.inkSoft}" stroke-width="2"/>
       </g>
+    </symbol>
+    <symbol id="k-target" viewBox="0 0 64 64">
+      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <circle cx="32" cy="32" r="19" stroke-dasharray="5 6"/>
+        <path d="M32 24v-5M32 45v-5M24 32h-5M45 32h-5"/>
+      </g>
+      <circle cx="32" cy="32" r="2.6" fill="currentColor"/>
     </symbol>
   </defs>
 </svg>`;
@@ -987,8 +999,9 @@
     let alive = true;
     const loop = now => {
       if (!alive) return;
-      try { fn(now); } catch { alive = false; }
-      if (alive) raf = window.requestAnimationFrame(loop);
+      let keep = true;
+      try { keep = fn(now) !== false; } catch { keep = false; }
+      if (alive && keep) raf = window.requestAnimationFrame(loop);
     };
     raf = window.requestAnimationFrame(loop);
     bag.cleanup(() => { alive = false; window.cancelAnimationFrame(raf); });
@@ -1174,7 +1187,7 @@
       fly.innerHTML = svgIcon(item.icon);
       fly.style.left = `${from.left + from.width / 2}px`;
       fly.style.top = `${from.top + from.height / 2}px`;
-      document.body.append(fly);
+      fxLayer().append(fly);
       const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
       const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
       if (!fly.animate) { fly.remove(); return; }
@@ -1287,6 +1300,8 @@
     let points = 0;
     let t0 = performance.now();
     let paused = 0;
+    let freezeUntil = 0;
+    let freezeT = 0;
     let pauseAt = 0;
     let finished = false;
     let idleTimer = 0;
@@ -1294,6 +1309,7 @@
     const MAX = 26;
 
     const angleAt = now => {
+      if (now < freezeUntil) return Math.sin((freezeT / PERIOD) * Math.PI * 2) * MAX;
       const t = now - t0 - paused;
       return Math.sin((t / PERIOD) * Math.PI * 2) * MAX;
     };
@@ -1375,10 +1391,21 @@
       const a = Math.abs(angle);
       let kind = 'miss';
       let pts = 0;
-      if (rm) { kind = 'good'; pts = 1; }
+      if (rm) { kind = 'good'; pts = 2; }
       else if (a <= 4) { kind = 'perfect'; pts = 2; }
       else if (a <= 10) { kind = 'good'; pts = 1; }
       split();
+      if (kind === 'perfect' && !rm) {
+        // hitstop: the blade hangs mid-swing for 55ms, then resumes where it stopped
+        const now = performance.now();
+        freezeT = now - t0 - paused;
+        freezeUntil = now + 55;
+        paused += 55;
+        scene.classList.remove('is-perfect');
+        void scene.offsetWidth;
+        scene.classList.add('is-perfect');
+        bag.timeout(() => scene.classList.remove('is-perfect'), 240);
+      }
       ksfx.chop(kind === 'perfect');
       registerCut(kind, pts);
       line.textContent = kind === 'perfect' ? 'perfect cut.' : kind === 'good' ? 'clean enough.' : 'missed the ingredient. bold.';
@@ -1408,7 +1435,7 @@
 
     if (!rm) {
       tick(bag, now => {
-        if (finished) return;
+        if (finished) return false;
         drawKnife(angleAt(now));
       });
     } else {
@@ -1545,6 +1572,8 @@
     let lastInput = performance.now();
     let stepClock = 0;
     let ariaClock = 0;
+    let wasInBand = false;
+    let lastPulse = 0;
 
     const currentBand = () => {
       const b = { ...band };
@@ -1558,7 +1587,6 @@
 
     const setOffer = show => {
       rabbitBtn.hidden = !show;
-      if (show) rabbitBtn.focus({ preventScroll: true });
     };
 
     const finish = () => {
@@ -1596,7 +1624,7 @@
       if (!last) last = now;
       const dt = Math.min(64, now - last);
       last = now;
-      if (done) return;
+      if (done) return false;
 
       elapsed = Math.min(DURATION, elapsed + dt);
       const b = currentBand();
@@ -1620,7 +1648,16 @@
       }
 
       const shown = method === 'jugaad' && !rm ? clamp(heat + Math.sin(now / 55) * 16, 0, 240) : heat;
-      if (shown >= b.lo && shown <= b.hi) inBand += dt;
+      const isIn = shown >= b.lo && shown <= b.hi;
+      if (isIn) inBand += dt;
+      if (isIn && !wasInBand && !rm && now - lastPulse > 650) {
+        lastPulse = now;
+        scene.classList.remove('is-band');
+        void scene.offsetWidth;
+        scene.classList.add('is-band');
+        bag.timeout(() => scene.classList.remove('is-band'), 280);
+      }
+      wasInBand = isIn;
 
       const [nx, ny] = polar(shown, 34);
       needle.setAttribute('x2', nx.toFixed(1));
@@ -1778,7 +1815,7 @@
     };
 
     const place = (tokenEl, targetEl, distance, forced) => {
-      if (done || targetEl.classList.contains('is-filled')) return;
+      if (done || tokenEl.classList.contains('is-used') || targetEl.classList.contains('is-filled')) return;
       let quality = forced || null;
       if (!quality) {
         if (distance <= 12) quality = 'perfect';
@@ -1800,7 +1837,10 @@
       tokenEl.classList.add('is-used');
       tokenEl.disabled = true;
       tokenEl.setAttribute('aria-pressed', 'false');
-      if (selected === tokenEl) selected = null;
+      if (selected === tokenEl) {
+        selected = null;
+        tokenEl.classList.remove('is-selected');
+      }
       ksfx.clink();
       if (!rm) {
         const shine = document.createElement('span');
@@ -1822,7 +1862,10 @@
       if (!pairs.length) { finish(); return; }
       line.textContent = 'the rabbit is plating. it has opinions.';
       pairs.forEach(({ token, target }, i) => {
-        bag.timeout(() => place(token, target, 0, 'rabbit'), i * 280);
+        bag.timeout(() => {
+          place(token, target, 0, 'rabbit');
+          if (!done && placed.length < 3) armIdle(); // a skipped drop must not stall the round
+        }, i * 280);
       });
     };
 
@@ -1839,7 +1882,8 @@
           ghost = document.createElement('span');
           ghost.className = 'k-drag-ghost';
           ghost.innerHTML = tokenEl.innerHTML;
-          document.body.append(ghost);
+          fxLayer().append(ghost);
+          bag.cleanup(() => ghost?.remove()); // a page change mid-drag must not leak the ghost
         }
         if (ghost) {
           ghost.style.left = `${moveEvent.clientX}px`;
@@ -1881,11 +1925,16 @@
     });
 
     targetEls.forEach(targetEl => {
-      targetEl.addEventListener('click', () => {
+      targetEl.addEventListener('click', event => {
         if (!selected) { line.textContent = 'pick a garnish first.'; return; }
         if (targetEl.classList.contains('is-filled')) return;
         const tokenEl = selected;
-        place(tokenEl, targetEl, 0);
+        const c = center(targetEl);
+        // a tap scores exactly like a drop: distance from the tapped point to the spot.
+        // keyboard activation (Enter/Space) reports 0,0 and counts as a centred tap.
+        const tapped = event.clientX !== 0 || event.clientY !== 0;
+        const distance = tapped ? Math.hypot(event.clientX - c.x, event.clientY - c.y) : 0;
+        place(tokenEl, targetEl, distance);
       });
     });
 
@@ -2086,9 +2135,9 @@
 
     const entryHTML = (recipe, index) => `
       <li class="k-book__entry${index < PAGE_SIZE ? ' is-shown' : ''}" data-index="${index}">
-        <span class="k-book__entry-name">${recipe.name}</span>
+        <span class="k-book__entry-name">${esc(recipe.name)}</span>
         <span class="k-book__entry-stars" aria-label="${recipe.stars} stars">${'★'.repeat(recipe.stars)}${'☆'.repeat(5 - recipe.stars)}</span>
-        <span class="k-book__entry-verdict">${recipe.verdict}</span>
+        <span class="k-book__entry-verdict">${esc(recipe.verdict)}</span>
       </li>`;
 
     const render = () => {
@@ -2161,7 +2210,7 @@
     shell.innerHTML = `
       <div class="k-stage">${STAGE}</div>
       <ol class="k-rail" aria-hidden="true">
-        ${PAGES_META.map(page => `<li class="k-rail__item"><span class="k-rail__bar"></span><span class="k-rail__label">${page.label}</span></li>`).join('')}
+        ${PAGES_META.map(page => `<li class="k-rail__item"><span class="k-rail__bar"></span><span class="k-rail__label">${page.short}</span></li>`).join('')}
       </ol>
       <div class="k-page" id="k-page" tabindex="-1"></div>
       <div class="k-actions">
