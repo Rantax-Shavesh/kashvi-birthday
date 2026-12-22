@@ -227,7 +227,8 @@ const sfx = (() => {
       if (!ac || musicTimer) return;
       if (!musicGain) {
         musicGain = ac.createGain();
-        musicGain.gain.value = .55;
+        musicGain.gain.setValueAtTime(.0001, ac.currentTime);
+        musicGain.gain.exponentialRampToValueAtTime(.55, ac.currentTime + 1.2);
         musicGain.connect(ac.destination);
       }
       scheduleMusic(ac);
@@ -278,6 +279,9 @@ const sfx = (() => {
     },
   };
 })();
+
+/* the first real gesture starts the music, even when the intro was skipped or never shown */
+document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true });
 
 /* ---------- sound toggle ---------- */
 (() => {
@@ -467,10 +471,13 @@ const sfx = (() => {
 /* ---------- confetti ---------- */
 const CONFETTI_BITS = ['💜', '🥔', '⭐', '🌸', '🐰', '✨'];
 
+/* dialogs can stack (the rickroll opens on top of the letter), so "the open one" means the top of the stack */
+const openDialogStack = () => [...document.querySelectorAll('dialog[open]')];
+
 function burstConfetti(count = 30) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (window.innerWidth < 680) count = Math.min(count, 20);
-  const openDialog = document.querySelector('dialog[open]');
+  const openDialog = openDialogStack().at(-1);
   let layer = openDialog ? openDialog.querySelector('.confetti-layer') : null;
   if (openDialog && !layer) {
     layer = document.createElement('div');
@@ -590,6 +597,8 @@ function burstFromCard(card, count = 12) {
   const gifts = $$('.gift');
   const finalGift = $('.gift--final');
   const finalHint = $('#final-hint');
+  const finalRing = $('#final-ring');
+  const finalRingText = $('#final-ring-text');
   const progress = $('#shelf-progress');
   const fill = $('#shelf-fill');
   if (!gifts.length || !finalGift) return;
@@ -653,10 +662,14 @@ function burstFromCard(card, count = 12) {
       gifts
         .filter(g => g.dataset.gift && g.dataset.gift !== 'kit' && !g.classList.contains('gift--final'))
         .forEach(g => {
+          const label = g.querySelector('.gift__label').textContent.replace('The ', '');
+          const giftOpened = opened.has(g.dataset.gift);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'shortcut';
-          btn.textContent = g.querySelector('.gift__label').textContent.replace('The ', '');
+          btn.textContent = label;
+          btn.classList.toggle('is-opened', giftOpened);
+          btn.setAttribute('aria-label', `${label}, ${giftOpened ? 'opened' : 'not opened'}`);
           btn.addEventListener('click', () => openGift(g.dataset.gift));
           shortcuts.append(btn);
         });
@@ -670,8 +683,9 @@ function burstFromCard(card, count = 12) {
       shortcuts.append(stickerLink);
     }
 
-    const capsuleText = $('#capsule-text');
-    if (capsuleText) {
+    const renderCapsule = () => {
+      const capsuleText = $('#capsule-text');
+      if (!capsuleText) return;
       const unlock = new Date('2027-12-26T00:00:00+05:30');
       const now = new Date();
       if (now >= unlock) {
@@ -680,8 +694,24 @@ function burstFromCard(card, count = 12) {
         const days = Math.ceil((unlock - now) / 86400000);
         capsuleText.textContent = `locked until 26.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
       }
+    };
+    renderCapsule();
+    // the count must not go stale while the tab sits open past midnight
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderCapsule(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) renderCapsule();
+      }).observe(drawer);
     }
   };
+
+  // is there any gift left to go to at all? (the next button must not promise one when there isn't)
+  const hasUnopenedGift = () => gifts.some(g => {
+    const id = g.dataset.gift;
+    if (!id || opened.has(id)) return false;
+    if (id === 'letter') return finalGift.getAttribute('aria-disabled') !== 'true';
+    return true;
+  });
 
   const update = () => {
     const regularCount = regular.filter(g => opened.has(g.dataset.gift)).length;
@@ -703,8 +733,15 @@ function burstFromCard(card, count = 12) {
     const unlocked = regularCount >= total;
     finalGift.setAttribute('aria-disabled', String(!unlocked));
     finalGift.classList.toggle('is-locked', !unlocked);
+    finalGift.classList.toggle('is-unlocked', unlocked);
     finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - regularCount} to go`;
+    if (finalRing) finalRing.style.setProperty('--pct', String(Math.round((regularCount / total) * 100)));
+    if (finalRingText) finalRingText.textContent = `${regularCount}/${total}`;
     if (unlocked) buildDrawer();
+
+    $$('.gift-dialog[open] [data-next]').forEach(next => {
+      next.textContent = hasUnopenedGift() ? 'next unopened gift →' : 'back to the shelf';
+    });
 
     const eyebrow = $('#drawer-eyebrow');
     if (eyebrow) eyebrow.textContent = opened.has('letter') ? "everything's open" : 'nine of ten gifts open';
@@ -797,7 +834,7 @@ function burstFromCard(card, count = 12) {
     });
 
     dialog.addEventListener('close', () => {
-      sfx.musicDuck(false);
+      sfx.musicDuck(openDialogStack().length > 0);
       const pending = pendingClose.get(dialog);
       if (pending) {
         window.clearTimeout(pending.timer);
@@ -820,6 +857,7 @@ function burstFromCard(card, count = 12) {
           if (id === 'letter') return finalGift.getAttribute('aria-disabled') !== 'true' && !opened.has('letter');
           return !opened.has(id);
         });
+        if (!nextId) next.textContent = 'back to the shelf';
         closeDialog(dialog, () => { if (nextId) openGift(nextId, { scene: true }); });
       });
     }
@@ -2420,6 +2458,9 @@ const initScenePagers = () => {
       buttons[1].textContent = atEnd ? '✓' : '›';
       buttons[1].setAttribute('aria-label', atEnd ? 'Last page' : 'Next page');
       pager.hidden = !isPhone();
+      // let each gift react to the page that is actually on screen
+      const active = scenes[index];
+      if (active) dialog.dispatchEvent(new CustomEvent('scene', { detail: { index, name: active.dataset.scene || '' } }));
     };
 
     const go = next => {
@@ -2484,6 +2525,21 @@ const initScenePagers = () => {
 document.addEventListener('scenes:changed', initScenePagers);
 initScenePagers();
 
+/* ---------- the signature draws only when its page is on screen ---------- */
+(() => {
+  const letter = $('#gift-letter');
+  if (!letter) return;
+  const path = $('.signoff__stroke path', letter);
+  if (!path) return;
+
+  letter.addEventListener('scene', event => {
+    if ((event.detail || {}).name !== 'signoff') return;
+    path.classList.add('draw');
+  });
+
+  letter.addEventListener('close', () => path.classList.remove('draw'));
+})();
+
 /* ---------- the rabbit hunt ---------- */
 (() => {
   const TOTAL = 10;
@@ -2492,11 +2548,12 @@ initScenePagers();
   try { found = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { found = new Set(); }
 
   const counter = $('#rabbit-count');
+  const counterText = $('#rabbit-count-text');
   const positions = ['pos-a', 'pos-b', 'pos-c', 'pos-d'];
 
   const sync = () => {
     if (!counter) return;
-    counter.textContent = `🐰 ${found.size}/${TOTAL}`;
+    if (counterText) counterText.textContent = `${found.size}/${TOTAL}`;
     const done = found.size >= TOTAL;
     counter.classList.toggle('is-complete', done);
     counter.setAttribute('aria-label', done ? 'All rabbits found. Open your secret.' : `${found.size} of ${TOTAL} hidden rabbits found`);
@@ -2568,11 +2625,15 @@ initScenePagers();
 
   const openTease = () => {
     if (teaseTimer) { window.clearTimeout(teaseTimer); teaseTimer = 0; }
-    if (tease && !tease.open) document.getElementById('tease-open')?.click();
+    if (tease && !tease.open) {
+      card.setAttribute('aria-expanded', 'true');
+      document.getElementById('tease-open')?.click();
+    }
   };
 
   card.addEventListener('click', () => {
     if (card.classList.contains('is-revealed')) {
+      card.setAttribute('aria-expanded', 'true');
       openTease();
       return;
     }
@@ -2596,6 +2657,7 @@ initScenePagers();
   // a queued auto-open must never reopen the tease after it was closed
   tease?.addEventListener('close', () => {
     if (teaseTimer) { window.clearTimeout(teaseTimer); teaseTimer = 0; }
+    card.setAttribute('aria-expanded', 'false');
   });
 })();
 
@@ -2606,6 +2668,50 @@ initScenePagers();
     if (img.complete) { done(); continue; }
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
+  }
+})();
+
+/* ---------- the evidence, full size ---------- */
+(() => {
+  const polaroids = $$('.polaroid');
+  if (!polaroids.length) return;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'photo-dialog';
+  dialog.setAttribute('aria-label', 'Photo, full size');
+  dialog.innerHTML = `
+    <div class="photo-dialog__panel">
+      <button class="photo-dialog__close" type="button" aria-label="Close photo">✕</button>
+      <img class="photo-dialog__img" alt="" />
+      <p class="photo-dialog__caption"></p>
+    </div>`;
+  document.body.append(dialog);
+
+  const imgEl = $('.photo-dialog__img', dialog);
+  const capEl = $('.photo-dialog__caption', dialog);
+  const close = () => dialog.close();
+
+  $('.photo-dialog__close', dialog).addEventListener('click', close);
+  dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
+
+  for (const figure of polaroids) {
+    const img = $('img', figure);
+    if (!img) continue;
+    const caption = $('figcaption', figure)?.textContent.trim() || img.alt || 'the evidence';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'polaroid__open';
+    btn.setAttribute('aria-label', `Open photo: ${caption}`);
+    img.replaceWith(btn);
+    btn.append(img);
+
+    btn.addEventListener('click', () => {
+      imgEl.src = img.currentSrc || img.src;
+      imgEl.alt = img.alt || caption;
+      capEl.textContent = caption;
+      dialog.showModal();
+    });
   }
 })();
 
