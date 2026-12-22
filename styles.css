@@ -1626,7 +1626,8 @@ body:not(.night) .stars i { animation-play-state: paused; }
 }
 
 .chip:hover { transform: translateY(-1px); border-color: var(--accent); }
-.chip.is-active { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); }
+.chip.is-active,
+.chip[aria-pressed="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); }
 
 
 /* ---------- delhi ---------- */

@@ -346,6 +346,11 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
   if (!toggle) return;
   const icon = $('.theme-toggle__icon use', toggle);
   const label = $('.theme-toggle__text', toggle);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  const syncThemeColor = on => {
+    if (themeMeta) themeMeta.setAttribute('content', on ? '#140F22' : '#F7F1FA');
+  };
 
   const setNight = on => {
     body.classList.toggle('night', on);
@@ -353,6 +358,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     if (icon) icon.setAttribute('href', on ? '#i-moon' : '#i-sun');
     label.textContent = on ? '2 AM mode' : 'day mode';
     toggle.setAttribute('aria-label', on ? '2 AM mode' : 'day mode');
+    syncThemeColor(on);
   };
 
   const saved = store.get('kashvi-theme');
@@ -851,6 +857,7 @@ function burstFromCard(card, count = 12, rect = null) {
 
   const closeDialog = (dialog, after) => {
     if (!dialog.open || pendingClose.has(dialog)) return;
+    dialog.dispatchEvent(new CustomEvent('closing'));
     if (prefersReducedMotion()) {
       dialog.close();
       if (after) after();
@@ -872,9 +879,12 @@ function burstFromCard(card, count = 12, rect = null) {
       closeDialog(dialog);
     });
 
-    // click the backdrop to close
+    // click the backdrop to close - only when the press also started out there
+    let pressedBackdrop = false;
+    dialog.addEventListener('pointerdown', event => { pressedBackdrop = event.target === dialog; });
     dialog.addEventListener('click', event => {
-      if (event.target === dialog) closeDialog(dialog);
+      if (event.target === dialog && pressedBackdrop) closeDialog(dialog);
+      pressedBackdrop = false;
     });
 
     dialog.addEventListener('close', () => {
@@ -1094,6 +1104,8 @@ const ROASTS = [
   let attempts = 0;
   let lastMove = 0;
   let done = false;
+  let verdictTimer = 0;
+  const courtDialog = $('#gift-court');
 
   const place = () => {
     const pad = 14; // keeps the focus ring clear of the stage edge
@@ -1145,7 +1157,10 @@ const ROASTS = [
     if (attempts >= MAX) {
       done = true;
       log.textContent = 'verdict incoming…';
-      window.setTimeout(verdict, 420);
+      verdictTimer = window.setTimeout(() => {
+        if (!courtDialog || !courtDialog.open) return;
+        verdict();
+      }, 420);
       return;
     }
 
@@ -1163,6 +1178,8 @@ const ROASTS = [
   btn.addEventListener('click', evade);
   btn.addEventListener('touchstart', evade, { passive: false });
   btn.addEventListener('focus', () => { if (!keyboard) evade(); });
+
+  if (courtDialog) courtDialog.addEventListener('closing', () => { window.clearTimeout(verdictTimer); verdictTimer = 0; });
 
   const appeals = [
     'appeal received. reviewed by the rabbit. denied.',
@@ -1918,10 +1935,28 @@ const SONGS = [
     reader.readAsDataURL(file);
   });
 
+  const resetPhoto = () => {
+    posterPhoto = null;
+    if (posterPhotoUrl) { URL.revokeObjectURL(posterPhotoUrl); posterPhotoUrl = null; }
+    if (photoInput) photoInput.value = '';
+    if (photoPreview) { photoPreview.hidden = true; photoPreview.removeAttribute('src'); }
+    if (photoRemove) photoRemove.hidden = true;
+  };
+
   if (photoInput) {
     photoInput.addEventListener('change', async () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        caption.textContent = 'that is not a picture. the red carpet has standards.';
+        resetPhoto();
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        caption.textContent = 'that photo is huge. under 8 MB, please.';
+        resetPhoto();
+        return;
+      }
       try {
         posterPhoto = await readPhoto(file);
         if (posterPhotoUrl) URL.revokeObjectURL(posterPhotoUrl);
@@ -1930,19 +1965,14 @@ const SONGS = [
         if (photoRemove) photoRemove.hidden = false;
         sfx.pop();
       } catch {
-        posterPhoto = null;
+        resetPhoto();
         caption.textContent = 'that photo did not survive the red carpet. try a jpg.';
       }
     });
   }
 
   if (photoRemove) {
-    photoRemove.addEventListener('click', () => {
-      posterPhoto = null;
-      if (photoInput) photoInput.value = '';
-      if (photoPreview) { photoPreview.hidden = true; photoPreview.removeAttribute('src'); }
-      photoRemove.hidden = true;
-    });
+    photoRemove.addEventListener('click', resetPhoto);
   }
 
   btn.addEventListener('click', () => {
@@ -2058,28 +2088,44 @@ const SONGS = [
     drawRabbitMark(g, { stroke: '#FFE9A8', fill: 'rgba(255,246,236,.07)', nose: '#F7C8DC', lineWidth: 6 });
     g.restore();
 
-    canvas.toBlob(blob => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.rel = 'noopener';
-      const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
-      if (isIOS) link.target = '_blank';
-      else link.download = 'kashvi-kaif-poster.png';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }, 'image/png');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) return null;
     sfx.sparkle();
+    return blob;
   };
 
   if (posterBtn) {
-    posterBtn.addEventListener('click', () => {
-      makePoster(currentFilm);
-      posterBtn.textContent = 'saved ↓';
-      window.setTimeout(() => { posterBtn.textContent = 'save the poster ↓'; }, 1600);
+    posterBtn.addEventListener('click', async () => {
+      if (posterBtn.disabled) return;
+      const label = posterBtn.textContent;
+      posterBtn.disabled = true;
+      posterBtn.textContent = 'developing…';
+      try {
+        const blob = await makePoster(currentFilm);
+        if (!blob) {
+          posterBtn.textContent = 'the poster failed. try again';
+          return;
+        }
+        const file = new File([blob], 'kashvi-kaif-poster.png', { type: 'image/png' });
+        if (isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: 'kashvi kaif poster' }).catch(() => {});
+        } else {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.rel = 'noopener';
+          if (isIOS()) link.target = '_blank';
+          else link.download = 'kashvi-kaif-poster.png';
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }
+        posterBtn.textContent = 'saved ↓';
+      } finally {
+        posterBtn.disabled = false;
+        window.setTimeout(() => { posterBtn.textContent = label; }, 1600);
+      }
     });
   }
 })();
@@ -2219,6 +2265,12 @@ const SONGS = [
     run(2);
     sfx.blip();
   });
+
+  const kitDialog = $('#gift-kit');
+  if (kitDialog) {
+    kitDialog.addEventListener('closing', stop);
+    kitDialog.addEventListener('close', stop);
+  }
 })();
 
 /* ---------- open-when notes ---------- */
@@ -2469,10 +2521,12 @@ const SONGS = [
 
     timers.forEach(window.clearTimeout);
     timers = steps.map((value, index) => window.setTimeout(() => {
+      if (!dialog.open) return;
       progress.textContent = value < 100 ? `locating your final gift… ${value}%` : 'downloading 1 (one) song… 100%';
       fill.style.width = value + '%';
       if (value === 100) {
         timers.push(window.setTimeout(() => {
+          if (!dialog.open) return;
           loading.hidden = true;
           video.hidden = false;
           frame.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
@@ -2482,11 +2536,14 @@ const SONGS = [
     }, 220 + index * 300));
   });
 
-  dialog.addEventListener('close', () => {
+  const cleanup = () => {
     timers.forEach(window.clearTimeout);
     timers = [];
     frame.src = 'about:blank';
-  });
+  };
+
+  dialog.addEventListener('closing', cleanup);
+  dialog.addEventListener('close', cleanup);
 })();
 
 /* ---------- the scene pager (phones only) ---------- */
@@ -2619,8 +2676,12 @@ initScenePagers();
 (() => {
   const TOTAL = 10;
   const KEY = 'kashvi-rabbits';
-  let found = new Set();
-  try { found = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { found = new Set(); }
+  const RABBIT_IDS = ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'notes', 'kitchen', 'delhi', 'hero'];
+  let stored = [];
+  try { stored = JSON.parse(store.get(KEY) || '[]'); } catch { stored = []; }
+  if (!Array.isArray(stored)) stored = [];
+  let found = new Set(stored.filter(id => RABBIT_IDS.includes(id)).slice(0, TOTAL));
+  store.set(KEY, JSON.stringify([...found]));
 
   const counter = $('#rabbit-count');
   const counterText = $('#rabbit-count-text');
@@ -2957,7 +3018,11 @@ initScenePagers();
   };
 
   const moodButtons = moodsEl ? $$('.chip', moodsEl) : [];
-  const setMood = mood => moodButtons.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.mood === mood)));
+  const setMood = mood => moodButtons.forEach(chip => {
+    const on = chip.dataset.mood === mood;
+    chip.setAttribute('aria-pressed', String(on));
+    chip.classList.toggle('is-active', on);
+  });
   setMood(draft.mood);
 
   const saveDraft = () => {
@@ -2975,12 +3040,19 @@ initScenePagers();
   const wrap = (g, text, maxW) => {
     const lines = [];
     let line = '';
-    for (const word of text.split(/\s+/)) {
+    const flush = () => { if (line) { lines.push(line); line = ''; } };
+    for (const word of text.split(/\s+/).filter(Boolean)) {
       const test = line ? `${line} ${word}` : word;
-      if (g.measureText(test).width > maxW && line) { lines.push(line); line = word; }
-      else line = test;
+      if (g.measureText(test).width <= maxW) { line = test; continue; }
+      flush();
+      if (g.measureText(word).width <= maxW) { line = word; continue; }
+      // one token wider than the line: fall back to breaking it by character
+      for (const char of word) {
+        if (line && g.measureText(line + char).width > maxW) flush();
+        line += char;
+      }
     }
-    if (line) lines.push(line);
+    flush();
     return lines;
   };
 

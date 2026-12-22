@@ -50,7 +50,7 @@
       <h2 class="gate__title">This shelf is for one person.</h2>
       <p class="gate__sub">Type your name to open it. (Yes, this is the lock. It's a very serious lock.)</p>
       <form id="gate-form" class="gate__form">
-        <input id="gate-input" type="text" autocomplete="off" autocapitalize="words" placeholder="your name" aria-label="Your name" />
+        <input id="gate-input" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" required placeholder="your name" aria-label="Your name" aria-describedby="gate-hint" />
         <button class="btn btn--primary" type="submit">let me in</button>
       </form>
       <p id="gate-hint" class="gate__hint" aria-live="polite"></p>
