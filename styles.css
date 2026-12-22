@@ -603,7 +603,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   position: absolute;
   top: .6rem;
   right: .7rem;
-  font-size: .6rem;
+  font-size: var(--fs-0);
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -944,7 +944,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   color: var(--text-soft);
 }
 
-.certificate h4 { font-size: 1.5rem; letter-spacing: -.01em; }
+.certificate h3 { font-size: 1.5rem; letter-spacing: -.01em; }
 
 .certificate__name {
   font-family: var(--font-hand);
@@ -1240,7 +1240,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 /* ---------- 2 AM kit ---------- */
 .kit { display: flex; flex-direction: column; gap: 1.5rem; }
 
-.kit__todo h4 { font-size: 1.1rem; }
+.kit__todo h3 { font-size: 1.1rem; }
 
 .todo-form { display: flex; gap: .5rem; margin: .7rem 0; }
 
@@ -1355,7 +1355,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   border-radius: var(--r-xs);
   padding: .25rem .5rem;
   font-weight: 900;
-  font-size: .7rem;
+  font-size: var(--fs-0);
   letter-spacing: .08em;
   text-transform: uppercase;
   transform: rotate(-8deg);
@@ -2280,10 +2280,10 @@ body.night .bday-ribbon {
 
   .court-stage { min-height: 300px; }
   .certificate { padding: 1rem; gap: .25rem; }
-  .certificate h4 { font-size: 1.25rem; }
+  .certificate h3 { font-size: 1.25rem; }
   .certificate__name { font-size: 1.8rem; }
   .certificate__fine { font-size: var(--fs-0); }
-  .certificate__stamp { font-size: .7rem; }
+  .certificate__stamp { font-size: var(--fs-0); }
 
   .game__stage { height: clamp(240px, 38dvh, 360px); }
   .katrina__stage { min-height: clamp(150px, 24dvh, 240px); }
@@ -2307,6 +2307,8 @@ body.night .bday-ribbon {
 .poster-photo { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 
 .poster-photo__preview { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+
+#poster-photo:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .poster-photo__remove { background: none; border: 0; padding: 0; font-size: var(--fs-0); color: var(--text-soft); text-decoration: underline; cursor: pointer; }
 
@@ -2640,7 +2642,7 @@ body.night .polaroid { filter: brightness(.88) saturate(.9); }
   border-radius: var(--r-xs);
   color: #A8355B;
   font-weight: 900;
-  font-size: .7rem;
+  font-size: var(--fs-0);
   letter-spacing: .1em;
   text-transform: uppercase;
   transform: rotate(-6deg);
@@ -2861,9 +2863,9 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .court-stage { min-height: 240px; }
   .tall-btn { padding: .7rem 1.1rem; font-size: .9rem; }
   .certificate { padding: .7rem; }
-  .certificate h4 { font-size: 1.1rem; }
+  .certificate h3 { font-size: 1.1rem; }
   .certificate__name { font-size: 1.5rem; }
-  .certificate__fine { font-size: .6rem; }
+  .certificate__fine { font-size: var(--fs-0); }
 
   .game__hud { padding-bottom: .3rem; }
   .game__stage { height: 160px; }
@@ -2927,7 +2929,8 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
 }
-.reply__count.is-full { color: #C25B5B; font-weight: 700; }
+.reply__count.is-full { color: #A63A3A; font-weight: 700; }
+body.night .reply__count.is-full { color: #F09A9A; }
 .reply__actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 
 .reply__canvas {
@@ -2988,3 +2991,24 @@ html.is-gated, html.is-gated body { overflow: hidden; }
     transition-delay: 0s !important;
   }
 }
+
+/* ---------- touch targets: 44px minimum without changing the look ---------- */
+.theme-toggle,
+.rabbit-count,
+.pager__btn,
+.todo-form .btn { position: relative; }
+
+.theme-toggle::before,
+.rabbit-count::before,
+.hidden-rabbit::before,
+.pager__btn::before,
+.todo-form .btn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+

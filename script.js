@@ -397,6 +397,19 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
   }
   input.focus();
 
+  // keep Tab inside the gate while it is the only thing on screen
+  gate.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusable = [...gate.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.disabled && el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!gate.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+
   let attempts = 0;
 
   form.addEventListener('submit', event => {
