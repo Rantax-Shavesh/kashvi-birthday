@@ -511,7 +511,7 @@
 
   /* ---------- the rooftop stage: counter, tiles, shelf, ladle, clock, stove, rabbit ---------- */
   const STAGE = `
-<svg class="k-stage__svg" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<svg class="k-stage__svg" viewBox="0 0 400 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
   <defs>
     <pattern id="k-tile-pat" width="22" height="13" patternUnits="userSpaceOnUse">
       <rect width="22" height="13" fill="${K.paper2}"/>
@@ -1534,7 +1534,7 @@
             </g>
           </svg>
           <div class="k-dial" role="meter" aria-label="Heat" aria-valuemin="0" aria-valuemax="240" aria-valuenow="0">
-            <svg viewBox="0 0 120 84" aria-hidden="true" focusable="false">
+            <svg viewBox="0 0 120 88" aria-hidden="true" focusable="false">
               <path class="k-dial__track" d="" fill="none" stroke="${K.paperShade}" stroke-width="9" stroke-linecap="round"/>
               <path class="k-dial__band" d="" fill="none" stroke="${K.mintDeep}" stroke-width="9" stroke-linecap="round"/>
               <g class="k-dial__ticks" stroke="${K.ink}" stroke-width="1.4" stroke-linecap="round"></g>
@@ -1577,8 +1577,9 @@
     const arcPath = (lo, hi, r) => {
       const [x1, y1] = polar(lo, r);
       const [x2, y2] = polar(hi, r);
-      const large = hi - lo > 120 ? 1 : 0;
-      return `M${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 0 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      const large = hi - lo > 180 ? 1 : 0;
+      // sweep 1 = clockwise on screen = from lo up over the top to hi
+      return `M${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
     };
 
     track.setAttribute('d', arcPath(0, 240, 42));
