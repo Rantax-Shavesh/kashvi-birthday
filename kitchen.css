@@ -6,7 +6,8 @@
 #gift-kitchen .gift-dialog__body > .card__hint { margin-bottom: 0; }
 
 @media (max-width: 680px) {
-  #gift-kitchen .gift-dialog__panel { padding: .85rem; }
+  /* mirror the host panel (.gift-dialog__panel in styles.css): keep the notch and home-bar insets */
+  #gift-kitchen .gift-dialog__panel { padding: calc(.85rem + env(safe-area-inset-top)) .85rem calc(.85rem + env(safe-area-inset-bottom)); }
   #gift-kitchen .gift-dialog__kicker { font-size: .95rem; }
   #gift-kitchen .gift-dialog__title { font-size: 1.2rem; margin: .05rem 0 .45rem; }
   #gift-kitchen .gift-dialog__body { gap: .45rem; }
@@ -1202,6 +1203,7 @@
   .k-stage__steam, .k-stage__flame, .k-stage__rabbit, .k-stage__hand-m,
   .k-cook__flame, .k-cook__food, .k-verdict__stamp, .k-star.is-on,
   .k-target.is-filled .k-icon, .k-shine, .k-meter__fill, .k-secret-card,
+  .k-surprise.is-rolling, .k-token.is-wobble,
   .k-chop__scene.is-shake .k-chop__board,
   .k-chop__scene.is-perfect .k-chop__food, .k-cook__scene.is-band .k-cook__pan { animation: none !important; }
 

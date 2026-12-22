@@ -995,7 +995,6 @@
   /* ---------- timers, rAF and live announcements ---------- */
   const makeBag = () => {
     const timeouts = new Set();
-    const intervals = new Set();
     const cleanups = new Set();
     return {
       timeout(fn, ms) {
@@ -1003,18 +1002,11 @@
         timeouts.add(id);
         return id;
       },
-      interval(fn, ms) {
-        const id = window.setInterval(fn, ms);
-        intervals.add(id);
-        return id;
-      },
       cleanup(fn) { if (typeof fn === 'function') cleanups.add(fn); },
       clear() {
         for (const id of timeouts) window.clearTimeout(id);
-        for (const id of intervals) window.clearInterval(id);
         for (const fn of cleanups) { try { fn(); } catch { /* a cleanup must never break the page change */ } }
         timeouts.clear();
-        intervals.clear();
         cleanups.clear();
       },
     };
@@ -1038,8 +1030,6 @@
     const el = liveEl();
     if (el) el.textContent = String(text);
   };
-
-  const wait = bag => ms => new Promise(resolve => bag.timeout(resolve, ms));
 
   /* ---------- page 1 · prep ---------- */
   const PAN_SLOTS = [
@@ -1426,7 +1416,7 @@
       const a = Math.abs(angle);
       let kind = 'miss';
       let pts = 0;
-      if (rm) { kind = 'good'; pts = 1; }
+      if (rm) { kind = 'perfect'; pts = 2; }
       else if (a <= 4) { kind = 'perfect'; pts = 2; }
       else if (a <= 10) { kind = 'good'; pts = 1; }
       split();
@@ -1443,8 +1433,10 @@
       }
       ksfx.chop(kind === 'perfect');
       registerCut(kind, pts);
-      line.textContent = kind === 'perfect' ? 'perfect cut.' : kind === 'good' ? 'clean enough.' : 'missed the ingredient. bold.';
-      if (!finished) armIdle();
+      if (!finished) {
+        line.textContent = kind === 'perfect' ? 'perfect cut.' : kind === 'good' ? 'clean enough.' : 'missed the ingredient. bold.';
+        armIdle();
+      }
     };
 
     const tap = () => {
@@ -1632,9 +1624,11 @@
       finishedScore = score;
       run.scores.heat = score;
       holding = false;
+      const holdHadFocus = document.activeElement === holdBtn;
       holdBtn.disabled = true;
       holdLabel.textContent = 'done';
       api.setActions({ nextEnabled: true, skip: false });
+      if (holdHadFocus) api.focusNext();
       line.textContent = score >= 9 ? 'perfect sear. the kadhai respects you.' : score >= 6 ? 'decent heat. nothing is on fire.' : score >= 3 ? 'a little scorched. the rabbit will cope.' : 'the rabbit has questions about the flame.';
       say(`Cooking done. Heat ${score} out of 10.`);
       ksfx.sizzleStop();
@@ -1732,8 +1726,10 @@
         if (finishedScore !== null && finishedScore < 6) {
           run.scores.heat = 6;
           finishedScore = 6;
+          const mid = Math.round((currentBand().lo + currentBand().hi) / 2);
           line.textContent = 'fine. the rabbit cooked it. six out of ten.';
-          readout.textContent = '160';
+          readout.textContent = String(mid);
+          say('The rabbit cooked it. Six out of ten.');
           ksfx.ding();
           setOffer(false);
         }
@@ -1742,6 +1738,7 @@
       autoCook = true;
       setOffer(true);
       line.textContent = 'the rabbit has taken the pan.';
+      say('The rabbit has taken the pan.');
       bag.timeout(finish, 700);
     };
 
@@ -1758,10 +1755,6 @@
       endHold();
     });
     rabbitBtn.addEventListener('click', onRabbit);
-    holdBtn.addEventListener('click', event => {
-      // a click without a hold (keyboard Space already handled above) must not stick
-      if (event.detail === 0) return;
-    });
 
     ksfx.sizzleStart();
     tick(bag, loop);
@@ -1828,6 +1821,7 @@
 
     const select = tokenEl => {
       if (done || tokenEl.classList.contains('is-used')) return;
+      armIdle(); // a selection is input: the rabbit must not plate mid-choice
       selected = selected === tokenEl ? null : tokenEl;
       tokenEls.forEach(el => {
         const on = el === selected;
@@ -1869,6 +1863,7 @@
       }
       const token = TOKENS.find(t => t.id === tokenEl.dataset.token);
       placed.push({ id: token.id, quality });
+      const hadFocus = document.activeElement === targetEl || document.activeElement === tokenEl;
       targetEl.classList.add('is-filled');
       targetEl.innerHTML = svgIcon(token.icon);
       targetEl.setAttribute('aria-label', `Spot, ${token.label} placed`);
@@ -1891,6 +1886,12 @@
       say(`${token.label} plated, ${quality}.`);
       if (placed.length >= 3) finish();
       else armIdle();
+      // the focused control just got disabled: hand focus to the next empty spot or the next action
+      if (hadFocus) {
+        const nextTarget = targetEls.find(t => !t.classList.contains('is-filled'));
+        if (nextTarget) nextTarget.focus();
+        else api.focusNext();
+      }
     };
 
     const rabbitPlate = () => {
@@ -1910,6 +1911,7 @@
 
     const onTokenDown = (tokenEl, event) => {
       if (done || tokenEl.classList.contains('is-used')) return;
+      armIdle(); // a drag is input: the rabbit must not plate mid-drag
       const startX = event.clientX;
       const startY = event.clientY;
       let ghost = null;
@@ -1962,7 +1964,8 @@
         select(tokenEl);
         // keyboard activation: hop to the first empty spot so the plate follows the pick
         if (event.detail === 0 && selected === tokenEl) {
-          targetEls.find(t => !t.classList.contains('is-filled'))?.focus();
+          const spot = targetEls.find(t => !t.classList.contains('is-filled'));
+          if (spot) spot.focus(); else api.focusNext();
         }
       });
     });
@@ -2141,8 +2144,11 @@
     const bag = makeBag();
     if (!run.result) run.result = computeResult();
     const result = run.result;
-    // bonus >= 3 is the secret threshold; a listed combo names the dish, otherwise the house special
-    const revealed = result.bonus >= 3 ? (result.secret || HOUSE_SECRET) : null;
+    // a listed secret names the dish; no legal pick combo reaches bonus 3 without one
+    // (max is 2, e.g. maggi + cheese), so the house special opens at 2
+    const revealed = result.bonus >= 3
+      ? (result.secret || HOUSE_SECRET)
+      : (result.bonus >= 2 && !result.secret ? HOUSE_SECRET : null);
 
     if (revealed) unlockSecret(revealed.id);
 
@@ -2180,7 +2186,7 @@
           <span class="k-verdict__stamp" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#k-stamp"/></svg></span>
           <div class="k-verdict__headline">
             <h3 class="k-dish">${result.name}</h3>
-            <p class="k-stars" aria-label="${result.stars} out of 5 stars">${starHTML}</p>
+            <p class="k-stars"><span class="k-sr">${result.stars} out of 5 stars</span>${starHTML}</p>
             <p class="k-verdict__line">${result.verdict}</p>
           </div>
         </div>
@@ -2258,7 +2264,7 @@
       return `
       <li class="k-book__entry${index < PAGE_SIZE ? ' is-shown' : ''}${secret ? ' k-book__entry--secret' : ''}" data-index="${index}"${secret ? ` title="secret menu: ${esc(secret.name)}"` : ''}>
         <span class="k-book__entry-name">${secret ? svgIcon('seal', 'k-book__entry-seal') : ''}${esc(recipe.name)}${secret ? `<span class="k-sr"> (secret menu)</span>` : ''}</span>
-        <span class="k-book__entry-stars" aria-label="${recipe.stars} stars">${'★'.repeat(recipe.stars)}${'☆'.repeat(5 - recipe.stars)}</span>
+        <span class="k-book__entry-stars"><span class="k-sr">${recipe.stars} out of 5 stars</span><span aria-hidden="true">${'★'.repeat(recipe.stars)}${'☆'.repeat(5 - recipe.stars)}</span></span>
         <span class="k-book__entry-verdict">${esc(recipe.verdict)}</span>
       </li>`;
     };
@@ -2367,6 +2373,9 @@
     let actions = { back: false, skip: false, nextLabel: 'next', nextEnabled: true };
     let isOpen = false;
     let skipSay = 0;
+    // a double-tap must not skip a page (and its payoff): the second next/back within 300ms is ignored
+    let lastNav = 0;
+    const navLocked = () => performance.now() - lastNav < 300;
 
     const renderActions = () => {
       backBtn.hidden = !actions.back;
@@ -2402,10 +2411,11 @@
 
       const api = {
         setActions,
+        focusNext: () => nextBtn.focus(),
         next: advance,
-        back: () => go(currentPage - 1),
+        back: goBack,
         skip: skipPage,
-        jump: index => go(index),
+        jump: index => { lastNav = 0; go(index); },
         say,
       };
       const mount = PAGE_MOUNTS[meta.id];
@@ -2424,9 +2434,17 @@
     };
 
     const advance = () => {
+      if (navLocked()) return; // a double-tap must not skip the verdict payoff
+      lastNav = performance.now();
       const id = PAGES_META[currentPage].id;
       if (id === 'book') { startRun(); return; }
       go(currentPage + 1);
+    };
+
+    const goBack = () => {
+      if (navLocked()) return;
+      lastNav = performance.now();
+      go(currentPage - 1);
     };
 
     const skipPage = () => {
@@ -2435,19 +2453,30 @@
       if (id === 'cook' && run.scores.heat === null) run.scores.heat = 6;
       if (id === 'plate' && run.scores.plate === null) run.scores.plate = 6;
       if (id === 'chop' || id === 'cook' || id === 'plate') {
+        lastNav = 0; // another kind of navigation: the next tap is not a double-tap
         go(currentPage + 1);
         // after the page line, so a screen reader hears the skip too instead of just the final value
         skipSay = window.setTimeout(() => say('Skipped. The rabbit gave you a six and did not even look up.'), 120);
       }
     };
 
-    nextBtn.addEventListener('click', () => { ksfx.unlock(); ksfx.page(); advance(); });
-    backBtn.addEventListener('click', () => { ksfx.page(); go(currentPage - 1); });
+    nextBtn.addEventListener('click', () => {
+      if (navLocked()) return;
+      ksfx.unlock();
+      ksfx.page();
+      advance();
+    });
+    backBtn.addEventListener('click', () => {
+      if (navLocked()) return;
+      ksfx.page();
+      goBack();
+    });
     skipBtn.addEventListener('click', () => { ksfx.page(); skipPage(); });
 
     const enter = () => {
       if (isOpen) return;
       isOpen = true;
+      lastNav = 0;
       if (!run) run = newRun();
       go(run.page || 0);
     };
@@ -2456,6 +2485,8 @@
       isOpen = false;
       if (pageCleanup) { try { pageCleanup(); } catch { /* ignore */ } pageCleanup = null; }
       ksfx.stopLoops();
+      // a book peek from prep must not strand an unsaved run on page 5: reopening starts fresh
+      if (run && run.page === 5 && !run.saved) run.page = 0;
     };
 
     if (dialog) {
