@@ -817,7 +817,7 @@ function burstFromCard(card, count = 12, rect = null) {
     if (unlocked) buildDrawer();
 
     $$('.gift-dialog[open] [data-next]').forEach(next => {
-      next.textContent = hasUnopenedGift() ? 'next unopened gift →' : 'back to the shelf';
+      next.textContent = hasUnopenedGift() ? 'next gift →' : 'back to shelf';
     });
 
     const eyebrow = $('#drawer-eyebrow');
@@ -1924,11 +1924,12 @@ const SONGS = [
     movie.className = 'song__movie';
     movie.textContent = song.movie;
     meta.append(title, movie);
+
+    let note = null;
     if (song.note) {
-      const note = document.createElement('span');
+      note = document.createElement('span');
       note.className = 'song__note';
       note.textContent = song.note;
-      meta.append(note);
     }
 
     const spice = document.createElement('span');
@@ -1947,15 +1948,17 @@ const SONGS = [
       encodeURIComponent(`${song.title} ${song.movie} song`);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'find it ↗';
-    link.setAttribute('aria-label', `Find ${song.title} (${song.movie}) on YouTube`);
+    link.innerHTML = 'find it <span aria-hidden="true">↗</span>';
+    link.setAttribute('aria-label', `Find it: ${song.title} (${song.movie}) on YouTube`);
 
     const eq = document.createElement('span');
     eq.className = 'eq';
     eq.setAttribute('aria-hidden', 'true');
     eq.innerHTML = '<i></i><i></i><i></i>';
 
-    li.append(meta, spice, eq, link);
+    li.append(meta);
+    if (note) li.append(note);
+    li.append(spice, eq, link);
     lists[target].append(li);
     used++;
   }
@@ -2491,14 +2494,13 @@ const SONGS = [
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'delhi__been';
-      toggle.textContent = been.has(place.id) ? 'been there ✓' : 'been there';
+      toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-rabbit" /></svg>';
       toggle.setAttribute('aria-pressed', String(been.has(place.id)));
       toggle.setAttribute('aria-label', `I have been to ${place.name}`);
       toggle.addEventListener('click', () => {
         if (been.has(place.id)) been.delete(place.id);
         else been.add(place.id);
         toggle.setAttribute('aria-pressed', String(been.has(place.id)));
-        toggle.textContent = been.has(place.id) ? 'been there ✓' : 'been there';
         save();
         sfx.pop();
       });
@@ -2647,9 +2649,9 @@ const initScenePagers = () => {
     pager.className = 'pager';
     pager.hidden = true;
     pager.innerHTML = `
-      <button class="pager__btn" type="button" data-dir="-1" aria-label="Previous page">‹</button>
+      <button class="pager__btn" type="button" data-dir="-1" aria-label="Previous page"><span aria-hidden="true">‹</span></button>
       <span class="pager__count" aria-live="polite">1 / ${scenes.length}</span>
-      <button class="pager__btn" type="button" data-dir="1" aria-label="Next page">›</button>
+      <button class="pager__btn" type="button" data-dir="1" aria-label="Next page"><span aria-hidden="true">›</span></button>
     `;
 
     const foot = dialog.querySelector('.gift-dialog__foot');
@@ -2668,7 +2670,7 @@ const initScenePagers = () => {
       // aria-disabled keeps the buttons focusable, so keyboard focus never vanishes mid-paging
       buttons[0].setAttribute('aria-disabled', String(atStart));
       buttons[1].setAttribute('aria-disabled', String(atEnd));
-      buttons[1].textContent = atEnd ? '✓' : '›';
+      buttons[1].firstElementChild.textContent = atEnd ? '✓' : '›';
       buttons[1].setAttribute('aria-label', atEnd ? 'Last page' : 'Next page');
       pager.hidden = !isPhone();
       // let each gift react to the page that is actually on screen
@@ -2770,7 +2772,6 @@ initScenePagers();
 
   const counter = $('#rabbit-count');
   const counterText = $('#rabbit-count-text');
-  const positions = ['pos-a', 'pos-b', 'pos-c', 'pos-d'];
 
   const sync = () => {
     if (!counter) return;
@@ -2814,10 +2815,10 @@ initScenePagers();
     host.append(btn);
   };
 
-  ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'notes', 'kitchen', 'delhi'].forEach((id, index) => {
-    addRabbit(document.querySelector(`#gift-${id} .gift-dialog__panel`), id, positions[index % positions.length]);
+  ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'notes', 'kitchen', 'delhi'].forEach(id => {
+    addRabbit(document.querySelector(`#gift-${id} .gift-dialog__bar`), id, 'pos-bar');
   });
-  addRabbit(document.querySelector('.hero__art'), 'hero', 'pos-hero');
+  addRabbit(document.querySelector('.hero__scribble'), 'hero', 'pos-inline');
 
   if (counter) {
     counter.addEventListener('click', () => {
