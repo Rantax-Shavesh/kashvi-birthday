@@ -122,6 +122,39 @@ const sfx = (() => {
       });
     });
 
+    for (let i = 0; i < 16; i += 4) {
+      const t = t0 + i * step;
+      const kick = ac.createOscillator();
+      const amp = ac.createGain();
+      kick.type = 'sine';
+      kick.frequency.setValueAtTime(130, t);
+      kick.frequency.exponentialRampToValueAtTime(46, t + .12);
+      amp.gain.setValueAtTime(.045, t);
+      amp.gain.exponentialRampToValueAtTime(.0001, t + .18);
+      kick.connect(amp).connect(musicGain);
+      kick.start(t);
+      kick.stop(t + .2);
+      musicNodes.push(kick);
+    }
+
+    for (let i = 2; i < 16; i += 4) {
+      const t = t0 + i * step;
+      const noise = ac.createBufferSource();
+      const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * .06), ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / data.length);
+      noise.buffer = buffer;
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 5000;
+      const amp = ac.createGain();
+      amp.gain.setValueAtTime(.018, t);
+      amp.gain.exponentialRampToValueAtTime(.0001, t + .06);
+      noise.connect(hp).connect(amp).connect(musicGain);
+      noise.start(t);
+      musicNodes.push(noise);
+    }
+
     musicTimer = window.setTimeout(() => scheduleMusic(ac), MELODY.length * step * 1000 - 120);
   };
 
@@ -170,6 +203,13 @@ const sfx = (() => {
         try { node.stop(); } catch { /* already finished */ }
       }
       musicNodes = [];
+    },
+    musicDuck(on) {
+      if (!musicGain) return;
+      const ac = audio();
+      if (!ac) return;
+      musicGain.gain.cancelScheduledValues(ac.currentTime);
+      musicGain.gain.linearRampToValueAtTime(on ? .16 : .55, ac.currentTime + .45);
     },
     blow() {
       const ac = audio();
@@ -472,7 +512,7 @@ function burstConfetti(count = 30) {
   let opened = new Set();
   try { opened = new Set(JSON.parse(store.get(KEY) || '[]')); } catch { opened = new Set(); }
 
-  const regular = gifts.filter(g => !g.classList.contains('gift--final'));
+  const regular = gifts.filter(g => !g.classList.contains('gift--final') && !g.classList.contains('gift--mystery'));
   const total = regular.length;
   const dialogFor = id => document.getElementById('gift-' + id);
 
@@ -588,6 +628,7 @@ function burstConfetti(count = 30) {
       opening = false;
       if (card) card.classList.remove('is-unwrapping');
       dialog.showModal();
+      sfx.musicDuck(true);
       if (options.scene) playSceneWipe(dialog);
       if (!opened.has(id)) {
         opened.add(id);
@@ -636,11 +677,12 @@ function burstConfetti(count = 30) {
       if (event.target === dialog) closeDialog(dialog);
     });
 
+    dialog.addEventListener('close', () => sfx.musicDuck(false));
     const next = dialog.querySelector('[data-next]');
     if (next) {
       next.addEventListener('click', () => {
         const current = dialog.id.replace('gift-', '');
-        const ids = gifts.map(g => g.dataset.gift);
+        const ids = gifts.map(g => g.dataset.gift).filter(Boolean);
         const start = ids.indexOf(current);
         const ordered = [...ids.slice(start + 1), ...ids.slice(0, start + 1)];
         const nextId = ordered.find(id => {
@@ -2652,6 +2694,55 @@ const SONGS = [
 (() => {
   const btn = $('#print-recipe');
   if (btn) btn.addEventListener('click', () => window.print());
+})();
+
+/* ---------- the gift that does not open ---------- */
+(() => {
+  const card = $('#mystery-gift');
+  if (!card) return;
+
+  const label = $('#mystery-label');
+  const hint = $('#mystery-hint');
+  const beats = [
+    ['no.', "i said don't."],
+    ['i said don\'t.', 'why are you like this.'],
+    ['you are not going to stop.', 'are you.'],
+    ['okay. FINE.', 'open it.'],
+  ];
+
+  let count = 0;
+
+  card.addEventListener('click', () => {
+    if (card.classList.contains('is-revealed')) {
+      document.getElementById('tease-open')?.click();
+      return;
+    }
+
+    count++;
+    if (count <= beats.length) {
+      const [nextLabel, nextHint] = beats[count - 1];
+      if (label) label.textContent = nextLabel;
+      if (hint) hint.textContent = nextHint;
+      card.classList.remove('is-shaking');
+      void card.offsetWidth;
+      card.classList.add('is-shaking');
+      sfx.blip();
+      if (count === beats.length) {
+        card.classList.add('is-revealed');
+        window.setTimeout(() => document.getElementById('tease-open')?.click(), 500);
+      }
+    }
+  });
+})();
+
+/* ---------- photos fade in ---------- */
+(() => {
+  for (const img of $$('.snap img, .polaroid img')) {
+    const done = () => img.classList.add('is-loaded');
+    if (img.complete) { done(); continue; }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  }
 })();
 
 /* ---------- the thing i wasn't going to tell you ---------- */

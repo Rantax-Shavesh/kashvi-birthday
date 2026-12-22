@@ -2463,6 +2463,15 @@ html.is-gated, html.is-gated body { overflow: hidden; }
 .gate__hint { min-height: 1.4em; font-family: var(--font-hand); font-size: 1.15rem; color: var(--text-soft); }
 .gate.is-shaking .gate__card { animation: bubble-shake .35s ease; }
 
+.gift--mystery { --paper: #3A2D55; --ribbon: #F7C8DC; border-style: dashed; }
+.gift--mystery .gift__label { font-style: italic; }
+.gift--mystery.is-shaking { animation: unwrap-shake .32s ease; }
+.gift--mystery.is-revealed { background: var(--surface-2); }
+.gift--mystery.is-revealed .gift__done { opacity: 1; transform: scale(1) rotate(-6deg); }
+
+.snap img, .polaroid img { opacity: 0; transition: opacity .7s ease; }
+.snap img.is-loaded, .polaroid img.is-loaded { opacity: 1; }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
