@@ -73,6 +73,58 @@ const sfx = (() => {
     osc.stop(ac.currentTime + dur);
   };
 
+  const MELODY = [523.25, 659.25, 783.99, 659.25, 440, 523.25, 659.25, 523.25, 349.23, 440, 523.25, 440, 392, 493.88, 587.33, 493.88];
+  const CHORDS = [
+    [130.81, 164.81, 196],
+    [110, 130.81, 164.81],
+    [87.31, 110, 130.81],
+    [98, 123.47, 146.83],
+  ];
+
+  let musicTimer = 0;
+  let musicGain = null;
+  let musicNodes = [];
+
+  const scheduleMusic = ac => {
+    const step = .4;
+    const t0 = ac.currentTime + .08;
+    musicNodes = [];
+
+    MELODY.forEach((freq, i) => {
+      const osc = ac.createOscillator();
+      const amp = ac.createGain();
+      const t = t0 + i * step;
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      amp.gain.setValueAtTime(.0001, t);
+      amp.gain.exponentialRampToValueAtTime(.05, t + .02);
+      amp.gain.exponentialRampToValueAtTime(.0001, t + .55);
+      osc.connect(amp).connect(musicGain);
+      osc.start(t);
+      osc.stop(t + .6);
+      musicNodes.push(osc);
+    });
+
+    CHORDS.forEach((chord, c) => {
+      chord.forEach(freq => {
+        const osc = ac.createOscillator();
+        const amp = ac.createGain();
+        const t = t0 + c * 4 * step;
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        amp.gain.setValueAtTime(.0001, t);
+        amp.gain.linearRampToValueAtTime(.016, t + .5);
+        amp.gain.linearRampToValueAtTime(.0001, t + 1.7);
+        osc.connect(amp).connect(musicGain);
+        osc.start(t);
+        osc.stop(t + 1.8);
+        musicNodes.push(osc);
+      });
+    });
+
+    musicTimer = window.setTimeout(() => scheduleMusic(ac), MELODY.length * step * 1000 - 120);
+  };
+
   return {
     pop() { tone(rand(480, 560), .09, 'triangle', .05, 160); },
     blip() { tone(rand(300, 340), .06, 'square', .022, -60); },
@@ -101,6 +153,24 @@ const sfx = (() => {
       src.start();
     },
     stamp() { tone(170, .12, 'square', .05, -60); },
+    musicStart() {
+      const ac = audio();
+      if (!ac || musicTimer) return;
+      if (!musicGain) {
+        musicGain = ac.createGain();
+        musicGain.gain.value = .55;
+        musicGain.connect(ac.destination);
+      }
+      scheduleMusic(ac);
+    },
+    musicStop() {
+      window.clearTimeout(musicTimer);
+      musicTimer = 0;
+      for (const node of musicNodes) {
+        try { node.stop(); } catch { /* already finished */ }
+      }
+      musicNodes = [];
+    },
     blow() {
       const ac = audio();
       if (!ac) return;
@@ -150,7 +220,8 @@ const sfx = (() => {
   btn.addEventListener('click', () => {
     sfx.toggle();
     sync();
-    if (!sfx.isMuted()) sfx.pop();
+    if (sfx.isMuted()) sfx.musicStop();
+    else sfx.pop();
   });
   sync();
 })();
@@ -229,7 +300,7 @@ const sfx = (() => {
   });
 })();
 
-/* ---------- the opening title card ---------- */
+/* ---------- opening night ---------- */
 (() => {
   const intro = $('#intro');
   if (!intro) return;
@@ -238,36 +309,31 @@ const sfx = (() => {
   try { seen = sessionStorage.getItem('kashvi-intro'); } catch { seen = null; }
 
   let done = false;
+  let opened = false;
+  let autoTimer = 0;
+
   const finish = () => {
     if (done) return;
     done = true;
+    window.clearTimeout(autoTimer);
     intro.classList.add('is-done');
     document.body.classList.remove('is-intro');
-    window.setTimeout(() => intro.remove(), 520);
+    if (opened) burstConfetti(40);
+    window.setTimeout(() => intro.remove(), 650);
   };
 
   if (seen || prefersReducedMotion() || document.documentElement.classList.contains('is-gated')) { intro.remove(); return; }
   try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
 
   document.body.classList.add('is-intro');
-  const number = $('#intro-number');
-  let n = 3;
 
-  const tick = () => {
-    if (done) return;
-    if (n === 0) { finish(); return; }
-    if (number) {
-      number.textContent = n;
-      number.classList.remove('pop');
-      void number.offsetWidth;
-      number.classList.add('pop');
-    }
-    n--;
-    window.setTimeout(tick, 600);
-  };
-
-  tick();
-  intro.addEventListener('click', finish, { once: true });
+  intro.addEventListener('click', () => {
+    if (opened) { finish(); return; }
+    opened = true;
+    intro.classList.add('is-open');
+    sfx.musicStart();
+    autoTimer = window.setTimeout(finish, 4200);
+  });
 })();
 
 /* ---------- is it the day? ---------- */
