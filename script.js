@@ -818,13 +818,26 @@ function burstFromCard(card, count = 12, rect = null) {
   };
 
   let opening = false;
-  const openGift = (id, options = {}) => {
+  const openGift = async (id, options = {}) => {
     if (opening) return;
     if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') return;
     const dialog = dialogFor(id);
     if (!dialog || dialog.open) return;
 
     const card = gifts.find(g => g.dataset.gift === id);
+
+    if (id === 'kitchen') {
+      const tease = card ? card.querySelector('.gift__tease') : null;
+      const teaseText = tease ? tease.textContent : '';
+      opening = true;
+      if (card) card.classList.add('is-unwrapping');
+      if (tease) tease.textContent = 'prepping the kitchen…';
+      await loadKitchen();
+      opening = false;
+      if (card) card.classList.remove('is-unwrapping');
+      if (tease) tease.textContent = teaseText;
+    }
+
     const cardRect = card && !prefersReducedMotion() && !opened.has(id) ? card.getBoundingClientRect() : null;
 
     const show = () => {
@@ -3275,6 +3288,33 @@ initScenePagers();
 
   dialog.addEventListener('close', () => cancelType(text));
 })();
+
+/* ---------- the kitchen bundle arrives only when it is needed ---------- */
+const loadKitchen = (() => {
+  let promise = null;
+  return () => {
+    if (promise) return promise;
+    promise = new Promise(resolve => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'kitchen.css';
+      document.head.append(css);
+      const js = document.createElement('script');
+      js.src = 'kitchen.js';
+      js.onload = resolve;
+      js.onerror = resolve;
+      document.head.append(js);
+    });
+    return promise;
+  };
+})();
+
+const warmKitchen = () => {
+  const idle = window.requestIdleCallback || (fn => window.setTimeout(fn, 2000));
+  idle(() => loadKitchen(), { timeout: 2500 });
+};
+
+onShelfRevealed(warmKitchen);
 
 /* if nothing is covering the shelf at boot, it is already revealed */
 if (!document.documentElement.classList.contains('is-gated')
