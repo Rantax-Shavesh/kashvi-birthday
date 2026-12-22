@@ -1038,6 +1038,29 @@
               <button id="rickroll-link" class="rickroll__sneak-btn" type="button">okay, one actual last thing →</button>
             </p>
           </div>
+
+          <div class="scene" data-scene="reply">
+            <p class="letter__kicker">your turn</p>
+            <h2 class="reply__title">Write back</h2>
+            <p id="reply-hint" class="reply__hint">say something. i'll pretend i didn't cry.</p>
+            <textarea id="reply-text" class="reply__text" maxlength="240" placeholder="dear taller one…" aria-label="Your reply"></textarea>
+            <div id="reply-moods" class="reply__moods" role="group" aria-label="Mood">
+              <button class="chip" type="button" data-mood="happy" aria-pressed="true">happy</button>
+              <button class="chip" type="button" data-mood="soft" aria-pressed="false">soft</button>
+              <button class="chip" type="button" data-mood="roast" aria-pressed="false">roast you</button>
+              <button class="chip" type="button" data-mood="thanks" aria-pressed="false">thanks</button>
+            </div>
+            <div class="reply__actions">
+              <button id="reply-make" class="btn btn--primary" type="button">make my postcard</button>
+              <span id="reply-status" class="micro" aria-live="polite"></span>
+            </div>
+            <canvas id="reply-canvas" class="reply__canvas" width="1200" height="900" hidden></canvas>
+            <div id="reply-after" class="reply__actions" hidden>
+              <a id="reply-download" class="btn btn--ghost" href="#" download="my-reply.png">download it</a>
+              <button id="reply-share" class="btn btn--primary" type="button" hidden>send it back</button>
+              <button id="reply-again" class="btn btn--ghost" type="button">write another</button>
+            </div>
+          </div>
         </div>
       </div>
       <footer class="gift-dialog__foot">

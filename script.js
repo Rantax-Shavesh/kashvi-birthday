@@ -2915,6 +2915,193 @@ const SONGS = [
   if (replayBtn) replayBtn.addEventListener('click', reset);
 })();
 
+/* ---------- the reply postcard ---------- */
+(() => {
+  const textEl = $('#reply-text');
+  const makeBtn = $('#reply-make');
+  const status = $('#reply-status');
+  const canvasEl = $('#reply-canvas');
+  const afterEl = $('#reply-after');
+  const downloadEl = $('#reply-download');
+  const shareBtn = $('#reply-share');
+  const againBtn = $('#reply-again');
+  const hint = $('#reply-hint');
+  const moodsEl = $('#reply-moods');
+  if (!textEl || !makeBtn || !canvasEl) return;
+
+  const KEY = 'kashvi-reply';
+  let draft = { text: '', mood: 'happy' };
+  try { draft = { ...draft, ...JSON.parse(store.get(KEY) || '{}') }; } catch { /* ignore */ }
+
+  let replyUrl = null;
+  textEl.value = draft.text || '';
+
+  const moodButtons = moodsEl ? $$('.chip', moodsEl) : [];
+  const setMood = mood => moodButtons.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.mood === mood)));
+  setMood(draft.mood);
+
+  const saveDraft = () => {
+    const mood = moodButtons.find(chip => chip.getAttribute('aria-pressed') === 'true')?.dataset.mood || 'happy';
+    store.set(KEY, JSON.stringify({ text: textEl.value, mood }));
+  };
+
+  textEl.addEventListener('input', saveDraft);
+  for (const chip of moodButtons) {
+    chip.addEventListener('click', () => { setMood(chip.dataset.mood); saveDraft(); });
+  }
+
+  const wrap = (g, text, maxW) => {
+    const lines = [];
+    let line = '';
+    for (const word of text.split(/\s+/)) {
+      const test = line ? `${line} ${word}` : word;
+      if (g.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
+
+  const generate = async () => {
+    const note = textEl.value.trim();
+    if (!note) {
+      status.textContent = 'write something first, genius.';
+      textEl.focus();
+      return;
+    }
+
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const g = canvasEl.getContext('2d');
+    const W = canvasEl.width;
+    const H = canvasEl.height;
+    const mood = moodButtons.find(chip => chip.getAttribute('aria-pressed') === 'true')?.dataset.mood || 'happy';
+
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#F7F1FA');
+    bg.addColorStop(1, '#EFE3F8');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    g.setLineDash([16, 14]);
+    g.strokeStyle = '#B9A7E0';
+    g.lineWidth = 4;
+    g.strokeRect(36, 36, W - 72, H - 72);
+    g.setLineDash([]);
+
+    g.textAlign = 'left';
+    g.fillStyle = '#2B2140';
+    g.font = '700 46px Caveat, cursive';
+    g.fillText('to: the taller one,', 72, 138);
+
+    g.font = '700 40px Fraunces, Georgia, serif';
+    g.fillStyle = '#3A2D55';
+    wrap(g, note, W - 420).slice(0, 15).forEach((line, i) => g.fillText(line, 72, 236 + i * 58));
+
+    g.font = '700 42px Caveat, cursive';
+    g.fillStyle = '#7A57B4';
+    g.fillText('from: kashvi · 15 · 26.12', 72, H - 200);
+
+    g.font = '600 30px Nunito, sans-serif';
+    g.fillStyle = '#5B4E75';
+    g.fillText('mood: ' + mood, 72, H - 140);
+
+    g.strokeStyle = '#B9A7E0';
+    g.lineWidth = 3;
+    g.strokeRect(W - 268, 80, 190, 230);
+
+    g.beginPath();
+    g.arc(W - 330, 340, 66, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(122,87,180,.55)';
+    g.lineWidth = 3;
+    g.stroke();
+    g.save();
+    g.translate(W - 330, 340);
+    g.rotate(-0.18);
+    g.fillStyle = 'rgba(122,87,180,.75)';
+    g.textAlign = 'center';
+    g.font = '700 22px Nunito, sans-serif';
+    g.fillText('26 DEC', 0, -4);
+    g.fillText('2026', 0, 24);
+    g.restore();
+
+    g.save();
+    g.translate(W - 173, 200);
+    g.lineWidth = 4;
+    g.strokeStyle = '#3A2D55';
+    g.fillStyle = '#F5EFFF';
+    g.beginPath(); g.ellipse(-24, -44, 12, 30, -0.15, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(24, -44, 12, 30, 0.15, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, 0, 42, 36, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#3A2D55';
+    g.beginPath(); g.arc(-14, -6, 4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(14, -6, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#E88BB0';
+    g.beginPath(); g.moveTo(0, 6); g.lineTo(-6, 14); g.lineTo(6, 14); g.closePath(); g.fill();
+    g.restore();
+
+    g.textAlign = 'center';
+    g.fillStyle = '#5B4E75';
+    g.font = '600 24px Nunito, sans-serif';
+    g.fillText('DELHI · ₹0', W - 173, 336);
+
+    g.fillStyle = '#8C6AC4';
+    g.font = '700 36px Caveat, cursive';
+    g.fillText('made with lavender, chilly potato and 0 rupees', W / 2, H - 62);
+    g.textAlign = 'left';
+
+    const blob = await new Promise(r => canvasEl.toBlob(r, 'image/png'));
+    if (!blob) {
+      status.textContent = 'the postcard failed. try again?';
+      return;
+    }
+
+    if (replyUrl) URL.revokeObjectURL(replyUrl);
+    replyUrl = URL.createObjectURL(blob);
+
+    if (downloadEl) {
+      downloadEl.href = replyUrl;
+      const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+      if (isIOS) downloadEl.setAttribute('target', '_blank');
+      else downloadEl.removeAttribute('target');
+    }
+
+    if (shareBtn) {
+      shareBtn.hidden = true;
+      if (navigator.canShare) {
+        const file = new File([blob], 'my-reply.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          shareBtn.hidden = false;
+          shareBtn.onclick = () => navigator.share({ files: [file], title: 'a reply for you' }).catch(() => {});
+        }
+      }
+    }
+
+    canvasEl.hidden = false;
+    afterEl.hidden = false;
+    textEl.hidden = true;
+    if (moodsEl) moodsEl.hidden = true;
+    makeBtn.hidden = true;
+    if (hint) hint.hidden = true;
+    status.textContent = '';
+    sfx.sparkle();
+  };
+
+  makeBtn.addEventListener('click', generate);
+
+  if (againBtn) {
+    againBtn.addEventListener('click', () => {
+      canvasEl.hidden = true;
+      afterEl.hidden = true;
+      textEl.hidden = false;
+      if (moodsEl) moodsEl.hidden = false;
+      makeBtn.hidden = false;
+      if (hint) hint.hidden = false;
+      textEl.focus();
+    });
+  }
+})();
+
 /* ---------- the thing i wasn't going to tell you ---------- */
 (() => {
   const opener = $('#tease-open');
