@@ -3,7 +3,9 @@
 
 /* ---------- integration with the shared gift dialog (kitchen scope only) ---------- */
 #gift-kitchen .gift-dialog__panel { transition: background .3s ease, border-color .3s ease; }
-#gift-kitchen .gift-dialog__body > .card__hint { margin-bottom: 0; }
+/* every kitchen page carries its own goal line, so the shared hint is
+   redundant chrome at every width (it also cost the panel 40px at desktop) */
+#gift-kitchen .gift-dialog__body > .card__hint { display: none; }
 
 @media (max-width: 680px) {
   /* mirror the host panel (.gift-dialog__panel in styles.css): keep the notch and home-bar insets */
@@ -11,9 +13,26 @@
   #gift-kitchen .gift-dialog__kicker { font-size: .95rem; }
   #gift-kitchen .gift-dialog__title { font-size: 1.2rem; margin: .05rem 0 .45rem; }
   #gift-kitchen .gift-dialog__body { gap: .45rem; }
-  #gift-kitchen .gift-dialog__body > .card__hint { display: none; }
   #gift-kitchen .gift-dialog__foot { margin-top: .5rem; padding-top: .5rem; gap: .4rem; }
   #gift-kitchen .gift-dialog__foot .btn { padding: .45rem .75rem; font-size: .76rem; }
+}
+
+/* night: the kitchen keeps its own paper. its palette is drawn ink-on-cream
+   and its art is baked with those inks, so the frame carries a cream sheet
+   into the dark dialog instead of recolouring anything. */
+body.night #gift-kitchen .kitchen {
+  background: var(--k-paper);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px rgba(58, 45, 85, .16), 0 2px 0 rgba(20, 15, 34, .5);
+}
+
+/* the flying ingredient and drag ghost live outside the frame (in the dialog):
+   give them the same paper so their ink art stays visible at night */
+body.night .k-fly,
+body.night .k-drag-ghost {
+  background: #F6E7CF;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(58, 45, 85, .3);
 }
 
 @media (max-height: 640px) {
@@ -35,6 +54,7 @@
   --k-chilli: #D96A8A;
   --k-chilli-deep: #B94A6C;
   --k-lav: #B9A7E0;
+  --k-brass-ink: #8A6420;
   --k-line: rgba(58, 45, 85, .18);
   --k-ease: cubic-bezier(.2, .7, .3, 1);
   --k-spring: cubic-bezier(.2, .9, .3, 1.15);
@@ -733,7 +753,8 @@
   font-family: var(--font-hand, cursive);
   font-size: 1.1rem;
   line-height: 1;
-  color: var(--k-chilli-deep);
+  /* one step deeper than the chilli identity tone: 4.9:1 on the paper */
+  color: #A83D5D;
 }
 
 .k-medals { display: flex; gap: .5rem; margin: 0; padding: 0; list-style: none; }
@@ -855,6 +876,10 @@
 /* ---------- page 6 · book ---------- */
 .k-book { display: flex; flex-direction: column; gap: 6px; }
 
+/* on phones the wrapper is the scrolling index while the stamp sheet stays
+   put (see portrait rules); everywhere else it is transparent to the layout */
+.k-book__scroll { display: contents; }
+
 .k-book__stats {
   display: flex;
   align-items: baseline;
@@ -895,7 +920,7 @@
 }
 
 .k-book__entry-name { grid-area: name; font-weight: 800; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.k-book__entry-stars { grid-area: stars; margin-right: -.05em; color: var(--k-brass); white-space: nowrap; letter-spacing: .05em; font-size: 12px; }
+.k-book__entry-stars { grid-area: stars; margin-right: -.05em; color: var(--k-brass-ink); white-space: nowrap; letter-spacing: .05em; font-size: 12px; }
 .k-book__entry-verdict { grid-area: verdict; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-ink-soft); font-size: 12px; line-height: 1.15; }
 .k-book__entry--secret { box-shadow: inset 3px 0 0 var(--k-brass); }
 .k-book__entry-seal { width: 13px; height: 13px; margin-right: 2px; vertical-align: -2px; color: var(--k-brass); }
@@ -1002,6 +1027,9 @@
 }
 
 @media (min-width: 681px) {
+  /* the game is a column, not a sheet of paper stretched to 1280: this keeps
+     the 4:1 rooftop at a sane height and the whole kitchen inside the panel */
+  #gift-kitchen .kitchen { max-width: 680px; margin-inline: auto; gap: 6px; }
   .k-book__list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .k-book__entry { min-width: 0; }
   .k-book__pager { display: none; }
@@ -1097,9 +1125,23 @@
   /* verdict - a score sheet spread over the page */
   .k-verdict { justify-content: space-between; }
 
-  /* book - entries and stamps flow from the top; a full book scrolls itself
-     rather than pushing the page */
-  .k-book { gap: 8px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  /* book - the index scrolls above the stamp sheet, which stays in view;
+     the soft bottom edge says "more above" instead of a hard cut */
+  .k-book { gap: 8px; overflow: hidden; }
+  .k-book__scroll {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+  }
+  .k-book__badges { flex: 0 0 auto; }
   .k-book__list { flex: 0 0 auto; }
 }
 

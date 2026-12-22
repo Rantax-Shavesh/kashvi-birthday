@@ -2285,32 +2285,35 @@
       const s = stats();
       host.innerHTML = `
         <div class="k-book">
-          <p class="k-book__stats">
-            <span><b>${s.dishes}</b> dish${s.dishes === 1 ? '' : 'es'}</span>
-            <span><b>${s.best}★</b> best</span>
-            <span><b>${s.average}</b> average</span>
-          </p>
-          <ul class="k-book__list" aria-label="Saved recipes">
-            ${book.map(entryHTML).join('')}
-          </ul>
-          <div class="k-book__pager" ${book.length > PAGE_SIZE ? '' : 'hidden'}>
-            <button class="k-book__arrow" type="button" data-dir="-1" aria-label="Earlier recipes">‹</button>
-            <span class="k-book__count" aria-live="polite">${page + 1} / ${pageCount}</span>
-            <button class="k-book__arrow" type="button" data-dir="1" aria-label="Later recipes">›</button>
-          </div>
-          ${unlockedSecrets.length ? `<div class="k-book__secrets">
-            <p class="k-book__secrets-title">secret menu</p>
-            <ul class="k-book__secret-list" aria-label="Unlocked secret dishes">
-              ${unlockedSecrets.map(id => {
-                const secret = secretById(id);
-                if (!secret) return '';
-                return `<li class="k-book__secret" title="${esc(secret.lore)}">
-                  ${svgIcon(secret.seal, 'k-badge__seal')}
-                  <span>${esc(secret.name)}</span>
-                </li>`;
-              }).join('')}
+          <div class="k-book__scroll">
+            <p class="k-book__stats">
+              <span><b>${s.dishes}</b> dish${s.dishes === 1 ? '' : 'es'}</span>
+              <span><b>${s.best}★</b> best</span>
+              <span><b>${s.average}</b> average</span>
+            </p>
+            <ul class="k-book__list" aria-label="Saved recipes">
+              ${book.map(entryHTML).join('')}
             </ul>
-          </div>` : ''}
+            <div class="k-book__pager" ${book.length > PAGE_SIZE ? '' : 'hidden'}>
+              <button class="k-book__arrow" type="button" data-dir="-1" aria-label="Earlier recipes">‹</button>
+              <span class="k-book__count" aria-live="polite">${page + 1} / ${pageCount}</span>
+              <button class="k-book__arrow" type="button" data-dir="1" aria-label="Later recipes">›</button>
+            </div>
+            ${unlockedSecrets.length ? `<div class="k-book__secrets">
+              <p class="k-book__secrets-title">secret menu</p>
+              <ul class="k-book__secret-list" aria-label="Unlocked secret dishes">
+                ${unlockedSecrets.map(id => {
+                  const secret = secretById(id);
+                  if (!secret) return '';
+                  return `<li class="k-book__secret" title="${esc(secret.lore)}">
+                    ${svgIcon(secret.seal, 'k-badge__seal')}
+                    <span>${esc(secret.name)}</span>
+                  </li>`;
+                }).join('')}
+              </ul>
+            </div>` : ''}
+            <p class="k-book__empty" ${book.length ? 'hidden' : ''}>nothing saved yet. cook something questionable.</p>
+          </div>
           <ul class="k-book__badges" aria-label="Kitchen badges">
             ${badges.map(([label, earned]) => `
               <li class="k-badge${earned ? ' is-earned' : ''}">
@@ -2318,7 +2321,6 @@
                 <span>${label}</span>
               </li>`).join('')}
           </ul>
-          <p class="k-book__empty" ${book.length ? 'hidden' : ''}>nothing saved yet. cook something questionable.</p>
         </div>`;
 
       qa('.k-book__arrow', host).forEach(btn => {
