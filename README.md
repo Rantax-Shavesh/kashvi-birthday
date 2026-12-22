@@ -33,11 +33,11 @@ npx serve .
 
 ## Deploy it free on GitHub Pages
 
-1. Create a repo on GitHub, for example `kashvi-birthday`.
+1. Create a repo on GitHub, for example `lavender-shelf`.
 2. From this folder:
 
 ```bash
-git remote add origin https://github.com/<your-username>/kashvi-birthday.git
+git remote add origin https://github.com/<your-username>/lavender-shelf.git
 git push -u origin main
 ```
 
@@ -45,7 +45,7 @@ git push -u origin main
 4. Wait a minute, then share:
 
 ```
-https://<your-username>.github.io/kashvi-birthday/
+https://<your-username>.github.io/lavender-shelf/
 ```
 
 ## Make it yours
