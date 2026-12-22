@@ -46,6 +46,17 @@ const store = {
   },
 };
 
+/* the shelf is "revealed" once the gate and opening-night curtain are out of the way */
+const onShelfRevealed = fn => {
+  if (document.body.dataset.shelf === '1') { fn(); return; }
+  window.addEventListener('shelf:revealed', fn, { once: true });
+};
+const revealShelf = () => {
+  if (document.body.dataset.shelf === '1') return;
+  document.body.dataset.shelf = '1';
+  window.dispatchEvent(new Event('shelf:revealed'));
+};
+
 /* ---------- tiny synth (no audio files, no budget) ---------- */
 const sfx = (() => {
   let ctx = null;
@@ -300,8 +311,13 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
   btn.addEventListener('click', () => {
     sfx.toggle();
     sync();
-    if (sfx.isMuted()) sfx.musicStop();
-    else sfx.pop();
+    if (sfx.isMuted()) {
+      sfx.musicStop();
+    } else {
+      sfx.musicStart();
+      sfx.musicDuck(openDialogStack().length > 0);
+      sfx.pop();
+    }
   });
   sync();
 })();
@@ -368,6 +384,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
       document.documentElement.classList.remove('is-gated');
       for (const el of document.querySelectorAll('body > *')) el.inert = false;
       gate.remove();
+      revealShelf();
       return;
     }
     attempts++;
@@ -415,7 +432,8 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     others.forEach(el => { el.inert = false; });
     intro.classList.add('is-done');
     document.body.classList.remove('is-intro');
-    if (opened) burstConfetti(40);
+    revealShelf();
+    if (opened && !document.body.classList.contains('is-birthday')) burstConfetti(40);
     window.setTimeout(() => intro.remove(), 650);
   };
 
@@ -448,7 +466,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
   const ribbon = $('#bday-ribbon');
   if (ribbon) ribbon.hidden = false;
 
-  window.setTimeout(() => burstConfetti(60), 2800);
+  onShelfRevealed(() => window.setTimeout(() => burstConfetti(60), 300));
 })();
 
 /* ---------- star field ---------- */
@@ -507,11 +525,19 @@ function burstConfetti(count = 30) {
 /* a small pop of confetti out of one gift card, on its first open */
 const GIFT_CONFETTI_BITS = ['💜', '⭐', '✨', '🌸', '🐰'];
 
-function burstFromCard(card, count = 12) {
+function burstFromCard(card, count = 12, rect = null) {
   if (prefersReducedMotion() || !card) return;
-  const layer = $('#confetti-layer');
+  const openDialog = openDialogStack().at(-1);
+  let layer = openDialog ? openDialog.querySelector('.confetti-layer') : null;
+  if (openDialog && !layer) {
+    layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    openDialog.append(layer);
+  }
+  layer = layer || $('#confetti-layer');
   if (!layer) return;
-  const rect = card.getBoundingClientRect();
+  rect = rect || card.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height * .38;
   for (let i = 0; i < count; i++) {
@@ -763,12 +789,14 @@ function burstFromCard(card, count = 12) {
     if (!dialog || dialog.open) return;
 
     const card = gifts.find(g => g.dataset.gift === id);
+    const cardRect = card && !prefersReducedMotion() && !opened.has(id) ? card.getBoundingClientRect() : null;
 
     const show = () => {
       opening = false;
       if (card) card.classList.remove('is-unwrapping');
       dialog.showModal();
       sfx.musicDuck(true);
+      if (cardRect) burstFromCard(card, 12, cardRect);
       if (options.scene) playSceneWipe(dialog);
       if (!opened.has(id)) {
         opened.add(id);
@@ -782,7 +810,6 @@ function burstFromCard(card, count = 12) {
     if (card && !prefersReducedMotion()) {
       opening = true;
       card.classList.add('is-unwrapping');
-      if (!opened.has(id)) burstFromCard(card);
       sfx.blip();
       window.setTimeout(show, 280);
     } else {
@@ -2482,22 +2509,26 @@ const initScenePagers = () => {
     /* swipe between scenes - the natural gesture on a phone */
     let startX = 0;
     let startY = 0;
-    let swiping = false;
+    let swipeId = null;
     host.addEventListener('pointerdown', event => {
-      if (!isPhone()) return;
-      swiping = true;
+      if (!isPhone() || !event.isPrimary) return;
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+      swipeId = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;
     });
     window.addEventListener('pointerup', event => {
-      if (!swiping) return;
-      swiping = false;
+      if (swipeId === null || event.pointerId !== swipeId) return;
+      swipeId = null;
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
       if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
       go(index + (dx < 0 ? 1 : -1));
     });
-    window.addEventListener('pointercancel', () => { swiping = false; });
+    window.addEventListener('pointercancel', event => {
+      if (event.pointerId === swipeId) swipeId = null;
+    });
 
     dialog.addEventListener('scene', event => {
       const detail = event.detail || {};
@@ -3120,3 +3151,10 @@ initScenePagers();
 
   dialog.addEventListener('close', () => cancelType(text));
 })();
+
+/* if nothing is covering the shelf at boot, it is already revealed */
+if (!document.documentElement.classList.contains('is-gated')
+  && !document.body.classList.contains('is-intro')
+  && !document.getElementById('intro')) {
+  revealShelf();
+}
