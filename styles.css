@@ -2491,6 +2491,7 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
 }
 
 .cake-table {
@@ -2602,6 +2603,58 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .cake { width: min(200px, 54vw); }
   .cake-rabbit { width: 88px; }
   .cake-plate { width: 124px; }
+}
+
+/* ---------- very short screens: compact every gift ---------- */
+@media (max-height: 600px) {
+  .gift-dialog__title { font-size: 1.15rem; margin-bottom: .3rem; }
+  .gift-dialog__kicker { font-size: .95rem; }
+  .gift-dialog__bar { margin-bottom: 0; }
+  .gift-dialog__body { gap: .45rem; }
+  .gift-dialog__foot { margin-top: .3rem; padding-top: .4rem; }
+  .gift-dialog__foot .btn { padding: .5rem .8rem; font-size: .78rem; box-shadow: 0 2px 0 var(--text); }
+  .card__hint { font-size: .8rem; line-height: 1.4; }
+  .micro { font-size: .64rem; }
+  .pager { padding-top: 0; }
+  .pager__btn { width: 34px; height: 34px; }
+
+  .roast-line { min-height: 70px; padding: .6rem .8rem; font-size: .9rem; }
+  .rabbit-face { font-size: 1.7rem; }
+  .gift-dialog__body .btn { padding: .55rem 1rem; font-size: .8rem; }
+
+  .court-stage { min-height: 240px; }
+  .tall-btn { padding: .7rem 1.1rem; font-size: .9rem; }
+  .certificate { padding: .7rem; }
+  .certificate h4 { font-size: 1.1rem; }
+  .certificate__name { font-size: 1.5rem; }
+  .certificate__fine { font-size: .6rem; }
+
+  .game__hud { padding-bottom: .3rem; }
+  .game__stage { height: 160px; }
+  .game__overlay-text { display: none; }
+  .game__overlay-title { font-size: 1.1rem; }
+  .game .micro { padding-top: .3rem; }
+
+  .katrina__stage { min-height: 120px; padding: .6rem; }
+  .katrina__presents { font-size: 1rem; }
+  .katrina__name { font-size: 1.8rem; }
+  .katrina__film { font-size: 1.1rem; }
+  .katrina__cast { font-size: 1rem; margin-top: .2rem; }
+  .katrina__caption { min-height: 0; font-size: 1rem; }
+
+  .song { padding: .15rem .2rem; }
+  .song__note { display: none; }
+
+  .notes-grid { gap: .35rem; }
+  .note__toggle { padding: .55rem .7rem; }
+  .note__title { font-size: .88rem; }
+  .note__seal { width: 26px; height: 26px; margin-top: .2rem; }
+
+  .kitchen__pan { width: 80px; }
+  .kitchen__status { font-size: .95rem; }
+  .chip { padding: .22rem .45rem; font-size: .66rem; min-height: 26px; }
+  .chip-label { font-size: .76rem; }
+  .chip-label__hint { font-size: .8rem; }
 }
 
 /* ---------- reduced motion ---------- */
