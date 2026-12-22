@@ -833,11 +833,20 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .roast-stage { display: flex; flex-direction: column; gap: .7rem; }
 
 .rabbit-face {
-  font-size: 2.4rem;
-  line-height: 1;
+  width: 54px;
+  height: 54px;
   align-self: flex-start;
+  color: var(--text);
   animation: bob 3s ease-in-out infinite;
 }
+
+.rabbit-face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rabbit-face__head, .rabbit-face__ear { fill: var(--surface-2); stroke: currentColor; stroke-width: 2; }
+.rabbit-face__ear-in, .rabbit-face__cheek { fill: var(--pink); }
+.rabbit-face__cheek { opacity: .75; }
+.rabbit-face__nose { fill: var(--pink); stroke: currentColor; stroke-width: 1; stroke-linejoin: round; }
+.rabbit-face [data-part] { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rabbit-face [data-part^="eye"] { stroke-width: 2.1; }
 
 .roast-line {
   background: var(--surface-2);
@@ -1114,9 +1123,11 @@ body:not(.night) .stars i { animation-play-state: paused; }
   display: grid;
   place-items: center;
   background: var(--accent);
-  font-size: .95rem;
+  color: var(--surface);
   transition: transform .3s ease;
 }
+
+.note__seal svg { width: 20px; height: 20px; }
 
 .note.is-open .note__seal { transform: rotate(-14deg) scale(1.06); }
 
@@ -1166,6 +1177,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .katrina__petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .katrina__petals span { position: absolute; top: -12%; animation: petal-fall 3s ease-in forwards; }
 
+.petal--rose { background: radial-gradient(circle at 38% 32%, #F7C8DC, #D96A9A 72%); border-radius: 58% 42% 55% 45%; }
+.petal--blossom { background: #F7C8DC; border-radius: 50% 50% 50% 12%; }
+.petal--sparkle { background: var(--gold); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.petal--heart { background: var(--accent-soft); clip-path: polygon(50% 100%, 2% 38%, 10% 12%, 28% 3%, 50% 17%, 72% 3%, 90% 12%, 98% 38%); }
+.petal--star { background: #FFE9A8; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
 .katrina__presents {
   font-family: var(--font-hand);
   font-size: 1.25rem;
@@ -1196,7 +1213,17 @@ body:not(.night) .stars i { animation-play-state: paused; }
   line-height: 1.2;
 }
 
-.katrina__cast { position: relative; font-size: 1.4rem; letter-spacing: .3em; margin-top: .5rem; }
+.katrina__cast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-top: .5rem;
+  color: var(--accent);
+}
+
+.katrina__cast svg { width: 22px; height: 22px; }
 
 .katrina__caption {
   font-family: var(--font-hand);
@@ -2311,12 +2338,14 @@ body.night .bday-ribbon {
   border: 0;
   border-radius: 50%;
   background: transparent;
-  font-size: 16px;
+  color: var(--accent);
   line-height: 1;
   opacity: .2;
   cursor: pointer;
   transition: opacity .2s ease, transform .2s ease;
 }
+
+.hidden-rabbit svg { display: block; width: 100%; height: 100%; }
 
 .hidden-rabbit:hover, .hidden-rabbit:focus-visible { opacity: 1; transform: scale(1.35) rotate(-8deg); }
 .hidden-rabbit.is-found { opacity: .05; pointer-events: none; }
@@ -2825,7 +2854,7 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .micro { font-size: var(--fs-0); }
 
   .roast-line { min-height: 70px; padding: .6rem .8rem; font-size: .9rem; }
-  .rabbit-face { font-size: 1.7rem; }
+  .rabbit-face { width: 40px; height: 40px; }
   .gift-dialog__body .btn { padding: .55rem 1rem; font-size: .8rem; }
 
   .court-stage { min-height: 240px; }
@@ -2845,7 +2874,8 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .katrina__presents { font-size: 1rem; }
   .katrina__name { font-size: 1.8rem; }
   .katrina__film { font-size: 1.1rem; }
-  .katrina__cast { font-size: 1rem; margin-top: .2rem; }
+  .katrina__cast { gap: .35rem; margin-top: .2rem; }
+  .katrina__cast svg { width: 17px; height: 17px; }
   .katrina__caption { min-height: 0; font-size: 1rem; }
 
   .song { padding: .15rem .2rem; }
@@ -2855,6 +2885,7 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .note__toggle { padding: .55rem .7rem; }
   .note__title { font-size: .88rem; }
   .note__seal { width: 26px; height: 26px; margin-top: .2rem; }
+  .note__seal svg { width: 16px; height: 16px; }
 
   .chip { padding: .22rem .45rem; font-size: var(--fs-0); min-height: 26px; }
   .delhi__item { padding-block: .15rem; }

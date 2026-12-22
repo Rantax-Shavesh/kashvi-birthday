@@ -10,6 +10,23 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
 
+/* the hand-drawn rabbit mark, shared by the poster and the reply postcard */
+const drawRabbitMark = (g, { stroke = '#3A2D55', fill = '#F5EFFF', nose = '#E88BB0', lineWidth = 4 } = {}) => {
+  g.save();
+  g.lineWidth = lineWidth;
+  g.strokeStyle = stroke;
+  g.fillStyle = fill;
+  g.beginPath(); g.ellipse(-24, -44, 12, 30, -0.15, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(24, -44, 12, 30, 0.15, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(0, 0, 42, 36, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+  g.fillStyle = stroke;
+  g.beginPath(); g.arc(-14, -6, 4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(14, -6, 4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = nose;
+  g.beginPath(); g.moveTo(0, 6); g.lineTo(-6, 14); g.lineTo(6, 14); g.closePath(); g.fill();
+  g.restore();
+};
+
 const typeTokens = new WeakMap();
 
 const announce = text => {
@@ -1000,7 +1017,28 @@ const ROASTS = [
   const count = $('#roast-count');
   if (!btn || !line) return;
 
-  const FACES = ['🐰', '😏', '😤', '🥹', '🙄', '😭', '🤨'];
+  /* each mood swaps the eye, brow and mouth paths of the hand-drawn face */
+  const MOODS = [
+    { name: 'neutral', eyeL: 'M21.4 38.4 q2.6 -3.6 5.2 0 q-2.6 3.6 -5.2 0', eyeR: 'M37.4 38.4 q2.6 -3.6 5.2 0 q-2.6 3.6 -5.2 0', mouth: 'M32 46 v2 M32 48 q-3 2.4 -5.4 0 M32 48 q3 2.4 5.4 0' },
+    { name: 'smug', eyeL: 'M21.4 38.8 q2.6 -1.4 5.2 0', eyeR: 'M37.4 38.8 q2.6 -1.4 5.2 0', mouth: 'M32 46 v1.6 M32 47.6 q3.6 2 6 -.6' },
+    { name: 'huffy', browL: 'M20.6 33.4 l5.6 .6', browR: 'M43.4 33.4 l-5.6 .6', eyeL: 'M21.4 38.6 q2.6 2 5.2 0', eyeR: 'M37.4 38.6 q2.6 2 5.2 0', mouth: 'M32 46 v2 M28.8 48.4 h6.4' },
+    { name: 'touched', eyeL: 'M21.4 38.8 q2.6 -3.2 5.2 0', eyeR: 'M37.4 38.8 q2.6 -3.2 5.2 0', mouth: 'M32 46 v1.6 M28.8 47.8 q3.2 3 6.4 0' },
+    { name: 'bored', eyeL: 'M21.4 38.8 h5.2', eyeR: 'M37.4 38.8 h5.2', mouth: 'M32 46 v1.6 M29 47.8 h6' },
+    { name: 'sobbing', eyeL: 'M21.4 38.2 q2.6 2.6 5.2 0', eyeR: 'M37.4 38.2 q2.6 2.6 5.2 0', mouth: 'M28.6 46.6 a3.4 2.6 0 0 0 6.8 0 a3.4 2.6 0 0 0 -6.8 0', mouthFill: 'currentColor' },
+    { name: 'suspicious', browL: 'M20.8 33.6 l5.4 -.6', eyeL: 'M21.4 38.4 q2.6 -3.6 5.2 0 q-2.6 3.6 -5.2 0', eyeR: 'M37.4 38.8 h5.2', mouth: 'M32 46 v1.2 M28.8 47.4 q1.6 -1.8 3.2 0 q1.6 1.8 3.2 0' },
+  ];
+
+  const applyMood = (face, mood) => {
+    face.dataset.mood = mood.name;
+    const parts = { 'brow-l': mood.browL, 'brow-r': mood.browR, 'eye-l': mood.eyeL, 'eye-r': mood.eyeR, mouth: mood.mouth };
+    for (const [part, d] of Object.entries(parts)) {
+      const path = face.querySelector(`[data-part="${part}"]`);
+      if (path) path.setAttribute('d', d || '');
+    }
+    const mouth = face.querySelector('[data-part="mouth"]');
+    if (mouth) mouth.setAttribute('fill', mood.mouthFill || 'none');
+  };
+
   let served = 0;
   let last = -1;
 
@@ -1018,7 +1056,7 @@ const ROASTS = [
     line.classList.add('pop');
 
     const face = $('.rabbit-face');
-    if (face) face.textContent = pick(FACES);
+    if (face) applyMood(face, pick(MOODS));
     const stage = line.closest('.roast-stage');
     if (stage) {
       stage.classList.remove('shake');
@@ -1924,11 +1962,13 @@ const SONGS = [
     petals.textContent = '';
     for (let i = 0; i < 14; i++) {
       const petal = document.createElement('span');
-      petal.textContent = pick(['🌹', '🌸', '✨', '💜', '⭐']);
+      petal.className = `petal petal--${pick(['rose', 'blossom', 'sparkle', 'heart', 'star'])}`;
       petal.style.left = rand(2, 96).toFixed(1) + '%';
       petal.style.animationDelay = rand(0, .9).toFixed(2) + 's';
       petal.style.animationDuration = rand(2.2, 4).toFixed(2) + 's';
-      petal.style.fontSize = rand(.8, 1.4).toFixed(2) + 'rem';
+      const size = rand(9, 15).toFixed(0);
+      petal.style.width = `${size}px`;
+      petal.style.height = `${size}px`;
       petals.append(petal);
     }
 
@@ -2012,7 +2052,11 @@ const SONGS = [
     g.fillText('a birthday picture · 26.12', 540, 1180);
 
     g.font = '54px serif';
-    g.fillText('🐰', 540, 1260);
+    g.save();
+    g.translate(540, 1237);
+    g.scale(.64, .64);
+    drawRabbitMark(g, { stroke: '#FFE9A8', fill: 'rgba(255,246,236,.07)', nose: '#F7C8DC', lineWidth: 6 });
+    g.restore();
 
     canvas.toBlob(blob => {
       if (!blob) return;
@@ -2597,13 +2641,18 @@ initScenePagers();
     btn.className = `hidden-rabbit ${posClass}`;
     btn.dataset.rabbit = id;
     btn.setAttribute('aria-label', 'Found a hidden rabbit');
-    btn.textContent = '🐰';
-    if (found.has(id)) btn.classList.add('is-found');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-rabbit" /></svg>';
+    const markFound = () => {
+      btn.classList.add('is-found');
+      btn.tabIndex = -1;
+      btn.setAttribute('aria-hidden', 'true');
+    };
+    if (found.has(id)) markFound();
     btn.addEventListener('click', () => {
       if (found.has(id)) return;
       found.add(id);
       store.set(KEY, JSON.stringify([...found]));
-      btn.classList.add('is-found');
+      markFound();
       sfx.sparkle();
       burstConfetti(10);
       sync();
@@ -3013,17 +3062,7 @@ initScenePagers();
 
     g.save();
     g.translate(W - 173, 200);
-    g.lineWidth = 4;
-    g.strokeStyle = '#3A2D55';
-    g.fillStyle = '#F5EFFF';
-    g.beginPath(); g.ellipse(-24, -44, 12, 30, -0.15, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(24, -44, 12, 30, 0.15, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(0, 0, 42, 36, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#3A2D55';
-    g.beginPath(); g.arc(-14, -6, 4, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(14, -6, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#E88BB0';
-    g.beginPath(); g.moveTo(0, 6); g.lineTo(-6, 14); g.lineTo(6, 14); g.closePath(); g.fill();
+    drawRabbitMark(g, { lineWidth: 4 });
     g.restore();
 
     g.textAlign = 'center';

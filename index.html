@@ -24,7 +24,7 @@
     try { if (localStorage.getItem('kashvi-unlocked') !== '1') document.documentElement.classList.add('is-gated'); } catch (e) {}
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="photos/hero.jpg" fetchpriority="high" />
@@ -162,6 +162,19 @@
       <circle cx="14.1" cy="14.4" r="1" fill="currentColor" />
       <path d="M12 16.1 l-.9 .9 h1.8 z" fill="currentColor" />
       <path d="M10.3 18.3 q1.7 1.1 3.4 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="M12 2.8 c.7 5 2.5 6.8 7.5 7.5 c-5 .7 -6.8 2.5 -7.5 7.5 c-.7 -5 -2.5 -6.8 -7.5 -7.5 c5 -.7 6.8 -2.5 7.5 -7.5 z" fill="currentColor" />
+    </symbol>
+    <symbol id="i-rose" viewBox="0 0 24 24">
+      <path d="M12 3.6 c3.3 0 5.4 2.2 5.4 5 c0 3.1 -2.6 5.6 -5.4 5.6 c-2.4 0 -4.3 -1.7 -4.3 -3.9 c0 -1.9 1.5 -3.3 3.2 -3.3 c1.5 0 2.6 1 2.6 2.2 c0 1.1 -.8 1.9 -1.8 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      <path d="M12 14.2 v6 M12 17.6 q-3.4 -.6 -4.4 -3.4 M12 19.4 q3.4 -.4 4.4 -3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20.4 C5.6 15.8 3 12.6 3 9.4 C3 6.6 5.2 4.6 7.8 4.6 C9.5 4.6 11.1 5.5 12 6.9 C12.9 5.5 14.5 4.6 16.2 4.6 C18.8 4.6 21 6.6 21 9.4 C21 12.6 18.4 15.8 12 20.4 z" fill="currentColor" />
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2.8 l2.7 6.1 6.6 .6 -5 4.4 1.5 6.5 -5.8 -3.5 -5.8 3.5 1.5 -6.5 -5 -4.4 6.6 -.6 z" fill="currentColor" />
     </symbol>
   </svg>
   <noscript>
@@ -670,7 +683,23 @@
       <div class="gift-dialog__body">
         <p class="card__hint">Your height, your sleep schedule, your chilly potato habit. I took notes.</p>
         <div class="roast-stage">
-          <div class="rabbit-face" aria-hidden="true">🐰</div>
+          <div class="rabbit-face" aria-hidden="true" data-mood="neutral">
+            <svg viewBox="0 0 64 64" focusable="false">
+              <path class="rabbit-face__ear" d="M24 30 C19.5 22 18.5 10.5 22.5 7.5 C26.5 4.5 29 16 29.4 27" />
+              <path class="rabbit-face__ear" d="M40 30 C44.5 22 45.5 10.5 41.5 7.5 C37.5 4.5 35 16 34.6 27" />
+              <path class="rabbit-face__ear-in" d="M24.4 26 C22 20 21.4 13.4 23.2 11.4 C25 9.4 26.4 16.6 26.8 24.6" />
+              <path class="rabbit-face__ear-in" d="M39.6 26 C42 20 42.6 13.4 40.8 11.4 C39 9.4 37.6 16.6 37.2 24.6" />
+              <ellipse class="rabbit-face__head" cx="32" cy="40" rx="18" ry="15.5" />
+              <ellipse class="rabbit-face__cheek" cx="20.5" cy="45" rx="4" ry="2.4" />
+              <ellipse class="rabbit-face__cheek" cx="43.5" cy="45" rx="4" ry="2.4" />
+              <path data-part="brow-l" d="" />
+              <path data-part="brow-r" d="" />
+              <path data-part="eye-l" d="M21.4 38.4 q2.6 -3.6 5.2 0 q-2.6 3.6 -5.2 0" />
+              <path data-part="eye-r" d="M37.4 38.4 q2.6 -3.6 5.2 0 q-2.6 3.6 -5.2 0" />
+              <path class="rabbit-face__nose" d="M32 43.2 l-3 2.8 h6 z" />
+              <path data-part="mouth" d="M32 46 v2 M32 48 q-3 2.4 -5.4 0 M32 48 q3 2.4 5.4 0" />
+            </svg>
+          </div>
           <p id="roast-line" class="roast-line">tap the button. i have opinions.</p>
         </div>
         <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
@@ -767,13 +796,18 @@
           <p class="katrina__presents">shri shri productions presents</p>
           <p class="katrina__name" data-text="Kashvi Kaif">Kashvi Kaif</p>
           <p id="katrina-film" class="katrina__film">in “Chilly Potato Ki Jawaani”</p>
-          <p class="katrina__cast" aria-hidden="true">💃 🌹 🐰 ✨</p>
+          <p class="katrina__cast" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false"><use href="#i-rose" /></svg>
+            <svg viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg>
+            <svg viewBox="0 0 24 24" focusable="false"><use href="#i-sparkle" /></svg>
+            <svg viewBox="0 0 24 24" focusable="false"><use href="#i-heart" /></svg>
+          </p>
         </div>
         <p id="katrina-caption" class="katrina__caption" aria-live="polite">a dramatic entrance awaits.</p>
-        <button id="katrina-btn" class="btn btn--primary" type="button">roll my entrance 🎬</button>
+        <button id="katrina-btn" class="btn btn--primary" type="button">roll my entrance</button>
         <button id="poster-btn" class="btn btn--ghost" type="button" hidden>save the poster ↓</button>
         <div class="poster-photo">
-          <label class="btn btn--ghost btn--tiny" for="poster-photo">add your face 📷</label>
+          <label class="btn btn--ghost btn--tiny" for="poster-photo">add your face</label>
           <input id="poster-photo" class="sr-only" type="file" accept="image/*" />
           <img id="poster-photo-preview" class="poster-photo__preview" alt="Your photo preview" hidden />
           <button id="poster-photo-remove" class="poster-photo__remove" type="button" hidden>remove</button>
@@ -867,7 +901,7 @@
             <button class="note__toggle" type="button" aria-expanded="false">
               <span class="note__label">open when</span>
               <span class="note__title">it's 3 AM and you can't sleep</span>
-              <span class="note__seal" aria-hidden="true">🐰</span>
+              <span class="note__seal" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg></span>
             </button>
             <div class="note__body">
               <div><p>Hi, gremlin. Drink some water. The reels will still be there tomorrow. The rabbit believes in you. Now go to sleep, or at least lie down dramatically.</p></div>
@@ -878,7 +912,7 @@
             <button class="note__toggle" type="button" aria-expanded="false">
               <span class="note__label">open when</span>
               <span class="note__title">everything feels like too much</span>
-              <span class="note__seal" aria-hidden="true">🐰</span>
+              <span class="note__seal" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg></span>
             </button>
             <div class="note__body">
               <div><p>You once remembered a random thing I said weeks later. Your brain is a menace, in the best way. One page at a time. I'm one text away, even if I reply slowly.</p></div>
@@ -889,7 +923,7 @@
             <button class="note__toggle" type="button" aria-expanded="false">
               <span class="note__label">open when</span>
               <span class="note__title">you miss chilly potato</span>
-              <span class="note__seal" aria-hidden="true">🐰</span>
+              <span class="note__seal" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg></span>
             </button>
             <div class="note__body">
               <div><p>Same. This note is legally a plate of chilly potato. Also, I'm around. That's the whole note.</p></div>
