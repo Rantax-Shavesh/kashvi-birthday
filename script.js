@@ -813,7 +813,7 @@ function burstFromCard(card, count = 12, rect = null) {
     finalGift.classList.toggle('is-unlocked', unlocked);
     finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - regularCount} to go`;
     if (finalRing) finalRing.style.setProperty('--pct', String(Math.round((regularCount / total) * 100)));
-    if (finalRingText) finalRingText.textContent = `${regularCount}/${total}`;
+    if (finalRingText) finalRingText.dataset.count = `${regularCount}/${total}`;
     if (unlocked) buildDrawer();
 
     $$('.gift-dialog[open] [data-next]').forEach(next => {
@@ -2778,7 +2778,9 @@ initScenePagers();
     if (counterText) counterText.textContent = `${found.size}/${TOTAL}`;
     const done = found.size >= TOTAL;
     counter.classList.toggle('is-complete', done);
-    counter.setAttribute('aria-label', done ? 'All rabbits found. Open your secret.' : `${found.size} of ${TOTAL} hidden rabbits found`);
+    counter.setAttribute('aria-label', done
+      ? `${found.size}/${TOTAL} hidden rabbits found. Open your secret.`
+      : `${found.size}/${TOTAL} hidden rabbits found`);
   };
 
   const addRabbit = (host, id, posClass) => {

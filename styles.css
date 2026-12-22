@@ -824,6 +824,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   letter-spacing: .02em;
 }
 
+/* drawn from data so the visible number never becomes stray text in the button's name */
+.gift__ring-count::before { content: attr(data-count); }
+
 /* the moment the lock gives way */
 .gift--final.is-unlocked { animation: key-turn .5s var(--ease-spring), final-glow 2.4s .5s ease-in-out infinite; }
 
@@ -1659,8 +1662,10 @@ body:not(.night) .stars i { animation-play-state: paused; }
   .gift__label { font-size: .92rem; }
   .gift__tease { font-size: var(--fs-0); }
   .gift--final .gift__tag { display: none; }
-  .gift--final { gap: .8rem; }
-  .gift--final .gift__box { width: 84px; height: 68px; }
+  .gift--final { gap: .65rem; }
+  .gift--final .gift__box { width: 76px; height: 62px; }
+  .gift--final .gift__ring { width: 38px; height: 38px; }
+  .gift--final .gift__ring-count { font-size: .68rem; }
   .signoff { padding-right: 0; }
   .signoff__stamp { position: static; display: inline-block; margin-top: .6rem; }
   .shelf-bar { gap: .6rem; }
@@ -3195,15 +3200,19 @@ body.night .reply__count.is-full { color: #F09A9A; }
 
 /* ---------- landscape phones: very short screens ---------- */
 @media (max-height: 480px) {
+  .gift-dialog__panel { padding-block: calc(.5rem + env(safe-area-inset-top)) calc(.5rem + env(safe-area-inset-bottom)); }
+  .letter__kicker { font-size: 1rem; }
+  .letter-body h2 { font-size: 1.5rem; }
   .court-stage { min-height: 140px; }
   .game__stage { height: clamp(120px, 34dvh, 200px); }
-  .katrina__stage { min-height: 84px; padding: .5rem; }
+  .katrina__stage { min-height: 80px; padding: .5rem; }
+  .katrina__caption { min-height: 0; }
   .song { padding-block: .18rem; row-gap: 0; grid-template-areas: "meta meta" "spice link"; }
   .song__title { line-height: 1.15; }
   .song__movie { line-height: 1.1; }
   .song__link, .spice { line-height: 1; }
   .letter-snaps .polaroid { width: 88px; }
-  .letter-body p { line-height: 1.55; margin-bottom: .5rem; }
+  .letter-body p { line-height: 1.5; margin-bottom: .4rem; }
   .letter-body h2 { margin: .1rem 0 .5rem; }
   .reply__title { font-size: 1.2rem; }
   .reply__text { min-height: 60px; }
