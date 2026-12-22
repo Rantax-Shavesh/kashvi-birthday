@@ -778,6 +778,27 @@
     let ctx = null;
     let master = null;
     let sizzle = null;
+    let sizzleLevel = 0;
+    let muteState = null;
+
+    const muted = () => {
+      if (muteState === null) muteState = isMuted();
+      return muteState;
+    };
+
+    const applySizzle = () => {
+      if (!sizzle || !ctx) return;
+      const t = ctx.currentTime;
+      sizzle.bp.frequency.setTargetAtTime(700 + sizzleLevel * 4200, t, .06);
+      sizzle.amp.gain.setTargetAtTime(muted() ? 0 : .006 + sizzleLevel * .03, t, .06);
+    };
+
+    // another tab can flip the mute while the kitchen is open: refresh the cache, then the loop
+    window.addEventListener('storage', event => {
+      if (event.key !== 'kashvi-muted') return;
+      muteState = isMuted();
+      applySizzle();
+    });
 
     const ensure = () => {
       if (isMuted()) return null;
@@ -860,6 +881,7 @@
         [523.25, 659.25, 783.99, 1046.5, 1318.5].slice(0, clamp(n, 1, 5)).forEach((f, i) => tone(f, .4, 'triangle', .03, 0, i * .09));
       },
       sizzleStart() {
+        muteState = isMuted();
         const ac = ensure();
         if (!ac || sizzle) return;
         const src = ac.createBufferSource();
@@ -874,13 +896,12 @@
         src.connect(bp).connect(amp).connect(master);
         src.start();
         sizzle = { src, bp, amp };
+        sizzleLevel = 0;
+        applySizzle();
       },
       sizzleSet(v) {
-        if (!sizzle || !ctx) return;
-        const t = ctx.currentTime;
-        const level = isMuted() ? 0 : clamp(v, 0, 1);
-        sizzle.bp.frequency.setTargetAtTime(700 + level * 4200, t, .06);
-        sizzle.amp.gain.setTargetAtTime(.006 + level * .03, t, .06);
+        sizzleLevel = clamp(v, 0, 1);
+        applySizzle();
       },
       sizzleStop() {
         if (!sizzle) return;
@@ -920,7 +941,11 @@
   const BOOK_MAX = 12;
 
   const safeStars = value => clamp(Math.round(Number(value) || 0), 0, 5) || 1;
-  const safeNumber = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
+  const safeNumber = (value, fallback) => {
+    if (value === null || value === undefined || value === '') return fallback;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  };
 
   const migrateRecipe = (raw, index) => {
     if (!raw || typeof raw !== 'object') return null;
@@ -1189,8 +1214,10 @@
 
     const flyToPan = (tile, item) => {
       if (!item || reducedMotion()) return;
+      const pan = q('.k-pan', host);
+      if (!pan || !pan.getClientRects().length) return; // landscape hides the pan: no corner flight
       const from = tile.getBoundingClientRect();
-      const to = q('.k-pan', host).getBoundingClientRect();
+      const to = pan.getBoundingClientRect();
       const fly = document.createElement('span');
       fly.className = 'k-fly';
       fly.innerHTML = svgIcon(item.icon);
@@ -1365,7 +1392,6 @@
     const finish = () => {
       finished = true;
       window.clearTimeout(idleTimer);
-      if (rm && cuts >= 5) points = clamp(points + 2, 0, 10); // the rabbit sharpened the knife
       run.scores.chop = points;
       api.setActions({ nextEnabled: true, skip: false });
       const verdict = points >= 9 ? 'surgical. the rabbit is impressed.' : points >= 6 ? 'solid knife work. some fingers intact.' : 'the board is fine. the ingredient is not.';
@@ -1400,7 +1426,7 @@
       const a = Math.abs(angle);
       let kind = 'miss';
       let pts = 0;
-      if (rm) { kind = 'good'; pts = 2; }
+      if (rm) { kind = 'good'; pts = 1; }
       else if (a <= 4) { kind = 'perfect'; pts = 2; }
       else if (a <= 10) { kind = 'good'; pts = 1; }
       split();
@@ -1583,6 +1609,7 @@
     let ariaClock = 0;
     let wasInBand = false;
     let lastPulse = 0;
+    let lastSizzle = -1;
 
     const currentBand = () => {
       const b = { ...band };
@@ -1659,6 +1686,7 @@
       const shown = method === 'jugaad' && !rm ? clamp(heat + Math.sin(now / 55) * 16, 0, 240) : heat;
       const isIn = shown >= b.lo && shown <= b.hi;
       if (isIn) inBand += dt;
+      if (isIn !== wasInBand) say(isIn ? 'in the green.' : shown < b.lo ? 'too cold.' : 'too hot.');
       if (isIn && !wasInBand && !rm && now - lastPulse > 650) {
         lastPulse = now;
         scene.classList.remove('is-band');
@@ -1684,8 +1712,10 @@
       if (now - ariaClock > 180) {
         ariaClock = now;
         dial.setAttribute('aria-valuenow', String(Math.round(shown)));
+        dial.setAttribute('aria-valuetext', `${Math.round(shown)} degrees, target ${Math.round(b.lo)} to ${Math.round(b.hi)}`);
       }
-      ksfx.sizzleSet(shown / 240);
+      const sizzleLevel = Math.round((shown / 240) * 20) / 20;
+      if (sizzleLevel !== lastSizzle) { lastSizzle = sizzleLevel; ksfx.sizzleSet(sizzleLevel); }
 
       if (!holding && !autoCook && now - lastInput > 3000) {
         autoCook = true;
@@ -1927,9 +1957,13 @@
 
     tokenEls.forEach(tokenEl => {
       tokenEl.addEventListener('pointerdown', event => onTokenDown(tokenEl, event));
-      tokenEl.addEventListener('click', () => {
+      tokenEl.addEventListener('click', event => {
         if (tokenEl.dataset.suppressClick) return;
         select(tokenEl);
+        // keyboard activation: hop to the first empty spot so the plate follows the pick
+        if (event.detail === 0 && selected === tokenEl) {
+          targetEls.find(t => !t.classList.contains('is-filled'))?.focus();
+        }
       });
     });
 
@@ -2332,6 +2366,7 @@
     let pageCleanup = null;
     let actions = { back: false, skip: false, nextLabel: 'next', nextEnabled: true };
     let isOpen = false;
+    let skipSay = 0;
 
     const renderActions = () => {
       backBtn.hidden = !actions.back;
@@ -2353,6 +2388,7 @@
     };
 
     const go = index => {
+      window.clearTimeout(skipSay);
       if (pageCleanup) { try { pageCleanup(); } catch { /* never break a page change */ } pageCleanup = null; }
       ksfx.stopLoops();
       currentPage = clamp(index, 0, PAGES_META.length - 1);
@@ -2399,8 +2435,9 @@
       if (id === 'cook' && run.scores.heat === null) run.scores.heat = 6;
       if (id === 'plate' && run.scores.plate === null) run.scores.plate = 6;
       if (id === 'chop' || id === 'cook' || id === 'plate') {
-        say('Skipped. The rabbit gave you a six and did not even look up.');
         go(currentPage + 1);
+        // after the page line, so a screen reader hears the skip too instead of just the final value
+        skipSay = window.setTimeout(() => say('Skipped. The rabbit gave you a six and did not even look up.'), 120);
       }
     };
 

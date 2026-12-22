@@ -901,6 +901,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  max-width: 100%;
   padding: 2px 8px 2px 3px;
   border: 1.5px solid var(--k-brass);
   border-radius: 999px;
@@ -908,6 +909,13 @@
   font-size: 12px;
   font-weight: 800;
   color: var(--k-ink);
+}
+
+.k-book__secret span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .k-book__secret .k-badge__seal { color: var(--k-brass); }
@@ -1043,7 +1051,6 @@
   #gift-kitchen .k-rail__label { display: none; }
   #gift-kitchen .k-actions { grid-area: actions; align-self: end; flex-wrap: wrap; }
   #gift-kitchen .k-actions .k-btn { padding: 0 .55rem; font-size: 12px; }
-  #gift-kitchen .k-live { display: none; }
 
   #gift-kitchen .k-page {
     grid-area: page;
@@ -1123,22 +1130,42 @@
   .k-page--verdict .k-tip { grid-area: tip; align-self: end; }
   .k-page--verdict .k-secret-card ~ .k-tip { display: none; }
 
-  /* book: stats, list and pager left; badges right */
+  /* book: stats, list, secrets and pager left; badges right */
   .k-page--book .k-book {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
       "stats badges"
       "list badges"
+      "secrets badges"
       "pager badges";
     gap: 4px 8px;
   }
   .k-page--book .k-book__stats { grid-area: stats; }
-  .k-page--book .k-book__list { grid-area: list; min-height: 0; }
+  .k-page--book .k-book__list {
+    grid-area: list;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
   .k-page--book .k-book__pager { grid-area: pager; }
   .k-page--book .k-book__empty { grid-area: list; align-self: center; }
-  .k-page--book .k-book__badges { grid-area: badges; align-content: start; }
+  .k-page--book .k-book__badges {
+    grid-area: badges;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .k-page--book .k-book__secrets {
+    grid-area: secrets;
+    max-height: 72px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
 
   /* very short landscape (480x320 and around): the dense pages cannot fit every row at
      12px text, so they scroll inside the panel instead of being clipped. Tap targets
@@ -1149,11 +1176,11 @@
       overscroll-behavior: contain;
       scrollbar-width: thin;
     }
-    #gift-kitchen .k-page--book .k-book__badges {
+    /* safety net: if the rows still sum past the page, the book scrolls rather than clips */
+    #gift-kitchen .k-page--book .k-book {
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: thin;
-      align-content: start;
     }
     /* prep at 480x320: one column, so the method labels and the two corner
        buttons keep their full text instead of spilling out of a 140px cell */
