@@ -1,6 +1,6 @@
 # Kashvi's 15th birthday site 🐰
 
-A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **ten gifts that reveal one at a time**.
+A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **eleven gifts that reveal one at a time** (nine numbered boxes, a mystery box, and the final letter).
 
 ## What's inside
 
@@ -13,13 +13,13 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 | 05 · The 2 AM Kit | The to-do list and rabbit-guided breathing. (The focus timer was voted out.) |
 | 06 · Chatpate Songs | 9 Hindi tracks ranked by spice, linking to YouTube |
 | 07 · Open When… | Three notes for three moods |
-| 08 · The Kitchen | Pick ingredients, cook, and get judged by the rabbit: spice/comfort/chaos/looks, a dish name, stars and a review. Saved to a recipe book |
+| 08 · The Kitchen | A six-page cooking game (prep, chop, cook, plate, verdict, book): pick ingredients, chop, cook and plate, then get judged by the rabbit on spice/comfort/chaos/looks - a dish name, stars and a review, saved to the recipe book |
 | 09 · Delhi, Your Version | Mark places you've been, pick your vibes, and get a Delhi type plus three recommendations |
 | 10 · The Last Gift | The birthday letter. Unlocks when the other nine are opened |
 
 Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
 
-Everything is saved in `localStorage`: opened gifts, high score, to-dos, recipes, Delhi picks and theme.
+Everything is saved in `localStorage` under `kashvi-*` keys: `kashvi-opened` (opened gifts), `kashvi-best` (high score), `kashvi-todos` (to-do list), `kashvi-recipes` (recipe book), `kashvi-delhi` (Delhi picks), `kashvi-rabbits` (rabbit-hunt finds), `kashvi-reply` (letter reply draft), `kashvi-secrets` (secret-menu dishes), `kashvi-theme` (day/night), `kashvi-muted` (sound) and `kashvi-unlocked` (name gate). The intro flag is `sessionStorage` only, so the intro replays in a new tab.
 
 ## Run it locally
 
@@ -51,7 +51,8 @@ https://<your-username>.github.io/lavender-shelf/
 ## Make it yours
 
 - `index.html` — the gift shelf, dialog copy, the letter, notes and Katrina stage text.
-- `script.js` — `ROASTS` (roast lines), `SONGS` (playlist), `FILMS` / `SCENES` (Katrina booth), `PANTRY` (kitchen ingredients and scoring) and `PLACES` (Delhi list).
+- `script.js` — `ROASTS` (roast lines), `SONGS` (playlist), `FILMS` / `SCENES` (Katrina booth) and `PLACES` (Delhi list).
+- `kitchen.js` / `kitchen.css` — the kitchen game: `PANTRY` (ingredients with their spice/comfort/chaos scores), the six pages, scoring, verdicts and the recipe book.
 - `styles.css` — colors, fonts and spacing. Everything hangs off the CSS variables at the top.
 
 Small details already baked in:
