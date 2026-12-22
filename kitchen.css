@@ -1,0 +1,245 @@
+/* kitchen.css - the kitchen gift's component styles.
+   Extracted verbatim from styles.css; loaded after it, so the cascade is unchanged. */
+
+/* layout + pan, from styles.css:1402-1520 */
+
+/* ---------- kitchen ---------- */
+.kitchen {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 1.4rem;
+  align-items: start;
+}
+
+.kitchen__stage { position: sticky; top: .5rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+
+.kitchen__pan {
+  position: relative;
+  width: min(240px, 100%);
+  aspect-ratio: 1.25;
+  border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 50% 32%, #3A2D55, #221933 72%);
+  border: 6px solid #4B3C6B;
+  box-shadow: inset 0 12px 22px rgba(0, 0, 0, .45), 0 12px 0 -4px rgba(43, 33, 64, .25);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.kitchen__contents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .15rem;
+  padding: 1rem;
+  font-size: 1.9rem;
+  line-height: 1;
+  min-height: 3rem;
+}
+
+.kitchen__steam {
+  position: absolute;
+  top: .6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  color: rgba(255, 255, 255, .35);
+  opacity: 0;
+}
+
+.kitchen__pan.is-cooking { animation: pan-shake .35s ease-in-out infinite; }
+.kitchen__pan.is-cooking .kitchen__steam { opacity: 1; animation: steam 1.2s ease-in-out infinite; }
+.kitchen.is-cooking .chip { pointer-events: none; opacity: .55; }
+
+.kitchen__status {
+  min-height: 2.4em;
+  text-align: center;
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--text-soft);
+}
+
+.kitchen__controls { display: flex; flex-direction: column; gap: .9rem; }
+.kitchen__controls .btn { align-self: flex-start; }
+
+.kitchen__result {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: 1.1rem 1.2rem;
+  border: 1.5px dashed var(--accent);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.kitchen__dish { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.2; }
+.kitchen__stars { color: var(--rating); letter-spacing: .12em; font-size: 1.1rem; }
+.kitchen__meters { display: flex; flex-direction: column; gap: .3rem; margin: .2rem 0; }
+
+.kitchen__meter {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  align-items: center;
+  gap: .6rem;
+  font-size: .66rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.kitchen__meter-bar { height: 8px; border-radius: 999px; background: rgba(43, 33, 64, .12); overflow: hidden; }
+
+.kitchen__meter-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--pink), var(--accent));
+  transition: width .6s cubic-bezier(.2, .9, .3, 1.2);
+}
+
+.kitchen__review { font-family: var(--font-hand); font-size: 1.32rem; line-height: 1.3; color: var(--text); }
+.kitchen__book-title { font-size: 1.1rem; margin-bottom: .3rem; }
+
+.recipe-book { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+
+.recipe {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .45rem .6rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: .82rem;
+}
+
+.recipe__name { font-weight: 800; }
+.recipe__stars { color: var(--rating); white-space: nowrap; }
+
+@keyframes pan-shake { 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@keyframes steam { 50% { transform: translate(-50%, -8px); opacity: .15; } }
+
+/* result pop-in, split from styles.css:1334 (the Delhi half stays in styles.css) */
+
+.kitchen__result:not([hidden]) { animation: pop-in .35s ease; }
+
+/* flying ingredient, from styles.css:1874 */
+
+.flying-bite { position: fixed; z-index: 40; pointer-events: none; font-size: 1.5rem; line-height: 1; }
+
+/* responsive, from styles.css:1938-1941 */
+
+@media (max-width: 700px) {
+  .kitchen { grid-template-columns: 1fr; }
+  .kitchen__stage { position: static; }
+}
+
+/* responsive, from styles.css:2040-2045 (inside the shared 680px query) */
+
+@media (max-width: 680px) {
+  .kitchen { gap: .6rem; }
+  .kitchen__stage { flex-direction: row; align-items: center; gap: .8rem; }
+  .kitchen__pan { width: 110px; flex: 0 0 auto; border-width: 4px; }
+  .kitchen__contents { font-size: 1.15rem; padding: .4rem; min-height: 2rem; }
+  .kitchen__status { text-align: left; min-height: 0; font-size: 1.05rem; }
+  .kitchen__controls { gap: .7rem; }
+}
+
+/* chef's cut, from styles.css:2072-2114 */
+
+/* ---------- v8 · chef's cut ---------- */
+.kitchen__verdict {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.kitchen__meter b { color: var(--text); margin-left: .15rem; }
+.kitchen__review-wrap { display: flex; flex-direction: column; gap: .4rem; }
+
+.kitchen__tip {
+  font-size: .76rem;
+  font-style: italic;
+  color: var(--text-soft);
+  opacity: .9;
+}
+
+.recipe { flex-wrap: wrap; }
+.recipe__verdict { flex: 1 1 auto; font-size: .68rem; color: var(--text-soft); }
+.recipe__stars { margin-left: auto; }
+
+.badges { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .3rem; }
+
+.badge {
+  padding: .25rem .5rem;
+  border: 1.5px dashed var(--line);
+  border-radius: 999px;
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  opacity: .5;
+}
+
+.badge.is-earned {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+  opacity: 1;
+}
+
+/* recipe truncation and the "more" note, from styles.css:2116-2123 */
+
+@media (max-width: 680px) {
+  .recipe:nth-child(n+4) { display: none; }
+}
+
+.recipe-more { display: none; }
+
+@media (max-width: 680px) {
+  .recipe-more { display: block; }
+}
+
+/* hand-drawn kitchen, from styles.css:2314-2340 */
+
+.pan-ingredient {
+  width: 34px;
+  height: 34px;
+  transform: rotate(var(--tilt, 0deg));
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22));
+  animation: pan-drop .35s cubic-bezier(.2, .9, .3, 1.4) backwards;
+}
+
+.pan-ingredient:nth-child(2) { animation-delay: .05s; }
+.pan-ingredient:nth-child(3) { animation-delay: .1s; }
+.pan-ingredient:nth-child(4) { animation-delay: .15s; }
+
+@keyframes pan-drop {
+  from { opacity: 0; transform: translateY(-16px) scale(.6) rotate(var(--tilt, 0deg)); }
+}
+
+.kitchen__plate { width: min(210px, 82%); height: auto; align-self: center; }
+
+.kitchen__plate-steam path { animation: steam-soft 2.4s ease-in-out infinite; }
+.kitchen__plate-steam path:nth-child(2) { animation-delay: .5s; }
+
+@keyframes steam-soft {
+  0%, 100% { opacity: .2; transform: translateY(2px); }
+  50% { opacity: .8; transform: translateY(-4px); }
+}
+
+.kitchen__secret { font-family: var(--font-hand); font-size: 1.2rem; color: var(--accent); }
+
+/* very short screens, from styles.css:2656-2657 (inside the shared 600px-height query) */
+
+@media (max-height: 600px) {
+  .kitchen__pan { width: 80px; }
+  .kitchen__status { font-size: .95rem; }
+}
