@@ -8,6 +8,8 @@ const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
+
 const typeTokens = new WeakMap();
 
 const announce = text => {
@@ -286,7 +288,7 @@ const sfx = (() => {
 
   const sync = () => {
     const muted = sfx.isMuted();
-    icon.textContent = muted ? '🔇' : '🔊';
+    if (icon) icon.setAttribute('href', muted ? '#i-sound-off' : '#i-sound');
     label.textContent = muted ? 'sound off' : 'sound on';
     btn.setAttribute('aria-pressed', String(!muted));
   };
@@ -305,13 +307,13 @@ const sfx = (() => {
   const body = document.body;
   const toggle = $('#theme-toggle');
   if (!toggle) return;
-  const icon = $('.theme-toggle__icon', toggle);
+  const icon = $('.theme-toggle__icon use', toggle);
   const label = $('.theme-toggle__text', toggle);
 
   const setNight = on => {
     body.classList.toggle('night', on);
     toggle.setAttribute('aria-pressed', String(on));
-    icon.textContent = on ? '🌙' : '☀️';
+    if (icon) icon.setAttribute('href', on ? '#i-moon' : '#i-sun');
     label.textContent = on ? '2 AM mode' : 'day mode';
     toggle.setAttribute('aria-label', on ? '2 AM mode' : 'day mode');
   };
@@ -396,10 +398,15 @@ const sfx = (() => {
   let opened = false;
   let autoTimer = 0;
 
+  const onKeydown = e => {
+    if (e.key === 'Escape' && !done) finish();
+  };
+
   const finish = () => {
     if (done) return;
     done = true;
     window.clearTimeout(autoTimer);
+    document.removeEventListener('keydown', onKeydown);
     try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
     others.forEach(el => { el.inert = false; });
     intro.classList.add('is-done');
@@ -409,8 +416,13 @@ const sfx = (() => {
   };
 
   document.body.classList.add('is-intro');
+  document.addEventListener('keydown', onKeydown);
+
   const startBtn = $('#intro-start');
   if (startBtn) startBtn.focus();
+
+  const skipBtn = $('#intro-skip');
+  if (skipBtn) skipBtn.addEventListener('click', e => { e.stopPropagation(); finish(); });
 
   intro.addEventListener('click', () => {
     if (opened) { finish(); return; }
@@ -480,6 +492,35 @@ function burstConfetti(count = 30) {
     bit.style.animationDelay = rand(0, .35).toFixed(2) + 's';
     bit.style.animationDuration = rand(2.2, 3.4).toFixed(2) + 's';
     bit.style.fontSize = rand(.8, 1.5).toFixed(2) + 'rem';
+    layer.append(bit);
+    bit.addEventListener('animationend', () => bit.remove(), { once: true });
+  }
+}
+
+/* a small pop of confetti out of one gift card, on its first open */
+const GIFT_CONFETTI_BITS = ['💜', '⭐', '✨', '🌸', '🐰'];
+
+function burstFromCard(card, count = 12) {
+  if (prefersReducedMotion() || !card) return;
+  const layer = $('#confetti-layer');
+  if (!layer) return;
+  const rect = card.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height * .38;
+  for (let i = 0; i < count; i++) {
+    const bit = document.createElement('span');
+    bit.className = 'confetti confetti--pop';
+    bit.textContent = pick(GIFT_CONFETTI_BITS);
+    bit.style.left = x.toFixed(0) + 'px';
+    bit.style.top = y.toFixed(0) + 'px';
+    const angle = rand(-Math.PI * .9, -Math.PI * .1);
+    const dist = rand(50, 120);
+    bit.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(0) + 'px');
+    bit.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(0) + 'px');
+    bit.style.setProperty('--r', rand(-220, 220).toFixed(0) + 'deg');
+    bit.style.animationDelay = rand(0, .08).toFixed(2) + 's';
+    bit.style.animationDuration = rand(.75, 1.05).toFixed(2) + 's';
+    bit.style.fontSize = rand(.7, 1.15).toFixed(2) + 'rem';
     layer.append(bit);
     bit.addEventListener('animationend', () => bit.remove(), { once: true });
   }
@@ -571,7 +612,20 @@ function burstConfetti(count = 30) {
     window.setTimeout(() => wipe.remove(), 760);
   };
 
-  gifts.forEach((gift, index) => gift.style.setProperty('--i', index));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      let step = 0;
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.style.setProperty('--i', step++);
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: .25 });
+    gifts.forEach(gift => io.observe(gift));
+  } else {
+    gifts.forEach(gift => gift.classList.add('is-in'));
+  }
 
   const drawer = $('#drawer');
   let drawerBuilt = false;
@@ -629,29 +683,31 @@ function burstConfetti(count = 30) {
     }
   };
 
-  let wasUnlocked = null;
   const update = () => {
-    const count = regular.filter(g => opened.has(g.dataset.gift)).length;
-    progress.textContent = `${count} of ${total} opened`;
-    fill.style.width = `${(count / total) * 100}%`;
+    const regularCount = regular.filter(g => opened.has(g.dataset.gift)).length;
+    const count = regularCount + (opened.has('letter') ? 1 : 0);
+    const allGifts = total + 1;
+    progress.textContent = count >= allGifts
+      ? 'all ten open - happy birthday, kashvi'
+      : regularCount >= total
+        ? 'nine open - the last gift is unlocked'
+        : `${count} of ${allGifts} gifts open`;
+    fill.style.width = `${(count / allGifts) * 100}%`;
     gifts.forEach(g => {
       const isOpened = opened.has(g.dataset.gift);
       g.classList.toggle('is-opened', isOpened);
-      const badge = g.querySelector('.gift__done');
-      if (badge) badge.toggleAttribute('aria-hidden', !isOpened);
+      const state = g.querySelector('[data-state]');
+      if (state) state.textContent = isOpened ? 'opened' : 'not opened yet';
     });
 
-    const unlocked = count >= total;
+    const unlocked = regularCount >= total;
     finalGift.setAttribute('aria-disabled', String(!unlocked));
     finalGift.classList.toggle('is-locked', !unlocked);
-    finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - count} to go`;
+    finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - regularCount} to go`;
     if (unlocked) buildDrawer();
 
     const eyebrow = $('#drawer-eyebrow');
-    if (eyebrow) eyebrow.textContent = opened.has('letter') ? "everything's open" : 'nine gifts open';
-
-    if (unlocked && wasUnlocked === false) announce('the last gift is unlocked');
-    wasUnlocked = unlocked;
+    if (eyebrow) eyebrow.textContent = opened.has('letter') ? "everything's open" : 'nine of ten gifts open';
   };
 
   const persist = () => {
@@ -663,9 +719,7 @@ function burstConfetti(count = 30) {
   };
 
   let opening = false;
-  let nextTimer = 0;
   const openGift = (id, options = {}) => {
-    window.clearTimeout(nextTimer);
     if (opening) return;
     if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') return;
     const dialog = dialogFor(id);
@@ -691,6 +745,7 @@ function burstConfetti(count = 30) {
     if (card && !prefersReducedMotion()) {
       opening = true;
       card.classList.add('is-unwrapping');
+      if (!opened.has(id)) burstFromCard(card);
       sfx.blip();
       window.setTimeout(show, 280);
     } else {
@@ -700,14 +755,29 @@ function burstConfetti(count = 30) {
 
   gifts.forEach(gift => gift.addEventListener('click', () => openGift(gift.dataset.gift)));
 
-  const closeDialog = dialog => {
-    if (!dialog.open || dialog.classList.contains('is-closing')) return;
-    if (prefersReducedMotion()) { dialog.close(); return; }
-    dialog.classList.add('is-closing');
-    window.setTimeout(() => {
-      dialog.classList.remove('is-closing');
+  // closing waits for the dialog-out animation; the timer is only a fallback
+  const pendingClose = new WeakMap();
+
+  const finishClose = dialog => {
+    const pending = pendingClose.get(dialog);
+    if (!pending) return;
+    window.clearTimeout(pending.timer);
+    pendingClose.delete(dialog);
+    dialog.classList.remove('is-closing');
+    if (dialog.open) dialog.close();
+    if (pending.after) pending.after();
+  };
+
+  const closeDialog = (dialog, after) => {
+    if (!dialog.open || pendingClose.has(dialog)) return;
+    if (prefersReducedMotion()) {
       dialog.close();
-    }, 180);
+      if (after) after();
+      return;
+    }
+    dialog.classList.add('is-closing');
+    const timer = window.setTimeout(() => finishClose(dialog), 400);
+    pendingClose.set(dialog, { timer, after });
   };
 
   $$('.gift-dialog').forEach(dialog => {
@@ -726,7 +796,19 @@ function burstConfetti(count = 30) {
       if (event.target === dialog) closeDialog(dialog);
     });
 
-    dialog.addEventListener('close', () => sfx.musicDuck(false));
+    dialog.addEventListener('close', () => {
+      sfx.musicDuck(false);
+      const pending = pendingClose.get(dialog);
+      if (pending) {
+        window.clearTimeout(pending.timer);
+        pendingClose.delete(dialog);
+        dialog.classList.remove('is-closing');
+      }
+    });
+
+    dialog.addEventListener('animationend', event => {
+      if (event.target === dialog && event.animationName === 'dialog-out') finishClose(dialog);
+    });
     const next = dialog.querySelector('[data-next]');
     if (next) {
       next.addEventListener('click', () => {
@@ -738,13 +820,7 @@ function burstConfetti(count = 30) {
           if (id === 'letter') return finalGift.getAttribute('aria-disabled') !== 'true' && !opened.has('letter');
           return !opened.has(id);
         });
-        dialog.classList.add('is-closing');
-        window.clearTimeout(nextTimer);
-        nextTimer = window.setTimeout(() => {
-          dialog.classList.remove('is-closing');
-          dialog.close();
-          if (nextId) openGift(nextId, { scene: true });
-        }, 180);
+        closeDialog(dialog, () => { if (nextId) openGift(nextId, { scene: true }); });
       });
     }
   });
@@ -811,7 +887,7 @@ function burstConfetti(count = 30) {
 (() => {
   const original = document.title;
   document.addEventListener('visibilitychange', () => {
-    document.title = document.hidden ? 'wait, where did you go? 🐰' : original;
+    document.title = document.hidden ? 'wait, where did you go?' : original;
   });
 })();
 
@@ -917,15 +993,19 @@ const ROASTS = [
   let done = false;
 
   const place = () => {
-    const pad = 10;
+    const pad = 14; // keeps the focus ring clear of the stage edge
     const stageRect = stage.getBoundingClientRect();
     const btnRect = btn.getBoundingClientRect();
-    const maxX = Math.max(pad, stageRect.width - btnRect.width - pad);
-    const maxY = Math.max(pad, stageRect.height - btnRect.height - pad - 40);
-    poof(btn.offsetLeft + btn.offsetWidth / 2, btn.offsetTop + btn.offsetHeight / 2);
-    btn.style.left = rand(pad, maxX).toFixed(0) + 'px';
-    btn.style.top = rand(pad, maxY).toFixed(0) + 'px';
-    btn.style.transform = 'none';
+    const w = btn.offsetWidth;
+    const h = btn.offsetHeight;
+    // rest position is 50% / 42%; travel is measured from there so layout stays put
+    const restX = stageRect.width / 2;
+    const restY = stageRect.height * .42;
+    const maxX = Math.max(0, restX - w / 2 - pad);
+    const maxY = Math.max(0, Math.min(restY, stageRect.height - restY - 48) - h / 2 - pad);
+    poof(btnRect.left - stageRect.left + btnRect.width / 2, btnRect.top - stageRect.top + btnRect.height / 2);
+    btn.style.setProperty('--court-x', rand(-maxX, maxX).toFixed(0) + 'px');
+    btn.style.setProperty('--court-y', rand(-maxY, maxY).toFixed(0) + 'px');
   };
 
   const poof = (x, y) => {
@@ -971,10 +1051,15 @@ const ROASTS = [
     sfx.blip();
   };
 
+  // pointer users get the chase; tabbing to the button keeps it in place
+  let keyboard = false;
+  window.addEventListener('keydown', () => { keyboard = true; }, true);
+  window.addEventListener('pointerdown', () => { keyboard = false; }, true);
+
   btn.addEventListener('mouseenter', evade);
   btn.addEventListener('click', evade);
   btn.addEventListener('touchstart', evade, { passive: false });
-  btn.addEventListener('focus', evade);
+  btn.addEventListener('focus', () => { if (!keyboard) evade(); });
 
   const appeals = [
     'appeal received. reviewed by the rabbit. denied.',
@@ -1019,11 +1104,134 @@ const ROASTS = [
   const GROUND_Y = 74;
   const CATCH_ZONE = 44;
 
+  /* item art in the same ink-and-flat-fill language as the inline SVG sprite */
+  const INK = '#3A2D55';
+
+  const spriteArt = id => {
+    const sym = document.querySelector(`#i-${id}`);
+    if (!sym) return null;
+    const img = new Image();
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">${sym.innerHTML}</svg>`);
+    return img;
+  };
+  const potatoArt = spriteArt('potato');
+
+  const ART = {
+    potato() {
+      if (potatoArt && potatoArt.complete && potatoArt.naturalWidth) {
+        ctx.drawImage(potatoArt, -36, -36, 72, 72);
+        return;
+      }
+      ctx.fillStyle = '#D9B98A';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 17, -.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#A9824F';
+      for (const [x, y, r] of [[-7, -3, 2.2], [7, 4, 2.2], [0, 9, 1.8]]) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    carrot() {
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#6E9A5B';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.quadraticCurveTo(-4, -22, -12, -25);
+      ctx.moveTo(0, -12);
+      ctx.quadraticCurveTo(0, -24, 1, -29);
+      ctx.moveTo(0, -12);
+      ctx.quadraticCurveTo(4, -22, 12, -25);
+      ctx.stroke();
+      ctx.fillStyle = '#E08A3C';
+      ctx.strokeStyle = INK;
+      ctx.beginPath();
+      ctx.moveTo(0, 29);
+      ctx.quadraticCurveTo(-12, 14, -10, -6);
+      ctx.quadraticCurveTo(-8, -14, 0, -14);
+      ctx.quadraticCurveTo(8, -14, 10, -6);
+      ctx.quadraticCurveTo(12, 14, 0, 29);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#B96A28';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -2); ctx.lineTo(-2, -2);
+      ctx.moveTo(-8, 8); ctx.lineTo(-3, 8);
+      ctx.moveTo(2, 16); ctx.lineTo(5, 16);
+      ctx.stroke();
+    },
+    star() {
+      ctx.lineJoin = 'round';
+      ctx.fillStyle = '#F6D365';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 ? 12 : 27;
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const x = Math.cos(a) * r;
+        const y = Math.sin(a) * r;
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#FFF3D6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-5, -10);
+      ctx.lineTo(-1, -6);
+      ctx.stroke();
+    },
+    broccoli() {
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.fillStyle = '#C9E0A8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-6, 4);
+      ctx.quadraticCurveTo(-9, 18, -4, 26);
+      ctx.quadraticCurveTo(0, 29, 4, 26);
+      ctx.quadraticCurveTo(9, 18, 6, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#6E9A5B';
+      ctx.beginPath();
+      ctx.moveTo(-19, 8);
+      ctx.quadraticCurveTo(-26, -6, -13, -13);
+      ctx.quadraticCurveTo(-8, -24, 3, -19);
+      ctx.quadraticCurveTo(15, -22, 20, -9);
+      ctx.quadraticCurveTo(27, 3, 16, 9);
+      ctx.quadraticCurveTo(8, 15, 0, 10);
+      ctx.quadraticCurveTo(-10, 15, -19, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#8FBF6F';
+      for (const [x, y, r] of [[-10, -5, 3], [0, -9, 3.4], [10, -3, 3], [4, 4, 2.6], [-6, 4, 2.4]]) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+  };
+
   const TYPES = [
-    { emoji: '🥔', points: 1, weight: 60, size: 30, color: '#8C6AC4' },
-    { emoji: '🥕', points: 2, weight: 17, size: 26, color: '#E08A3C' },
-    { emoji: '⭐', points: 5, weight: 8, size: 24, color: '#D9A21B' },
-    { emoji: '🥦', points: -2, weight: 15, size: 28, color: '#5E8C4A' },
+    { art: 'potato', points: 1, weight: 60, size: 30, color: '#8C6AC4' },
+    { art: 'carrot', points: 2, weight: 17, size: 26, color: '#E08A3C' },
+    { art: 'star', points: 5, weight: 8, size: 24, color: '#D9A21B' },
+    { art: 'broccoli', points: -2, weight: 15, size: 28, color: '#5E8C4A' },
   ];
   const TOTAL_WEIGHT = TYPES.reduce((sum, t) => sum + t.weight, 0);
 
@@ -1152,8 +1360,8 @@ const ROASTS = [
       ctx.save();
       ctx.translate(item.x, item.y);
       ctx.rotate(item.rot);
-      ctx.font = `${item.type.size}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
-      ctx.fillText(item.type.emoji, 0, 0);
+      ctx.scale(item.type.size / 64, item.type.size / 64);
+      ART[item.type.art]();
       ctx.restore();
     }
 
@@ -1285,7 +1493,7 @@ const ROASTS = [
         score = Math.max(0, score + gained);
         if (hudScore) {
           hudScore.textContent = score;
-          hudScore.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+          if (!prefersReducedMotion()) hudScore.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
         }
         addFloat(item.x, item.y - 14, { points: gained, color: item.type.color });
         spawnParticles(item.x, item.y, item.type.color, item.type.points >= 5 ? 12 : 6);
@@ -1383,6 +1591,7 @@ const ROASTS = [
     overlay.hidden = false;
     startBtn.focus();
     render();
+    announce(`game over. ${score} points. best ${best}.`);
     sfx.chime();
   };
 
@@ -1467,7 +1676,7 @@ const ROASTS = [
     if (hudScore) hudScore.textContent = '0';
     if (hudTime) hudTime.textContent = String(DURATION);
     overlayTitle.textContent = 'ready?';
-    overlayText.textContent = '30 seconds. feed the rabbit. dodge the broccoli.';
+    overlayText.textContent = 'tap start. the rabbit is hungry.';
     startBtn.textContent = 'start catching';
     overlay.hidden = false;
     render();
@@ -2193,7 +2402,7 @@ const initScenePagers = () => {
     `;
 
     const foot = dialog.querySelector('.gift-dialog__foot');
-    if (foot) foot.before(pager);
+    if (foot) foot.prepend(pager);
     else dialog.querySelector('.gift-dialog__panel')?.append(pager);
 
     const count = pager.querySelector('.pager__count');
@@ -2201,22 +2410,53 @@ const initScenePagers = () => {
     let index = 0;
 
     const update = () => {
+      const atStart = index === 0;
+      const atEnd = index === scenes.length - 1;
       scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === index));
       count.textContent = `${index + 1} / ${scenes.length}`;
-      buttons[0].disabled = index === 0;
-      buttons[1].disabled = index === scenes.length - 1;
+      // aria-disabled keeps the buttons focusable, so keyboard focus never vanishes mid-paging
+      buttons[0].setAttribute('aria-disabled', String(atStart));
+      buttons[1].setAttribute('aria-disabled', String(atEnd));
+      buttons[1].textContent = atEnd ? '✓' : '›';
+      buttons[1].setAttribute('aria-label', atEnd ? 'Last page' : 'Next page');
       pager.hidden = !isPhone();
+    };
+
+    const go = next => {
+      const target = Math.max(0, Math.min(scenes.length - 1, next));
+      if (target === index) return;
+      host.classList.toggle('is-back', target < index);
+      index = target;
+      update();
+      sfx.blip();
     };
 
     for (const button of buttons) {
       button.addEventListener('click', () => {
-        const nextIndex = Math.max(0, Math.min(scenes.length - 1, index + Number(button.dataset.dir)));
-        if (nextIndex === index) return;
-        index = nextIndex;
-        update();
-        sfx.blip();
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        go(index + Number(button.dataset.dir));
       });
     }
+
+    /* swipe between scenes - the natural gesture on a phone */
+    let startX = 0;
+    let startY = 0;
+    let swiping = false;
+    host.addEventListener('pointerdown', event => {
+      if (!isPhone()) return;
+      swiping = true;
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    window.addEventListener('pointerup', event => {
+      if (!swiping) return;
+      swiping = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      go(index + (dx < 0 ? 1 : -1));
+    });
+    window.addEventListener('pointercancel', () => { swiping = false; });
 
     dialog.addEventListener('scene', event => {
       const detail = event.detail || {};
@@ -2224,11 +2464,14 @@ const initScenePagers = () => {
         ? detail.index
         : scenes.findIndex(scene => scene.dataset.scene === detail.name);
       if (at < 0) return;
-      index = Math.max(0, Math.min(scenes.length - 1, at));
+      const target = Math.max(0, Math.min(scenes.length - 1, at));
+      if (target === index) return;
+      host.classList.toggle('is-back', target < index);
+      index = target;
       update();
     });
 
-    dialog.addEventListener('close', () => { index = 0; update(); });
+    dialog.addEventListener('close', () => { index = 0; host.classList.remove('is-back'); update(); });
     let resizeFrame = 0;
     window.addEventListener('resize', () => {
       if (resizeFrame) return;
@@ -2320,10 +2563,17 @@ initScenePagers();
   ];
 
   let count = 0;
+  let teaseTimer = 0;
+  const tease = document.getElementById('gift-tease');
+
+  const openTease = () => {
+    if (teaseTimer) { window.clearTimeout(teaseTimer); teaseTimer = 0; }
+    if (tease && !tease.open) document.getElementById('tease-open')?.click();
+  };
 
   card.addEventListener('click', () => {
     if (card.classList.contains('is-revealed')) {
-      document.getElementById('tease-open')?.click();
+      openTease();
       return;
     }
 
@@ -2338,9 +2588,14 @@ initScenePagers();
       sfx.blip();
       if (count === beats.length) {
         card.classList.add('is-revealed');
-        window.setTimeout(() => document.getElementById('tease-open')?.click(), 500);
+        teaseTimer = window.setTimeout(openTease, 500);
       }
     }
+  });
+
+  // a queued auto-open must never reopen the tease after it was closed
+  tease?.addEventListener('close', () => {
+    if (teaseTimer) { window.clearTimeout(teaseTimer); teaseTimer = 0; }
   });
 })();
 
@@ -2363,6 +2618,7 @@ initScenePagers();
   const line = $('#cake-line');
   const blowBtn = $('#cake-blow');
   const replayBtn = $('#cake-replay');
+  const nextBtn = $('#cake-next');
   if (!stage || !cake || !rabbit || !blowBtn) return;
 
   let state = 'idle';
@@ -2397,7 +2653,8 @@ initScenePagers();
     blowBtn.disabled = false;
     blowBtn.textContent = 'blow the candle';
     if (replayBtn) replayBtn.hidden = true;
-    say('make a wish. then blow the candle.');
+    if (nextBtn) nextBtn.hidden = true;
+    say('make a wish. then blow the candle. it takes three.');
   };
 
   const eat = () => {
@@ -2428,7 +2685,9 @@ initScenePagers();
       plate.classList.add('is-shown');
       say('happy birthday. do not tell the rabbit.');
       sfx.sparkle();
+      burstConfetti(26);
       if (replayBtn) replayBtn.hidden = false;
+      if (nextBtn) nextBtn.hidden = false;
       state = 'done';
     }, 4 * 380 + 2900);
   };
@@ -2473,6 +2732,11 @@ initScenePagers();
   });
 
   if (replayBtn) replayBtn.addEventListener('click', reset);
+
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    const shelf = $('#gifts');
+    if (shelf) shelf.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  });
 })();
 
 /* ---------- the reply postcard ---------- */
@@ -2486,6 +2750,7 @@ initScenePagers();
   const shareBtn = $('#reply-share');
   const againBtn = $('#reply-again');
   const hint = $('#reply-hint');
+  const countEl = $('#reply-count');
   const moodsEl = $('#reply-moods');
   if (!textEl || !makeBtn || !canvasEl) return;
 
@@ -2495,6 +2760,15 @@ initScenePagers();
 
   let replyUrl = null;
   textEl.value = draft.text || '';
+
+  const maxLen = textEl.maxLength > 0 ? textEl.maxLength : 240;
+  const renderCount = () => {
+    if (!countEl) return;
+    const n = textEl.value.length;
+    countEl.hidden = maxLen - n > 40;
+    countEl.textContent = `${n} / ${maxLen}`;
+    countEl.classList.toggle('is-full', n >= maxLen);
+  };
 
   const moodButtons = moodsEl ? $$('.chip', moodsEl) : [];
   const setMood = mood => moodButtons.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.mood === mood)));
@@ -2506,6 +2780,8 @@ initScenePagers();
   };
 
   textEl.addEventListener('input', saveDraft);
+  textEl.addEventListener('input', renderCount);
+  renderCount();
   for (const chip of moodButtons) {
     chip.addEventListener('click', () => { setMood(chip.dataset.mood); saveDraft(); });
   }
@@ -2554,9 +2830,22 @@ initScenePagers();
     g.font = '700 46px Caveat, cursive';
     g.fillText('to: the taller one,', 72, 138);
 
-    g.font = '700 40px Fraunces, Georgia, serif';
+    const noteW = W - 420;
+    const noteTop = 236;
+    const noteBottom = H - 260;
+    let noteSize = 40;
+    let noteGap = 58;
+    let noteLines = [];
+    for (;;) {
+      g.font = `700 ${noteSize}px Fraunces, Georgia, serif`;
+      noteLines = wrap(g, note, noteW);
+      noteGap = Math.round(noteSize * 1.45);
+      const fits = noteLines.length <= 15 && noteLines.length * noteGap <= noteBottom - noteTop;
+      if (fits || noteSize <= 24) break;
+      noteSize -= 2;
+    }
     g.fillStyle = '#3A2D55';
-    wrap(g, note, W - 420).slice(0, 15).forEach((line, i) => g.fillText(line, 72, 236 + i * 58));
+    noteLines.forEach((line, i) => g.fillText(line, 72, noteTop + i * noteGap));
 
     g.font = '700 42px Caveat, cursive';
     g.fillStyle = '#7A57B4';
@@ -2621,8 +2910,7 @@ initScenePagers();
 
     if (downloadEl) {
       downloadEl.href = replyUrl;
-      const isIOS = /iP(hone|ad|od)/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
-      if (isIOS) downloadEl.setAttribute('target', '_blank');
+      if (isIOS()) downloadEl.setAttribute('target', '_blank');
       else downloadEl.removeAttribute('target');
     }
 
@@ -2643,6 +2931,7 @@ initScenePagers();
     if (moodsEl) moodsEl.hidden = true;
     makeBtn.hidden = true;
     if (hint) hint.hidden = true;
+    if (countEl) countEl.hidden = true;
     status.textContent = '';
     sfx.sparkle();
   };
@@ -2657,6 +2946,7 @@ initScenePagers();
       if (moodsEl) moodsEl.hidden = false;
       makeBtn.hidden = false;
       if (hint) hint.hidden = false;
+      renderCount();
       textEl.focus();
     });
   }
@@ -2690,6 +2980,7 @@ initScenePagers();
   };
 
   opener.addEventListener('click', () => {
+    if (dialog.open) return; // already open: a second click must not reset the steps
     index = 0;
     revealed = false;
     text.hidden = false;

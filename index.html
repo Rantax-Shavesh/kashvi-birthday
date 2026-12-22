@@ -2,8 +2,8 @@
 <html lang="en-IN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Happy 15th, Kashvi 🐰</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Happy 15th, Kashvi</title>
   <meta name="description" content="A tiny birthday website for Kashvi: ten gifts, rabbit-approved, lavender-certified, chilly-potato-powered." />
   <meta name="robots" content="noindex, nofollow" />
   <meta property="og:type" content="website" />
@@ -27,7 +27,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="photos/hero.jpg" fetchpriority="high" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="kitchen.css" />
   <script src="script.js" defer></script>
@@ -138,6 +140,29 @@
       <rect x="26" y="8" width="12" height="8" rx="3" fill="#3A2D55" />
       <path d="M26 40 h12" stroke="#FFF0E8" stroke-width="3" stroke-linecap="round" />
     </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24">
+      <path d="M4 9.5 h3.2 L12 5.5 v13 L7.2 14.5 H4 z" fill="currentColor" />
+      <path d="M15.2 9.2 q1.8 2.8 0 5.6 M18 6.6 q3.6 5.4 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24">
+      <path d="M4 9.5 h3.2 L12 5.5 v13 L7.2 14.5 H4 z" fill="currentColor" />
+      <path d="M15.4 9.4 l5.2 5.2 M20.6 9.4 l-5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.4 14.6 A8.6 8.6 0 1 1 9.4 3.6 a7 7 0 0 0 11 11 z" fill="currentColor" />
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.4" fill="currentColor" />
+      <path d="M12 2.6 v2.2 M12 19.2 v2.2 M2.6 12 h2.2 M19.2 12 h2.2 M5.4 5.4 l1.6 1.6 M17 17 l1.6 1.6 M18.6 5.4 L17 7 M7 17 l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </symbol>
+    <symbol id="i-rabbit" viewBox="0 0 24 24">
+      <path d="M9.2 10.2 C7.7 6.9 7.7 3.4 9 3 c1.3 -.4 1.8 3.9 1.8 7 M14.8 10.2 c1.5 -3.3 1.5 -6.8 .2 -7.2 c-1.3 -.4 -1.8 3.9 -1.8 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      <path d="M12 21.2 c-3.7 0 -6.2 -2.7 -6.2 -5.9 c0 -3.2 2.5 -5.5 6.2 -5.5 s6.2 2.3 6.2 5.5 c0 3.2 -2.5 5.9 -6.2 5.9 z" fill="none" stroke="currentColor" stroke-width="1.7" />
+      <circle cx="9.9" cy="14.4" r="1" fill="currentColor" />
+      <circle cx="14.1" cy="14.4" r="1" fill="currentColor" />
+      <path d="M12 16.1 l-.9 .9 h1.8 z" fill="currentColor" />
+      <path d="M10.3 18.3 q1.7 1.1 3.4 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+    </symbol>
   </svg>
   <noscript>
     <div class="noscript">this gift runs on JavaScript. turn it on and refresh. 🐰</div>
@@ -148,10 +173,11 @@
     <div class="intro__spot" aria-hidden="true"></div>
     <div class="intro__stage">
       <p class="intro__presents">shri shri productions presents</p>
-      <h2 class="intro__title">Happy 15th,<br /><span>Kashvi</span></h2>
+      <p class="intro__title">Happy 15th,<br /><span>Kashvi</span></p>
       <p class="intro__sub">ten gifts. one at a time. one betrayal.</p>
       <button id="intro-start" class="intro__start" type="button">tap to open</button>
       <p class="intro__note">(sound on. trust me.)</p>
+      <button id="intro-skip" class="intro__skip" type="button">skip the drama</button>
     </div>
   </div>
   <div class="stars" aria-hidden="true"></div>
@@ -162,11 +188,11 @@
     <span class="topbar__tag">for kashvi · 26.12</span>
     <div class="topbar__actions">
       <button id="sound-toggle" class="theme-toggle" type="button" aria-pressed="true" aria-label="Sound" title="Toggle sound">
-        <span id="sound-icon" class="theme-toggle__icon" aria-hidden="true">🔊</span>
+        <svg class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use id="sound-icon" href="#i-sound" /></svg>
         <span id="sound-text" class="theme-toggle__text">sound on</span>
       </button>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="2 AM mode" title="Toggle 2 AM mode">
-        <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+        <svg class="theme-toggle__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use id="theme-icon" href="#i-moon" /></svg>
         <span class="theme-toggle__text">2 AM mode</span>
       </button>
     </div>
@@ -249,7 +275,7 @@
         </button>
         <p class="hero__scribble">this rabbit is 6'2" (in spirit)</p>
         <figure class="snap snap--hero">
-          <img src="photos/hero.jpg" alt="close-up of Kashvi in a pink top with a bindi" />
+          <img src="photos/hero.jpg" alt="close-up of Kashvi in a pink top with a bindi" width="720" height="405" fetchpriority="high" />
           <figcaption>the birthday girl, allegedly.</figcaption>
         </figure>
       </div>
@@ -333,11 +359,12 @@
         </div>
       </div>
 
-      <p class="cake-line" id="cake-line" aria-live="polite">make a wish. then blow the candle.</p>
+      <p class="cake-line" id="cake-line" aria-live="polite">make a wish. then blow the candle. it takes three.</p>
 
       <div class="cake-actions">
         <button id="cake-blow" class="btn btn--primary" type="button">blow the candle</button>
         <button id="cake-replay" class="btn btn--ghost" type="button" hidden>again</button>
+        <button id="cake-next" class="btn btn--primary" type="button" hidden>to the gift shelf →</button>
       </div>
     </section>
 
@@ -350,100 +377,143 @@
       </header>
 
       <div class="shelf-bar">
-        <p id="shelf-progress" class="shelf-bar__text">0 of 9 opened</p>
+        <p id="shelf-progress" class="shelf-bar__text" role="status" aria-live="polite">0 of 10 gifts open</p>
         <div class="shelf-bar__track" aria-hidden="true"><span id="shelf-fill" class="shelf-bar__fill"></span></div>
         <button id="rabbit-count" class="rabbit-count" type="button" aria-label="Hidden rabbits found">🐰 0/10</button>
       </div>
 
       <div class="gift-grid" id="gift-grid">
-        <button class="gift" data-gift="roast" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="roast" type="button" aria-haspopup="dialog" aria-labelledby="g-roast-label g-roast-tease" aria-describedby="g-roast-state">
           <span class="gift__tag">01</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">The Roast Dispenser</span>
-          <span class="gift__tease">height, sleep, snacks</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-roast-label">The Roast Dispenser</span>
+          <span class="gift__tease" id="g-roast-tease">height, sleep, snacks</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-roast-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="court" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="court" type="button" aria-haspopup="dialog" aria-labelledby="g-court-label g-court-tease" aria-describedby="g-court-state">
           <span class="gift__tag">02</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">Height Court™</span>
-          <span class="gift__tease">official. legal. smol.</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-court-label">Height Court™</span>
+          <span class="gift__tease" id="g-court-tease">official. legal. smol.</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-court-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="game" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="game" type="button" aria-haspopup="dialog" aria-labelledby="g-game-label g-game-tease" aria-describedby="g-game-state">
           <span class="gift__tag">03</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">Chilly Potato Catch</span>
-          <span class="gift__tease">30 seconds of chaos</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-game-label">Chilly Potato Catch</span>
+          <span class="gift__tease" id="g-game-tease">30 seconds of chaos</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-game-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="katrina" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="katrina" type="button" aria-haspopup="dialog" aria-labelledby="g-katrina-label g-katrina-tease" aria-describedby="g-katrina-state">
           <span class="gift__tag">04</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">The Katrina Booth</span>
-          <span class="gift__tease">your bollywood entrance</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-katrina-label">The Katrina Booth</span>
+          <span class="gift__tease" id="g-katrina-tease">your bollywood entrance</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-katrina-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="kit" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="kit" type="button" aria-haspopup="dialog" aria-labelledby="g-kit-label g-kit-tease" aria-describedby="g-kit-state">
           <span class="gift__tag">05</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">The 2 AM Kit</span>
-          <span class="gift__tease">a list and a breather</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-kit-label">The 2 AM Kit</span>
+          <span class="gift__tease" id="g-kit-tease">a list and a breather</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-kit-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="playlist" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="playlist" type="button" aria-haspopup="dialog" aria-labelledby="g-playlist-label g-playlist-tease" aria-describedby="g-playlist-state">
           <span class="gift__tag">06</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">Chatpate Songs</span>
-          <span class="gift__tease">nine tracks, ranked by spice</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-playlist-label">Chatpate Songs</span>
+          <span class="gift__tease" id="g-playlist-tease">nine tracks, ranked by spice</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-playlist-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="notes" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="notes" type="button" aria-haspopup="dialog" aria-labelledby="g-notes-label g-notes-tease" aria-describedby="g-notes-state">
           <span class="gift__tag">07</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">Open When…</span>
-          <span class="gift__tease">three notes for three moods</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-notes-label">Open When…</span>
+          <span class="gift__tease" id="g-notes-tease">three notes for three moods</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-notes-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="kitchen" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="kitchen" type="button" aria-haspopup="dialog" aria-labelledby="g-kitchen-label g-kitchen-tease" aria-describedby="g-kitchen-state">
           <span class="gift__tag">08</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">The Kitchen</span>
-          <span class="gift__tease">cook. the rabbit judges.</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-kitchen-label">The Kitchen</span>
+          <span class="gift__tease" id="g-kitchen-tease">cook. the rabbit judges.</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-kitchen-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift" data-gift="delhi" type="button" aria-haspopup="dialog">
+        <button class="gift" data-gift="delhi" type="button" aria-haspopup="dialog" aria-labelledby="g-delhi-label g-delhi-tease" aria-describedby="g-delhi-state">
           <span class="gift__tag">09</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
-          <span class="gift__label">Delhi, Your Version</span>
-          <span class="gift__tease">been there? liked that?</span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
+          <span class="gift__label" id="g-delhi-label">Delhi, Your Version</span>
+          <span class="gift__tease" id="g-delhi-tease">been there? liked that?</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-delhi-state" data-state>not opened yet</span>
         </button>
 
-        <button class="gift gift--mystery" id="mystery-gift" type="button">
+        <button class="gift gift--mystery" id="mystery-gift" type="button" aria-labelledby="mystery-label mystery-hint">
           <span class="gift__tag">?</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
           <span class="gift__label" id="mystery-label">don't open this</span>
           <span class="gift__tease" id="mystery-hint">seriously. don't.</span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
         </button>
 
-        <button class="gift gift--final is-locked" data-gift="letter" type="button" aria-haspopup="dialog" aria-disabled="true" aria-describedby="final-hint">
+        <button class="gift gift--final is-locked" data-gift="letter" type="button" aria-haspopup="dialog" aria-disabled="true" aria-labelledby="g-letter-label" aria-describedby="final-hint g-letter-state">
           <span class="gift__tag">the last one</span>
-          <span class="gift__box" aria-hidden="true"><span class="gift__ribbon"></span></span>
+          <span class="gift__box" aria-hidden="true">
+            <span class="gift__lid"></span><span class="gift__body"></span>
+            <span class="gift__ribbon"></span><span class="gift__bow"><i></i><i></i><b></b></span>
+          </span>
           <span class="gift__meta">
-            <span class="gift__label">The Last Gift</span>
+            <span class="gift__label" id="g-letter-label">The Last Gift</span>
             <span class="gift__tease" id="final-hint">unlocks when the rest are open</span>
           </span>
           <span class="gift__done" aria-hidden="true">opened ✓</span>
+          <span class="sr-only" id="g-letter-state" data-state>not opened yet</span>
         </button>
       </div>
 
@@ -453,7 +523,7 @@
     <!-- ============ THE DRAWER · appears once everything is open ============ -->
     <section id="drawer" class="section drawer" hidden>
       <header class="section__head">
-        <p class="eyebrow" id="drawer-eyebrow">nine gifts open</p>
+        <p class="eyebrow" id="drawer-eyebrow">nine of ten gifts open</p>
         <h2>The drawer stays open.</h2>
         <p>No more boxes. The useful stuff lives here now, and every gift is one tap away.</p>
       </header>
@@ -572,7 +642,7 @@
       </g>
     </svg>
     <p class="footer__line">made with 0 rupees, too many late nights, and one very unserious rabbit · Delhi, India</p>
-    <p class="footer__line footer__line--mini">PS: day-after-Christmas birthdays deserve double the cake 🐰</p>
+    <p class="footer__line footer__line--mini">PS: day-after-Christmas birthdays deserve double the cake <svg class="footer__rabbit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-rabbit" /></svg></p>
   </footer>
 
   <!-- =========================================================
@@ -588,10 +658,10 @@
       </header>
       <h2 id="gift-roast-title" class="gift-dialog__title">The Roast Dispenser</h2>
       <div class="gift-dialog__body">
-        <p class="card__hint">Height? Checked. Sleep schedule? Checked. Chilly potato addiction? Checked.</p>
+        <p class="card__hint">Your height, your sleep schedule, your chilly potato habit. I took notes.</p>
         <div class="roast-stage">
           <div class="rabbit-face" aria-hidden="true">🐰</div>
-          <p id="roast-line" class="roast-line">Tap the button. I have opinions.</p>
+          <p id="roast-line" class="roast-line">tap the button. i have opinions.</p>
         </div>
         <button id="roast-btn" class="btn btn--dark" type="button">roast me, I can take it</button>
         <p class="micro">roasts served: <span id="roast-count">0</span></p>
@@ -653,10 +723,10 @@
             <span>best <strong id="game-best">0</strong></span>
           </div>
           <div class="game__stage">
-            <canvas id="game-canvas" role="img" tabindex="0" aria-label="Chilly potato catching mini game" aria-describedby="game-help"></canvas>
+            <canvas id="game-canvas" tabindex="0" role="application" aria-roledescription="mini game" aria-label="Chilly Potato Catch" aria-describedby="game-help"></canvas>
             <div id="game-overlay" class="game__overlay">
               <p id="game-overlay-title" class="game__overlay-title" role="status" aria-live="polite">ready?</p>
-              <p id="game-overlay-text" class="game__overlay-text">30 seconds. feed the rabbit. dodge the broccoli.</p>
+              <p id="game-overlay-text" class="game__overlay-text">tap start. the rabbit is hungry.</p>
               <button id="game-start" class="btn btn--primary" type="button">start catching</button>
               <button id="game-endless" class="btn btn--ghost" type="button" hidden>endless mode →</button>
             </div>
@@ -754,14 +824,14 @@
       </header>
       <h2 id="gift-playlist-title" class="gift-dialog__title">Chatpate Songs</h2>
       <div class="gift-dialog__body">
-        <p class="card__hint">Same energy as you: loud, fun, and impossible to skip. Links open on YouTube because I have zero budget and no DJ licence.</p>
+        <p class="card__hint">Your 2 AM kitchen dance, in nine songs. Links open on YouTube because I have zero budget and no DJ licence.</p>
         <div class="playlist-pages" data-scenes>
           <div class="scene">
             <ol class="song-list" data-take="5"></ol>
           </div>
           <div class="scene">
             <ol class="song-list" data-take="4"></ol>
-            <p class="micro">that's the playlist. no skips, no shuffling, no mercy.</p>
+            <p class="micro">that's the playlist. press play and don't touch it.</p>
           </div>
         </div>
       </div>
@@ -824,7 +894,7 @@
     </div>
   </dialog>
 
-  <!-- 09 · kitchen -->
+  <!-- 08 · kitchen -->
   <dialog class="gift-dialog" id="gift-kitchen" aria-labelledby="gift-kitchen-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
@@ -844,7 +914,7 @@
     </div>
   </dialog>
 
-  <!-- 10 · delhi -->
+  <!-- 09 · delhi -->
   <dialog class="gift-dialog" id="gift-delhi" aria-labelledby="gift-delhi-title">
     <div class="gift-dialog__panel">
       <header class="gift-dialog__bar">
@@ -856,16 +926,20 @@
         <div class="delhi-pages" data-scenes>
           <div class="scene">
             <p class="card__hint">Mark where you've been. Then tell me what you like.</p>
-            <ul class="delhi__list" data-take="8"></ul>
+            <ul class="delhi__list" data-take="6"></ul>
             <button id="delhi-skip" class="btn btn--ghost btn--tiny" type="button">skip the list · just recommend →</button>
           </div>
 
           <div class="scene">
-            <ul class="delhi__list" data-take="8"></ul>
+            <ul class="delhi__list" data-take="6"></ul>
           </div>
 
           <div class="scene">
-            <ul class="delhi__list" data-take="8"></ul>
+            <ul class="delhi__list" data-take="6"></ul>
+          </div>
+
+          <div class="scene">
+            <ul class="delhi__list" data-take="6"></ul>
             <p class="micro">that's all twenty-four. you can change your answers anytime.</p>
           </div>
 
@@ -894,7 +968,7 @@
     </div>
   </dialog>
 
-  <!-- 11 · the letter (final) -->
+  <!-- the last one · the letter (final) -->
   <dialog class="gift-dialog" id="gift-letter" aria-labelledby="gift-letter-title">
     <div class="confetti-layer" aria-hidden="true"></div>
     <div class="gift-dialog__panel">
@@ -963,6 +1037,7 @@
             <h2 class="reply__title">Write back</h2>
             <p id="reply-hint" class="reply__hint">say something. i'll pretend i didn't cry.</p>
             <textarea id="reply-text" class="reply__text" maxlength="240" placeholder="dear taller one…" aria-label="Your reply"></textarea>
+            <p id="reply-count" class="reply__count" aria-live="polite" hidden></p>
             <div id="reply-moods" class="reply__moods" role="group" aria-label="Mood">
               <button class="chip" type="button" data-mood="happy" aria-pressed="true">happy</button>
               <button class="chip" type="button" data-mood="soft" aria-pressed="false">soft</button>
@@ -1007,7 +1082,7 @@
         <button id="tease-btn" class="btn btn--primary" type="button">tell me</button>
         <div id="tease-reveal" class="tease__reveal" hidden>
           <p class="tease__kicker">okay. here it is.</p>
-          <p class="tease__secret">you're my favourite person to be awake at 2 AM with. and the funniest person i know who isn't me. that's the whole secret. happy birthday.</p>
+          <p class="tease__secret">you're my favourite 2 AM texter. and the funniest person i know who isn't me. that's the whole secret. happy birthday.</p>
           <span class="tease__stamp">worth it ✓</span>
         </div>
       </div>
