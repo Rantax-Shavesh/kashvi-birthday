@@ -185,8 +185,40 @@ const sfx = (() => {
       src.connect(filter).connect(amp).connect(ac.destination);
       src.start();
     },
-    chomp() { tone(rand(90, 120), .09, 'square', .05, -50); },
-    hop() { tone(rand(320, 380), .08, 'sine', .04, 180); },
+    chomp() {
+      const ac = audio();
+      if (!ac) return;
+      const t = ac.currentTime;
+
+      const thump = ac.createOscillator();
+      const thumpGain = ac.createGain();
+      thump.type = 'sine';
+      thump.frequency.setValueAtTime(rand(110, 150), t);
+      thump.frequency.exponentialRampToValueAtTime(52, t + .08);
+      thumpGain.gain.setValueAtTime(.06, t);
+      thumpGain.gain.exponentialRampToValueAtTime(.0001, t + .11);
+      thump.connect(thumpGain).connect(ac.destination);
+      thump.start(t);
+      thump.stop(t + .12);
+
+      for (let i = 0; i < 3; i++) {
+        const start = t + i * .035;
+        const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * .05), ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / data.length) ** 2;
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = rand(1800, 3200);
+        bp.Q.value = .8;
+        const grain = ac.createGain();
+        grain.gain.setValueAtTime(.05, start);
+        src.connect(bp).connect(grain).connect(ac.destination);
+        src.start(start);
+      }
+    },
+    hop() { tone(rand(280, 320), .12, 'sine', .04, 160); },
     stamp() { tone(170, .12, 'square', .05, -60); },
     musicStart() {
       const ac = audio();
