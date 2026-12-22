@@ -254,6 +254,84 @@
       </div>
     </div>
 
+    <!-- ============ THE CAKE ============ -->
+    <section id="cake-scene" class="cake-section" aria-label="Birthday cake">
+      <div class="cake-stage" id="cake-stage">
+        <div class="cake-table" aria-hidden="true"></div>
+
+        <div class="cake" id="cake" data-bites="0" aria-hidden="true">
+          <svg class="cake__svg" viewBox="0 0 220 180">
+            <ellipse cx="110" cy="158" rx="88" ry="13" fill="#FFFDF8" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="110" cy="154" rx="66" ry="7" fill="#F1E9FB" />
+            <g class="cake__body">
+              <rect x="52" y="104" width="116" height="48" rx="10" fill="#FFD9C7" stroke="#3A2D55" stroke-width="3" />
+              <path d="M52 118 q14 12 29 0 t29 0 t29 0 t29 0 v-14 h-116 z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="3" />
+              <path d="M56 114 q0 12 6 12 q6 0 6 -12 M84 112 q0 16 7 16 q7 0 7 -16 M116 112 q0 14 7 14 q7 0 7 -14 M146 114 q0 11 6 11 q6 0 6 -11" fill="#F7C8DC" stroke="#3A2D55" stroke-width="2.5" />
+              <rect x="70" y="132" width="10" height="4" rx="2" fill="#8C6AC4" transform="rotate(-20 70 132)" />
+              <rect x="92" y="138" width="10" height="4" rx="2" fill="#5E8C4A" transform="rotate(15 92 138)" />
+              <rect x="120" y="130" width="10" height="4" rx="2" fill="#D9A21B" transform="rotate(-12 120 130)" />
+              <rect x="142" y="138" width="10" height="4" rx="2" fill="#D96A8A" transform="rotate(24 142 138)" />
+              <rect x="80" y="146" width="10" height="4" rx="2" fill="#5B6FA8" transform="rotate(18 80 146)" />
+              <rect x="132" y="146" width="10" height="4" rx="2" fill="#8C6AC4" transform="rotate(-16 132 146)" />
+            </g>
+            <g class="cake__candle">
+              <rect x="105" y="70" width="10" height="34" rx="4" fill="#E0D2F5" stroke="#3A2D55" stroke-width="2.5" />
+              <path d="M105 80 h10 M105 90 h10" stroke="#8C6AC4" stroke-width="2" />
+              <path class="cake__flame" d="M110 52 q9 10 0 18 q-9 -8 0 -18" fill="#FFB347" />
+              <path class="cake__flame cake__flame--inner" d="M110 58 q4 5 0 9 q-4 -4 0 -9" fill="#FFE9A8" />
+            </g>
+            <g class="cake__smoke">
+              <circle cx="110" cy="58" r="3" fill="#9B8FB8" />
+              <circle cx="106" cy="52" r="4" fill="#9B8FB8" />
+              <circle cx="114" cy="46" r="3" fill="#9B8FB8" />
+            </g>
+          </svg>
+        </div>
+
+        <svg id="cake-rabbit" class="cake-rabbit" viewBox="0 0 140 170" aria-hidden="true">
+          <g class="cake-rabbit__svg">
+            <ellipse cx="54" cy="36" rx="11" ry="32" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" transform="rotate(-8 54 36)" />
+            <ellipse cx="86" cy="36" rx="11" ry="32" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" transform="rotate(8 86 36)" />
+            <ellipse cx="54" cy="38" rx="5" ry="20" fill="#F7C8DC" transform="rotate(-8 54 38)" />
+            <ellipse cx="86" cy="38" rx="5" ry="20" fill="#F7C8DC" transform="rotate(8 86 38)" />
+            <circle cx="106" cy="122" r="9" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="70" cy="118" rx="32" ry="30" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="52" cy="150" rx="15" ry="8" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="88" cy="150" rx="15" ry="8" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="42" cy="118" rx="9" ry="7" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" transform="rotate(18 42 118)" />
+            <ellipse cx="98" cy="118" rx="9" ry="7" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" transform="rotate(-18 98 118)" />
+            <ellipse cx="70" cy="74" rx="32" ry="28" fill="#F5EFFF" stroke="#3A2D55" stroke-width="3" />
+            <ellipse cx="50" cy="80" rx="6" ry="4" fill="#F7C8DC" opacity=".8" />
+            <ellipse cx="90" cy="80" rx="6" ry="4" fill="#F7C8DC" opacity=".8" />
+            <circle cx="58" cy="70" r="3" fill="#3A2D55" />
+            <circle cx="82" cy="70" r="3" fill="#3A2D55" />
+            <path d="M70 78 l-4 4 h8 z" fill="#E88BB0" />
+            <ellipse class="cake-rabbit__mouth" cx="70" cy="88" rx="5" ry="3.5" fill="#3A2D55" />
+            <g class="cake-rabbit__slice">
+              <path d="M58 132 L66 108 h14 l-4 24 z" fill="#FFD9C7" stroke="#3A2D55" stroke-width="2.5" stroke-linejoin="round" />
+              <path d="M57 122 q7 7 14 0 t12 0 l-2 -8 h-23 z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="2" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="cake-plate" id="cake-plate" aria-hidden="true">
+          <svg viewBox="0 0 140 90">
+            <ellipse cx="70" cy="72" rx="56" ry="11" fill="#FFFDF8" stroke="#3A2D55" stroke-width="3" />
+            <path d="M46 64 l12 -34 h34 l-6 34 z" fill="#FFD9C7" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+            <path d="M44 54 q10 8 20 0 t20 0 l-2 -10 h-36 z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="2.5" />
+            <circle cx="66" cy="40" r="3" fill="#D96A8A" />
+          </svg>
+        </div>
+      </div>
+
+      <p class="cake-line" id="cake-line" aria-live="polite">make a wish. then blow the candle.</p>
+
+      <div class="cake-actions">
+        <button id="cake-blow" class="btn btn--primary" type="button">blow the candle</button>
+        <button id="cake-replay" class="btn btn--ghost" type="button" hidden>again</button>
+      </div>
+    </section>
+
     <!-- ============ GIFT SHELF ============ -->
     <section id="gifts" class="section">
       <header class="section__head">

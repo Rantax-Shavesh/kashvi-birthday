@@ -185,6 +185,8 @@ const sfx = (() => {
       src.connect(filter).connect(amp).connect(ac.destination);
       src.start();
     },
+    chomp() { tone(rand(90, 120), .09, 'square', .05, -50); },
+    hop() { tone(rand(320, 380), .08, 'sine', .04, 180); },
     stamp() { tone(170, .12, 'square', .05, -60); },
     musicStart() {
       const ac = audio();
@@ -2743,6 +2745,127 @@ const SONGS = [
     img.addEventListener('load', done, { once: true });
     img.addEventListener('error', done, { once: true });
   }
+})();
+
+/* ---------- the cake ---------- */
+(() => {
+  const stage = $('#cake-stage');
+  const cake = $('#cake');
+  const rabbit = $('#cake-rabbit');
+  const plate = $('#cake-plate');
+  const line = $('#cake-line');
+  const blowBtn = $('#cake-blow');
+  const replayBtn = $('#cake-replay');
+  if (!stage || !cake || !rabbit || !blowBtn) return;
+
+  let state = 'idle';
+  let blows = 0;
+  let timers = [];
+
+  const later = (fn, ms) => timers.push(window.setTimeout(fn, ms));
+  const say = text => { if (line) line.textContent = text; };
+
+  const crumbs = () => {
+    if (prefersReducedMotion()) return;
+    for (let i = 0; i < 5; i++) {
+      const crumb = document.createElement('span');
+      crumb.className = 'crumb';
+      crumb.style.setProperty('--cx', rand(-80, 80).toFixed(0) + 'px');
+      crumb.style.setProperty('--cy', rand(-60, -10).toFixed(0) + 'px');
+      stage.append(crumb);
+      window.setTimeout(() => crumb.remove(), 800);
+    }
+  };
+
+  const reset = () => {
+    timers.forEach(window.clearTimeout);
+    timers = [];
+    state = 'idle';
+    blows = 0;
+    cake.dataset.bites = '0';
+    cake.classList.remove('is-puffed', 'is-out');
+    rabbit.classList.remove('is-in', 'is-hopping', 'is-eating', 'has-slice');
+    plate.classList.remove('is-shown');
+    blowBtn.hidden = false;
+    blowBtn.disabled = false;
+    blowBtn.textContent = 'blow the candle';
+    if (replayBtn) replayBtn.hidden = true;
+    say('make a wish. then blow the candle.');
+  };
+
+  const eat = () => {
+    rabbit.classList.add('is-eating');
+    say('the rabbit is eating your cake.');
+
+    for (let bite = 1; bite <= 4; bite++) {
+      later(() => {
+        cake.dataset.bites = String(bite);
+        crumbs();
+        sfx.chomp();
+      }, bite * 380);
+    }
+
+    later(() => {
+      rabbit.classList.remove('is-eating', 'is-in');
+      say('…okay. it is gone.');
+    }, 4 * 380 + 500);
+
+    later(() => {
+      rabbit.classList.add('is-in', 'has-slice');
+      say('one piece left. for you.');
+      sfx.hop();
+    }, 4 * 380 + 1700);
+
+    later(() => {
+      rabbit.classList.remove('has-slice');
+      plate.classList.add('is-shown');
+      say('happy birthday. do not tell the rabbit.');
+      sfx.sparkle();
+      if (replayBtn) replayBtn.hidden = false;
+      state = 'done';
+    }, 4 * 380 + 2900);
+  };
+
+  const wish = () => {
+    state = 'wishing';
+    cake.classList.add('is-out');
+    say('wish saved. the rabbit will not tell.');
+    sfx.sparkle();
+
+    later(() => {
+      rabbit.classList.add('is-in', 'is-hopping');
+      say('wait. what is that.');
+      sfx.hop();
+    }, 900);
+
+    later(() => {
+      rabbit.classList.remove('is-hopping');
+      eat();
+    }, 1900);
+  };
+
+  blowBtn.addEventListener('click', () => {
+    if (state !== 'idle') return;
+
+    blows++;
+    cake.classList.remove('is-puffed');
+    void cake.offsetWidth;
+    cake.classList.add('is-puffed');
+    sfx.blow();
+
+    if (blows === 1) {
+      blowBtn.textContent = 'again';
+      say('hmm. not quite.');
+    } else if (blows === 2) {
+      blowBtn.textContent = 'one more';
+      say('almost.');
+    } else {
+      blowBtn.hidden = true;
+      wish();
+    }
+  });
+
+  if (replayBtn) replayBtn.addEventListener('click', reset);
 })();
 
 /* ---------- the thing i wasn't going to tell you ---------- */
