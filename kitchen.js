@@ -1614,7 +1614,10 @@
     };
 
     const setOffer = show => {
+      const hadFocus = document.activeElement === rabbitBtn;
       rabbitBtn.hidden = !show;
+      // hiding the button under focus drops focus to <body>: hand it to the next action
+      if (!show && hadFocus) api.focusNext();
     };
 
     const finish = () => {
@@ -1680,7 +1683,8 @@
       const shown = method === 'jugaad' && !rm ? clamp(heat + Math.sin(now / 55) * 16, 0, 240) : heat;
       const isIn = shown >= b.lo && shown <= b.hi;
       if (isIn) inBand += dt;
-      if (isIn !== wasInBand) say(isIn ? 'in the green.' : shown < b.lo ? 'too cold.' : 'too hot.');
+      // the rabbit cooking is the announcement that matters: band chatter must not overwrite the offer line
+      if (!autoCook && isIn !== wasInBand) say(isIn ? 'in the green.' : shown < b.lo ? 'too cold.' : 'too hot.');
       if (isIn && !wasInBand && !rm && now - lastPulse > 650) {
         lastPulse = now;
         scene.classList.remove('is-band');
@@ -1726,9 +1730,16 @@
         if (finishedScore !== null && finishedScore < 6) {
           run.scores.heat = 6;
           finishedScore = 6;
-          const mid = Math.round((currentBand().lo + currentBand().hi) / 2);
+          const b = currentBand();
+          const mid = Math.round((b.lo + b.hi) / 2);
           line.textContent = 'fine. the rabbit cooked it. six out of ten.';
+          // the rAF loop has stopped: move the needle and the meter text with the readout
           readout.textContent = String(mid);
+          const [nx, ny] = polar(mid, 34);
+          needle.setAttribute('x2', nx.toFixed(1));
+          needle.setAttribute('y2', ny.toFixed(1));
+          dial.setAttribute('aria-valuenow', String(mid));
+          dial.setAttribute('aria-valuetext', `${mid} degrees, target ${Math.round(b.lo)} to ${Math.round(b.hi)}`);
           say('The rabbit cooked it. Six out of ten.');
           ksfx.ding();
           setOffer(false);
@@ -2373,9 +2384,13 @@
     let actions = { back: false, skip: false, nextLabel: 'next', nextEnabled: true };
     let isOpen = false;
     let skipSay = 0;
-    // a double-tap must not skip a page (and its payoff): the second next/back within 300ms is ignored
+    // a double-tap on the same direction must not skip a page (and its payoff);
+    // back then next is two different intentions, so only repeats of one kind are locked
     let lastNav = 0;
-    const navLocked = () => performance.now() - lastNav < 300;
+    let lastNavKind = '';
+    const navLocked = kind => lastNavKind === kind && performance.now() - lastNav < 300;
+    const markNav = kind => { lastNav = performance.now(); lastNavKind = kind; };
+    const resetNav = () => { lastNav = 0; lastNavKind = ''; };
 
     const renderActions = () => {
       backBtn.hidden = !actions.back;
@@ -2415,7 +2430,7 @@
         next: advance,
         back: goBack,
         skip: skipPage,
-        jump: index => { lastNav = 0; go(index); },
+        jump: index => { resetNav(); go(index); },
         say,
       };
       const mount = PAGE_MOUNTS[meta.id];
@@ -2434,16 +2449,16 @@
     };
 
     const advance = () => {
-      if (navLocked()) return; // a double-tap must not skip the verdict payoff
-      lastNav = performance.now();
+      if (navLocked('next')) return; // a double-tap must not skip the verdict payoff
+      markNav('next');
       const id = PAGES_META[currentPage].id;
       if (id === 'book') { startRun(); return; }
       go(currentPage + 1);
     };
 
     const goBack = () => {
-      if (navLocked()) return;
-      lastNav = performance.now();
+      if (navLocked('back')) return;
+      markNav('back');
       go(currentPage - 1);
     };
 
@@ -2453,21 +2468,25 @@
       if (id === 'cook' && run.scores.heat === null) run.scores.heat = 6;
       if (id === 'plate' && run.scores.plate === null) run.scores.plate = 6;
       if (id === 'chop' || id === 'cook' || id === 'plate') {
-        lastNav = 0; // another kind of navigation: the next tap is not a double-tap
+        resetNav(); // another kind of navigation: the next tap is not a double-tap
+        const dest = PAGES_META[currentPage + 1];
         go(currentPage + 1);
-        // after the page line, so a screen reader hears the skip too instead of just the final value
-        skipSay = window.setTimeout(() => say('Skipped. The rabbit gave you a six and did not even look up.'), 120);
+        // after the page line, so a screen reader hears the skip too instead of just the final value;
+        // the verdict announces its own line at +80ms, so a skip line at +120ms would overwrite it
+        if (!dest || dest.id !== 'verdict') {
+          skipSay = window.setTimeout(() => say('Skipped. The rabbit gave you a six and did not even look up.'), 120);
+        }
       }
     };
 
     nextBtn.addEventListener('click', () => {
-      if (navLocked()) return;
+      if (navLocked('next')) return;
       ksfx.unlock();
       ksfx.page();
       advance();
     });
     backBtn.addEventListener('click', () => {
-      if (navLocked()) return;
+      if (navLocked('back')) return;
       ksfx.page();
       goBack();
     });
@@ -2476,7 +2495,7 @@
     const enter = () => {
       if (isOpen) return;
       isOpen = true;
-      lastNav = 0;
+      resetNav();
       if (!run) run = newRun();
       go(run.page || 0);
     };

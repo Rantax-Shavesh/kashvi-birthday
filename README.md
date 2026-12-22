@@ -1,6 +1,6 @@
 # Kashvi's 15th birthday site 🐰
 
-A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **eleven gifts that reveal one at a time** (nine numbered boxes, a mystery box, and the final letter).
+A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender paper, a rabbit with opinions, and **ten gifts that reveal one at a time** (nine numbered boxes plus the final letter), with a mystery box on the shelf that refuses to be counted.
 
 ## What's inside
 
@@ -16,6 +16,8 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 | 08 · The Kitchen | A six-page cooking game (prep, chop, cook, plate, verdict, book): pick ingredients, chop, cook and plate, then get judged by the rabbit on spice/comfort/chaos/looks - a dish name, stars and a review, saved to the recipe book |
 | 09 · Delhi, Your Version | Mark places you've been, pick your vibes, and get a Delhi type plus three recommendations |
 | 10 · The Last Gift | The birthday letter. Unlocks when the other nine are opened |
+
+The mystery box is not one of the ten: the shelf counts nine boxes and the letter, and the progress bar never counts the mystery card. It is also not a gift. Do not open it.
 
 Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
 
