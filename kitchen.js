@@ -944,6 +944,7 @@
         looks: clamp(safeNumber(meters.looks, stars * 2), 0, 10),
       },
       method: String(raw.method || ''),
+      secret: String(raw.secret || '').slice(0, 40),
       ts: safeNumber(raw.ts, Date.now() - index * 60000),
     };
   };
@@ -1146,16 +1147,24 @@
       const list = picks[group];
       const at = list.indexOf(id);
       const adding = at < 0;
+      let evicted = null;
       if (!adding) list.splice(at, 1);
       else {
-        if (list.length >= LIMITS[group]) list.shift();
+        if (list.length >= LIMITS[group]) evicted = list.shift();
         list.push(id);
       }
       if (adding && tile) flyToPan(tile, byId(group, id));
       ksfx.pick();
       syncTiles();
       const item = byId(group, id);
-      say(`${item ? item.label : id} ${adding ? 'added to the pan' : 'removed'}.`);
+      const label = TAB_LABEL[group] || group;
+      const name = item ? item.label : id;
+      // one polite line per action: pick, unpick, or the swap when a shelf was full
+      if (!adding) say(`${label}: ${name} removed.`);
+      else if (evicted) {
+        const old = byId(group, evicted);
+        say(`${label} full: swapped ${old ? old.label : evicted} for ${name}.`);
+      } else say(`${label}: ${name} picked.`);
     };
 
     const surprise = () => {
@@ -1946,7 +1955,6 @@
 
   /* ---------- scoring: picks 40 · heat 25 · chop 20 · plate 15 ---------- */
   const COMBO_RULES = [
-    { ids: ['potato', 'chilli', 'ketchup'], points: 3, tag: 'chilly' },
     { ids: ['maggi', 'cheese'], points: 2, tag: 'cheese' },
     { ids: ['bread', 'cheese'], points: 1 },
     { ids: ['rice', 'butter'], points: 1 },
@@ -1959,6 +1967,64 @@
     { ids: ['sugar', 'schezwan'], points: -2 },
   ];
 
+  /* ---------- the secret menu: combos worth a named dish ---------- */
+  const SECRET_KEY = 'kashvi-secrets';
+  const SECRETS = [
+    {
+      id: 'chilly-champion',
+      name: 'Chilly Potato Champion',
+      lore: 'ketchup-glossed, chilli-dusted: the plate every Dilli kid orders and every Dilli mother judges.',
+      seal: 'medal',
+      ids: ['potato', 'chilli', 'ketchup'],
+      points: 3,
+      tag: 'chilly',
+    },
+    {
+      id: 'dahi-bhalla',
+      name: 'Chandni Chowk Dahi Bhalla',
+      lore: 'cold curd, soft potato, sev on top: the oldest hug in the lane, served in a leaf bowl.',
+      seal: 'seal',
+      ids: ['potato', 'curd', 'sev'],
+      points: 3,
+    },
+    {
+      id: 'karol-bagh-maggi',
+      name: 'Karol Bagh Maggi Mahal',
+      lore: 'hostel maggi with cheese and butter, eaten standing up while the kettle is still warm.',
+      seal: 'star',
+      ids: ['maggi', 'cheese', 'butter'],
+      points: 3,
+    },
+  ];
+
+  // a dish can clear the secret threshold without matching a listed combo
+  const HOUSE_SECRET = {
+    id: 'rabbits-off-menu',
+    name: "Rabbit's Off-Menu Special",
+    lore: 'no fixed recipe. whatever the pan had. the rabbit denies everything.',
+    seal: 'rabbit-head',
+  };
+
+  const allSecrets = () => [...SECRETS, HOUSE_SECRET];
+  const secretById = id => allSecrets().find(secret => secret.id === id) || null;
+
+  const loadSecrets = () => {
+    let parsed = [];
+    try { parsed = JSON.parse(storeGet(SECRET_KEY) || '[]'); } catch { parsed = []; }
+    if (!Array.isArray(parsed)) parsed = [];
+    const known = new Set(allSecrets().map(secret => secret.id));
+    return [...new Set(parsed.map(String).filter(id => known.has(id)))];
+  };
+
+  let unlockedSecrets = loadSecrets();
+
+  const unlockSecret = id => {
+    if (!id || unlockedSecrets.includes(id)) return false;
+    unlockedSecrets = [...unlockedSecrets, id];
+    storeSet(SECRET_KEY, JSON.stringify(unlockedSecrets));
+    return true;
+  };
+
   const METHOD_ADJ = { tawa: 'Tawa-Tossed', microwave: 'Microwave-Zapped', airfryer: 'Air-Whipped', jugaad: 'Jugaad-Juggled' };
 
   function computeResult() {
@@ -1969,8 +2035,10 @@
     const method = run.method || 'tawa';
 
     const combos = COMBO_RULES.filter(rule => rule.ids.every(has));
-    const bonus = combos.reduce((sum, rule) => sum + rule.points, 0);
+    const secret = SECRETS.find(entry => entry.ids.every(has)) || null;
+    const bonus = combos.reduce((sum, rule) => sum + rule.points, 0) + (secret ? secret.points : 0);
     const tags = combos.filter(rule => rule.tag && rule.points > 0).map(rule => rule.tag);
+    if (secret?.tag) tags.push(secret.tag);
     if (has('chocolate') && has('chilli')) tags.push('sweet-heat');
 
     const picksScore = clamp(
@@ -2025,6 +2093,7 @@
       picksScore: Math.round(picksScore * 10) / 10,
       chop, heat, plate,
       bonus,
+      secret: secret ? { id: secret.id, name: secret.name, lore: secret.lore, seal: secret.seal } : null,
       tags: [...new Set(tags)],
       meters: { spice, comfort, chaos, looks },
       review,
@@ -2038,13 +2107,18 @@
     const bag = makeBag();
     if (!run.result) run.result = computeResult();
     const result = run.result;
+    // bonus >= 3 is the secret threshold; a listed combo names the dish, otherwise the house special
+    const revealed = result.bonus >= 3 ? (result.secret || HOUSE_SECRET) : null;
+
+    if (revealed) unlockSecret(revealed.id);
 
     if (!run.saved) {
       run.saved = true;
       saveRecipe({
         name: result.name, stars: result.stars, verdict: result.verdict, overall: result.overall,
         chop: result.chop, heat: result.heat, plate: result.plate, chaos: result.meters.chaos,
-        tags: result.tags, meters: result.meters, method: result.method, ts: Date.now(),
+        tags: result.tags, meters: result.meters, method: result.method,
+        secret: revealed ? revealed.id : '', ts: Date.now(),
       });
     }
 
@@ -2067,7 +2141,7 @@
       </div>`;
 
     host.innerHTML = `
-      <div class="k-verdict">
+      <div class="k-verdict${revealed ? ' k-verdict--secret' : ''}">
         <div class="k-verdict__top">
           <span class="k-verdict__stamp" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#k-stamp"/></svg></span>
           <div class="k-verdict__headline">
@@ -2082,7 +2156,14 @@
           <svg class="k-review__face" viewBox="0 0 64 64" aria-hidden="true"><use href="#k-rabbit-head"/></svg>
           <p class="k-review__text" id="k-review-text"></p>
         </div>
-        <p class="k-secret" ${result.bonus >= 3 ? '' : 'hidden'}>${svgIcon('bookmark', 'k-secret__mark')} secret menu unlocked</p>
+        ${revealed ? `<div class="k-secret-card">
+          <span class="k-secret-card__seal" aria-hidden="true">${svgIcon(revealed.seal, 'k-secret-card__seal-art')}</span>
+          <span class="k-secret-card__body">
+            <span class="k-secret-card__kicker">secret menu unlocked</span>
+            <span class="k-secret-card__name">${esc(revealed.name)}</span>
+            <span class="k-secret-card__lore">${esc(revealed.lore)}</span>
+          </span>
+        </div>` : ''}
         <p class="k-tip">${pickOne(TIPS)}</p>
       </div>`;
 
@@ -2099,8 +2180,11 @@
       step();
     }
 
-    say(`${result.name}. ${result.verdict}. ${result.stars} out of 5 stars.`);
+    const verdictLine = `${result.name}. ${result.verdict}. ${result.stars} out of 5 stars.${revealed ? ` Secret menu unlocked: ${revealed.name}.` : ''}`;
+    // lands just after the page controller's own "verdict. page 5 of 6." announcement
+    bag.timeout(() => say(verdictLine), 80);
     ksfx.stars(result.stars);
+    if (revealed) bag.timeout(() => ksfx.ding(), 320);
     api.setActions({ back: false, skip: false, nextLabel: 'the recipe book', nextEnabled: true });
 
     return () => bag.clear();
@@ -2110,6 +2194,7 @@
   function mountBook(host, api) {
     const bag = makeBag();
     book = loadBook();
+    unlockedSecrets = loadSecrets();
     const PAGE_SIZE = 3;
     let page = 0;
     const pageCount = Math.max(1, Math.ceil(book.length / PAGE_SIZE));
@@ -2124,6 +2209,7 @@
       ['knife work', book.some(r => r.chop >= 10)],
       ['fire dancer', book.some(r => r.heat >= 9)],
       ['pretty plate', book.some(r => r.plate >= 10)],
+      ['secret menu', unlockedSecrets.length >= 1],
     ];
 
     const stats = () => {
@@ -2133,12 +2219,15 @@
       return { dishes, best, average };
     };
 
-    const entryHTML = (recipe, index) => `
-      <li class="k-book__entry${index < PAGE_SIZE ? ' is-shown' : ''}" data-index="${index}">
-        <span class="k-book__entry-name">${esc(recipe.name)}</span>
+    const entryHTML = (recipe, index) => {
+      const secret = recipe.secret ? secretById(recipe.secret) : null;
+      return `
+      <li class="k-book__entry${index < PAGE_SIZE ? ' is-shown' : ''}${secret ? ' k-book__entry--secret' : ''}" data-index="${index}"${secret ? ` title="secret menu: ${esc(secret.name)}"` : ''}>
+        <span class="k-book__entry-name">${secret ? svgIcon('seal', 'k-book__entry-seal') : ''}${esc(recipe.name)}${secret ? `<span class="k-sr"> (secret menu)</span>` : ''}</span>
         <span class="k-book__entry-stars" aria-label="${recipe.stars} stars">${'★'.repeat(recipe.stars)}${'☆'.repeat(5 - recipe.stars)}</span>
         <span class="k-book__entry-verdict">${esc(recipe.verdict)}</span>
       </li>`;
+    };
 
     const render = () => {
       const s = stats();
@@ -2157,6 +2246,19 @@
             <span class="k-book__count" aria-live="polite">${page + 1} / ${pageCount}</span>
             <button class="k-book__arrow" type="button" data-dir="1" aria-label="Later recipes">›</button>
           </div>
+          ${unlockedSecrets.length ? `<div class="k-book__secrets">
+            <p class="k-book__secrets-title">secret menu</p>
+            <ul class="k-book__secret-list" aria-label="Unlocked secret dishes">
+              ${unlockedSecrets.map(id => {
+                const secret = secretById(id);
+                if (!secret) return '';
+                return `<li class="k-book__secret" title="${esc(secret.lore)}">
+                  ${svgIcon(secret.seal, 'k-badge__seal')}
+                  <span>${esc(secret.name)}</span>
+                </li>`;
+              }).join('')}
+            </ul>
+          </div>` : ''}
           <ul class="k-book__badges" aria-label="Kitchen badges">
             ${badges.map(([label, earned]) => `
               <li class="k-badge${earned ? ' is-earned' : ''}">
@@ -2218,7 +2320,7 @@
         <button class="k-btn k-btn--ghost" type="button" data-act="skip">skip</button>
         <button class="k-btn k-btn--primary" type="button" data-act="next">next</button>
       </div>
-      <p class="k-live k-sr" role="status" aria-live="polite"></p>`;
+      <p class="k-live k-sr" id="k-live" role="status" aria-live="polite"></p>`;
     root.append(shell);
 
     const pageHost = q('#k-page', shell);
