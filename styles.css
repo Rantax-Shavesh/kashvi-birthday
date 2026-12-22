@@ -2016,6 +2016,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   .delhi__been { min-height: 30px; }
   .pager__btn { width: 44px; height: 44px; }
   .theme-toggle { min-height: 40px; }
+  .todo-form input { font-size: 16px; }
 
   /* compact everything so a scene fits one screen */
   .song { padding: .35rem .2rem; gap: .3rem; }
@@ -2190,7 +2191,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .secret-coupon__code { margin-top: .35rem; font: 800 .7rem var(--font-body); letter-spacing: .12em; color: var(--accent); }
 
-.wallet { display: none; }
+
 
 .recipe-card {
   margin-bottom: 1.2rem;
@@ -2232,6 +2233,8 @@ body:not(.night) .stars i { animation-play-state: paused; }
   body * { visibility: hidden; }
   #recipe-card, #recipe-card * { visibility: visible; }
   #recipe-card { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border: 0; box-shadow: none; background: #fff; color: #000; }
+  #recipe-card, #recipe-card * { color: #000 !important; background: transparent !important; }
+  #recipe-card { background: #fff !important; }
   #recipe-card .btn { display: none; }
 }
 
@@ -2655,6 +2658,11 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   .chip { padding: .22rem .45rem; font-size: .66rem; min-height: 26px; }
   .chip-label { font-size: .76rem; }
   .chip-label__hint { font-size: .8rem; }
+}
+
+@media (min-width: 681px) {
+  .delhi__list { max-height: none; overflow: visible; }
+  #delhi-skip { display: none; }
 }
 
 /* ---------- reduced motion ---------- */

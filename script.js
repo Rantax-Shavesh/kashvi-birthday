@@ -313,6 +313,7 @@ const sfx = (() => {
     toggle.setAttribute('aria-pressed', String(on));
     icon.textContent = on ? '🌙' : '☀️';
     label.textContent = on ? '2 AM mode' : 'day mode';
+    toggle.setAttribute('aria-label', on ? '2 AM mode' : 'day mode');
   };
 
   const saved = store.get('kashvi-theme');
@@ -382,6 +383,15 @@ const sfx = (() => {
   let seen = null;
   try { seen = sessionStorage.getItem('kashvi-intro'); } catch { seen = null; }
 
+  if (seen || prefersReducedMotion() || document.documentElement.classList.contains('is-gated')) { intro.remove(); return; }
+
+  const others = [...document.querySelectorAll('body > *')].filter(el => el !== intro);
+  others.forEach(el => { el.inert = true; });
+
+  intro.setAttribute('role', 'dialog');
+  intro.setAttribute('aria-modal', 'true');
+  intro.setAttribute('aria-label', 'Opening night');
+
   let done = false;
   let opened = false;
   let autoTimer = 0;
@@ -390,16 +400,17 @@ const sfx = (() => {
     if (done) return;
     done = true;
     window.clearTimeout(autoTimer);
+    try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
+    others.forEach(el => { el.inert = false; });
     intro.classList.add('is-done');
     document.body.classList.remove('is-intro');
     if (opened) burstConfetti(40);
     window.setTimeout(() => intro.remove(), 650);
   };
 
-  if (seen || prefersReducedMotion() || document.documentElement.classList.contains('is-gated')) { intro.remove(); return; }
-  try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
-
   document.body.classList.add('is-intro');
+  const startBtn = $('#intro-start');
+  if (startBtn) startBtn.focus();
 
   intro.addEventListener('click', () => {
     if (opened) { finish(); return; }
@@ -586,7 +597,7 @@ function burstConfetti(count = 30) {
     const shortcuts = $('#drawer-shortcuts');
     if (shortcuts) {
       gifts
-        .filter(g => g.dataset.gift !== 'kit' && !g.classList.contains('gift--final'))
+        .filter(g => g.dataset.gift && g.dataset.gift !== 'kit' && !g.classList.contains('gift--final'))
         .forEach(g => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -635,6 +646,10 @@ function burstConfetti(count = 30) {
     finalGift.classList.toggle('is-locked', !unlocked);
     finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - count} to go`;
     if (unlocked) buildDrawer();
+
+    const eyebrow = $('#drawer-eyebrow');
+    if (eyebrow) eyebrow.textContent = opened.has('letter') ? "everything's open" : 'nine gifts open';
+
     if (unlocked && wasUnlocked === false) announce('the last gift is unlocked');
     wasUnlocked = unlocked;
   };

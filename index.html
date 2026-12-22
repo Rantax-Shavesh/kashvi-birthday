@@ -32,6 +32,13 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('kashvi-theme');
+      var hourNow = new Date().getHours();
+      if (savedTheme ? savedTheme === 'night' : (hourNow >= 21 || hourNow < 7)) document.body.classList.add('night');
+    } catch (e) {}
+  </script>
   <div id="gate" class="gate">
     <div class="gate__card">
       <img class="gate__icon" src="icon.svg" alt="" />
@@ -444,7 +451,7 @@
     <!-- ============ THE DRAWER · appears once everything is open ============ -->
     <section id="drawer" class="section drawer" hidden>
       <header class="section__head">
-        <p class="eyebrow">everything's open</p>
+        <p class="eyebrow" id="drawer-eyebrow">nine gifts open</p>
         <h2>The drawer stays open.</h2>
         <p>No more boxes. The useful stuff lives here now, and every gift is one tap away.</p>
       </header>
