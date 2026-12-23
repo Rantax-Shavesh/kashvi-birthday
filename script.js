@@ -825,7 +825,7 @@ function burstFromCard(card, count = 12, rect = null) {
         });
 
       const stickerLink = document.createElement('a');
-      stickerLink.className = 'shortcut';
+      stickerLink.className = 'shortcut shortcut--external';
       stickerLink.href = 'stickers/';
       stickerLink.target = '_blank';
       stickerLink.rel = 'noopener';
