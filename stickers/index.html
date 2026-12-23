@@ -18,10 +18,13 @@
   <meta name="twitter:description" content="Stickers, wallpapers, chat backgrounds and highlight covers in one lavender system." />
   <meta name="twitter:image" content="https://rantax-shavesh.github.io/lavender-shelf/og-image.png" />
   <meta name="theme-color" content="#F7F1FA" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="icon" href="../icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/caveat-700-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/fraunces-var-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="../fonts/nunito-var-latin.woff2" crossorigin />
+  <link rel="stylesheet" href="../fonts/fonts.css" />
   <style>
     :root {
       --bg: #F7F1FA;
@@ -615,6 +618,15 @@
           }
         });
       });
+
+      // offline support: same versioned service worker as the shelf (it lives one folder up)
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        const registerSW = () => {
+          navigator.serviceWorker.register('../sw.js').catch(() => {});
+        };
+        if (document.readyState === 'complete') registerSW();
+        else window.addEventListener('load', registerSW, { once: true });
+      }
     })();
   </script>
 </body>

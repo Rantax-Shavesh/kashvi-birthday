@@ -1,12 +1,18 @@
 {
+  "id": "./",
   "name": "Kashvi's birthday shelf",
   "short_name": "Kashvi 15",
-  "description": "Ten gifts, one at a time.",
+  "description": "Ten gifts, one at a time. Rabbit-approved, lavender-certified, chilly-potato-powered.",
+  "lang": "en-IN",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "background_color": "#F7F1FA",
   "theme_color": "#F7F1FA",
+  "categories": ["entertainment", "lifestyle"],
   "icons": [
     {
       "src": "icon-192.png",
@@ -21,10 +27,53 @@
       "purpose": "any"
     },
     {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/phone.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "The birthday shelf: a rabbit MC on stage beside the first gift"
+    },
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "The birthday shelf on a wide screen"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Rabbit stickers & phone things",
+      "short_name": "Stickers",
+      "description": "Stickers, wallpapers, chat backgrounds and highlight covers",
+      "url": "./stickers/",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

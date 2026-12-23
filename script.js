@@ -4203,6 +4203,15 @@ const warmWhenLoaded = () => {
 
 onShelfRevealed(warmWhenLoaded);
 
+/* offline support: register only over http(s) so opening the files directly still works */
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  const registerSW = () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  };
+  if (document.readyState === 'complete') registerSW();
+  else window.addEventListener('load', registerSW, { once: true });
+}
+
 /* if nothing is covering the shelf at boot, it is already revealed */
 if (!document.documentElement.classList.contains('is-gated')
   && !document.body.classList.contains('is-intro')
