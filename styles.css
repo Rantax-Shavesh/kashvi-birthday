@@ -22,7 +22,6 @@
   --peach: #FFD9C7;
   --mint: #CDEBDD;
   --gold: #FFC94D;
-  --rating: #8A6410;
   --shadow-1: 0 2px 0 var(--line);
   --shadow-2: 0 8px 18px -12px rgba(43, 33, 64, .45);
   --shadow-3: 0 18px 40px -18px rgba(43, 33, 64, .35);
@@ -71,7 +70,6 @@ body.night {
   --accent-ink: #C9B2EA;
   --on-accent: #1A1230;
   --accent-soft: #3A2A5E;
-  --rating: #F0C75E;
   --shadow-3: 0 18px 50px -18px rgba(0, 0, 0, .7);
   color-scheme: dark;
 }
@@ -113,6 +111,11 @@ button { font-family: inherit; color: inherit; }
 img, svg, canvas { max-width: 100%; }
 
 ::selection { background: var(--pink); color: var(--ink); }
+
+::placeholder { color: var(--text-soft); opacity: .8; }
+
+/* the intro hands focus to the page's main landmark on purpose: no ring on a landmark */
+main:focus { outline: none; }
 
 :focus-visible {
   outline: 3px solid var(--accent);
@@ -2993,8 +2996,7 @@ body.night .bday-ribbon {
 .hidden-rabbit.is-found { opacity: .05; pointer-events: none; }
 
 /* inside a dialog it lives in the bar, beside the close button: it can never sit on content */
-.gift-dialog__bar .hidden-rabbit { order: 1; margin-left: auto; margin-right: .5rem; }
-.gift-dialog__bar .gift-dialog__close { order: 2; }
+.gift-dialog__bar .hidden-rabbit { margin-left: auto; margin-right: .5rem; }
 
 /* in the hero the hidden rabbit lives inline after the scribble */
 .hidden-rabbit.pos-inline { display: inline-grid; place-items: center; vertical-align: -.35em; margin-left: .3rem; }
@@ -3455,8 +3457,8 @@ body.night .gate__back { background: #2B2046; }
 }
 
 body.night .gate__input { border-bottom-color: rgba(244, 238, 255, .35); }
-.gate__input::placeholder { color: rgba(91, 78, 117, .45); }
-body.night .gate__input::placeholder { color: rgba(201, 187, 230, .5); }
+.gate__input::placeholder { color: var(--text-soft); opacity: .8; }
+body.night .gate__input::placeholder { color: var(--text-soft); opacity: .8; }
 .gate__input:focus { outline: none; border-bottom: 2px solid var(--accent); }
 .gate__input[aria-invalid="true"] { border-bottom-color: #C25B5B; }
 
@@ -5044,3 +5046,6 @@ button, a, .btn, .chip, .gift { touch-action: manipulation; }
 @media (hover: none) and (pointer: coarse) {
   .marquee__track { animation: none; }
 }
+
+/* the gift number tag keeps its contrast when the paper turns dark */
+body.night .gift__tag { color: var(--text); }

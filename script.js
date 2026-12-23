@@ -339,7 +339,8 @@ const refuse = el => {
     const muted = sfx.isMuted();
     if (icon) icon.setAttribute('href', muted ? '#i-sound-off' : '#i-sound');
     label.textContent = muted ? 'sound off' : 'sound on';
-    btn.setAttribute('aria-label', muted ? 'sound off' : 'sound on');
+    // the name stays "Sound"; aria-pressed is the on/off state
+    btn.setAttribute('aria-label', 'Sound');
     btn.setAttribute('aria-pressed', String(!muted));
   };
 
@@ -376,7 +377,8 @@ const refuse = el => {
     toggle.setAttribute('aria-pressed', String(on));
     if (icon) icon.setAttribute('href', on ? '#i-moon' : '#i-sun');
     label.textContent = on ? '2 AM mode' : 'day mode';
-    toggle.setAttribute('aria-label', on ? '2 AM mode' : 'day mode');
+    // the name stays "2 AM mode"; aria-pressed is the on/off state
+    toggle.setAttribute('aria-label', '2 AM mode');
     syncThemeColor(on);
   };
 
@@ -544,6 +546,7 @@ const openingNight = (() => {
     window.setTimeout(() => {
       intro.remove();
       revealShelf();
+      document.querySelector('main')?.focus({ preventScroll: true });
       if (opened && !document.body.classList.contains('is-birthday')) burstConfetti(40);
     }, 650);
   };
@@ -859,7 +862,11 @@ function burstFromCard(card, count = 12, rect = null) {
       stickerLink.href = 'stickers/';
       stickerLink.target = '_blank';
       stickerLink.rel = 'noopener';
-      stickerLink.textContent = 'rabbit stickers ↗';
+      stickerLink.textContent = 'rabbit stickers ';
+      const ext = document.createElement('span');
+      ext.setAttribute('aria-hidden', 'true');
+      ext.textContent = '↗';
+      stickerLink.append(ext);
       shortcuts.append(stickerLink);
     }
 
@@ -920,7 +927,9 @@ function burstFromCard(card, count = 12, rect = null) {
     if (unlocked) buildDrawer();
 
     $$('.gift-dialog[open] [data-next]').forEach(next => {
-      next.textContent = hasUnopenedGift() ? 'next gift →' : 'back to shelf';
+      const label = hasUnopenedGift() ? 'next gift' : 'back to the shelf';
+      next.textContent = hasUnopenedGift() ? 'next gift →' : 'back to the shelf';
+      next.setAttribute('aria-label', label);
     });
 
     const eyebrow = $('#drawer-eyebrow');
@@ -1069,7 +1078,7 @@ function burstFromCard(card, count = 12, rect = null) {
           if (id === 'letter') return finalGift.getAttribute('aria-disabled') !== 'true' && !opened.has('letter');
           return !opened.has(id);
         });
-        if (!nextId) next.textContent = 'back to the shelf';
+        if (!nextId) { next.textContent = 'back to the shelf'; next.setAttribute('aria-label', 'back to the shelf'); }
         closeDialog(dialog, () => { if (nextId) openGift(nextId, { scene: true }); });
       });
     }
@@ -1724,22 +1733,22 @@ const ROASTS = [
   { text: "You say you're from Delhi but still check your phone for which metro line to take." },
   { text: "You're not short. You're just… concentrated." },
   { text: "The rabbit on this page is a drawing and it's still taller than you." },
-  { text: 'Your phone is at 8% and you are still watching reels. I can see you.' },
+  { text: 'Your phone is at 8% and you are still watching reels. i can see you.' },
   { text: 'You at 2 AM: "one more reel". You at 9 AM: a documentary about regret.' },
   { text: 'Your sleep schedule is a horror movie with a laugh track.' },
   { text: 'Your blood type is chilly potato.' },
   { text: "You'd fight a crowd for chilly potato. And lose. Because you're small." },
-  { text: "You're from Delhi, so I know you honk before the light even turns green." },
+  { text: "You're from Delhi, so i know you honk before the light even turns green." },
   { text: 'Delhi traffic moves faster than you in the morning.' },
-  { text: 'You type "hmm" and it means fourteen different things. I\'ve learned three.' },
-  { text: 'You say "I\'ll sleep early tonight" like it\'s a magic spell. It is not working.' },
+  { text: 'You type "hmm" and it means fourteen different things. i\'ve learned three.' },
+  { text: 'You say "i\'ll sleep early tonight" like it\'s a magic spell. It is not working.' },
   { text: 'Your camera roll is 90% memes and 10% screenshots of memes.' },
-  { text: 'You have two moods: "everything is fine" and "I need chilly potato immediately".' },
+  { text: 'You have two moods: "everything is fine" and "i need chilly potato immediately".' },
   { text: 'You laugh at your own jokes before finishing them. Honestly? Respect.' },
   { text: "You argue about height like you're not standing on a chair to do it." },
   { text: "You're 15 and already tired. Welcome to the club, the snacks are over there." },
   { text: 'You make a normal Tuesday feel like a plan. That is rare.', sweet: true },
-  { text: "I asked the rabbit to roast you. The rabbit said it likes you best. Traitor." },
+  { text: "i asked the rabbit to roast you. The rabbit said it likes you best. Traitor." },
   { text: 'Your Spotify Wrapped is one song looping and you call it a personality.' },
   { text: "You guard your favourite chilly potato stall like a state secret." },
   { text: "You're the human version of a chatpata song stuck in my head. In a good way.", sweet: true },
@@ -2670,7 +2679,7 @@ const SONGS = [
     'you step out of the Delhi metro at 2 AM, wind machine on, chilly potato in hand. the crowd gasps.',
     'slow motion. rose petals. one rabbit holding your dupatta. cinema.',
     'you enter the party and the DJ immediately switches to Kala Chashma. as he should.',
-    'a dramatic close-up. one tear. it is actually a chili flake.',
+    'a dramatic close-up. one tear. it is actually a chilli flake.',
     'you walk in, trip slightly, recover like a professional. the camera loves you.',
     'background dancers appear from nowhere. they were waiting behind the sofa.',
     'the spotlight finds you. the rabbit faints. the credits start early.',
@@ -2859,7 +2868,7 @@ const SONGS = [
   };
 
   if (posterBtn) {
-    const posterLabel = posterBtn.textContent; // the real label, captured before any status text can overwrite it
+    const posterLabel = posterBtn.innerHTML; // the real label, captured before any status text can overwrite it
     posterBtn.addEventListener('click', async () => {
       if (posterBtn.disabled) return;
       posterBtn.disabled = true;
@@ -2885,10 +2894,10 @@ const SONGS = [
           link.remove();
           window.setTimeout(() => URL.revokeObjectURL(url), 2000);
         }
-        posterBtn.textContent = 'saved ↓';
+        posterBtn.innerHTML = 'saved <span aria-hidden="true">↓</span>';
       } finally {
         posterBtn.disabled = false;
-        window.setTimeout(() => { posterBtn.textContent = posterLabel; }, 1600);
+        window.setTimeout(() => { posterBtn.innerHTML = posterLabel; }, 1600);
       }
     });
   }
@@ -3431,7 +3440,6 @@ const initScenePagers = () => {
   }
 };
 
-document.addEventListener('scenes:changed', initScenePagers);
 initScenePagers();
 
 /* ---------- the signature draws only when its page is on screen ---------- */
@@ -3479,7 +3487,7 @@ initScenePagers();
     btn.type = 'button';
     btn.className = `hidden-rabbit ${posClass}`;
     btn.dataset.rabbit = id;
-    btn.setAttribute('aria-label', 'Found a hidden rabbit');
+    btn.setAttribute('aria-label', 'A hidden rabbit');
     btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-rabbit" /></svg>';
     const markFound = () => {
       // never strand focus on a button that is about to become aria-hidden
@@ -3505,7 +3513,7 @@ initScenePagers();
       sync();
       announce(found.size >= TOTAL ? 'all ten rabbits found. the shelf has a secret for you.' : `${found.size} of ${TOTAL} rabbits found.`);
     });
-    host.append(btn);
+    host.insertBefore(btn, host.classList.contains('gift-dialog__bar') ? host.querySelector('.gift-dialog__close') : null);
   };
 
   ['roast', 'court', 'game', 'katrina', 'kit', 'playlist', 'notes', 'kitchen', 'delhi'].forEach(id => {
@@ -4045,6 +4053,7 @@ initScenePagers();
     }
 
     canvasEl.hidden = false;
+    canvasEl.setAttribute('aria-label', `Your postcard, mood ${mood}`);
     afterEl.hidden = false;
     textEl.hidden = true;
     if (moodsEl) moodsEl.hidden = true;
