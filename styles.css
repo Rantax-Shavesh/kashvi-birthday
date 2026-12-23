@@ -665,6 +665,11 @@ body:not(.night) .stars i { animation-play-state: paused; }
   .peek__gift--b { width: 54px; }
 }
 
+/* narrowest phones: lift the polaroid so the sticker cluster can't sit on it */
+@media (max-width: 340px) {
+  .hero .snap { top: 34px; }
+}
+
 /* tablets and desktop: the stage is a poster column, not a stretched phone */
 @media (min-width: 681px) {
   .hero { max-width: 640px; }
@@ -3878,9 +3883,18 @@ body.night .reply__count.is-full { color: #F09A9A; }
   .letter-body h2 { font-size: 1.5rem; }
   .court-stage { min-height: 140px; }
   .game__stage { height: clamp(120px, 34dvh, 200px); }
-  .katrina__stage { min-height: 148px; padding: .6rem; }
-  .katrina__caption { min-height: 1.5em; flex: 0 0 auto; }
-  .song { padding-block: .18rem; row-gap: 0; grid-template-areas: "meta meta" "spice link"; }
+  .katrina__stage { min-height: 100px; padding: .4rem .7rem; gap: .15rem; }
+  #gift-katrina .katrina__stage { flex: 0 1 auto; }
+  .katrina__presents { font-size: .9rem; }
+  .katrina__name { font-size: 1.45rem; }
+  .katrina__film { font-size: .92rem; }
+  .katrina__cast { margin-top: 0; }
+  .katrina__cast svg { width: 15px; height: 15px; }
+  .katrina__caption { min-height: 0; font-size: .88rem; flex: 0 0 auto; }
+  #gift-katrina .gift-dialog__body { gap: .2rem; }
+  #gift-katrina .gift-dialog__body .btn { padding: .4rem .9rem; }
+  #gift-katrina .micro { line-height: 1.2; }
+  .song { padding-block: .04rem; row-gap: 0; grid-template-areas: "meta meta" "spice link"; }
   .song__title { line-height: 1.15; }
   .song__movie { line-height: 1.1; }
   .song__link, .spice { line-height: 1; }
@@ -3908,11 +3922,23 @@ body.night .reply__count.is-full { color: #F09A9A; }
   #gift-katrina .poster-photo .btn { width: min(100%, 240px); }
 }
 
-/* the gate card can outgrow a landscape phone: let the locked page scroll */
+/* the gate card can outgrow a landscape phone: compress it so the whole ritual fits */
 @media (max-height: 480px) {
-  .gate { overflow-y: auto; place-items: start center; padding-block: 1rem; }
-  .gate__stack { margin-block: .5rem 2rem; }
-  .gate__foot { position: static; margin-top: 1rem; }
+  .gate { overflow-y: auto; place-items: start center; padding-block: .75rem; }
+  .gate__stack { margin-block: 0 1.4rem; }
+  .gate__face { padding: 14px 18px 30px; }
+  .gate__date { font-size: .9rem; }
+  .gate__kicker { margin-top: 2px; font-size: 1.02rem; }
+  .gate__title { margin: 4px 0 6px; font-size: 1.28rem; line-height: 1.1; }
+  .gate__hint { font-size: .8rem; line-height: 1.35; }
+  .gate__form { margin-top: 10px; }
+  .gate__to { font-size: 1.2rem; }
+  .gate__input { font-size: 1.35rem; padding-bottom: 2px; }
+  .gate__submit { margin-top: 10px; min-height: 40px; padding: 8px 14px; }
+  .gate__note { margin-top: 6px; font-size: .95rem; line-height: 1.15; }
+  .gate__seal { width: 52px; height: 52px; margin-left: -26px; bottom: -16px; }
+  .gate__seal-rabbit { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  .gate__foot { position: static; margin-top: .6rem; font-size: .95rem; }
   .gate__after { bottom: 6%; }
 }
 
@@ -4035,7 +4061,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .rig__hop, .rig__squash, .rig__breathe, .rig__body, .rig__head, .rig__face,
 .rig__ear, .rig__eye, .rig__lid, .rig__cheek, .rig__jaw, .rig__mouth,
 .rig__nose, .rig__arm, .rig__shadow, .rig__prop, .rig__cream, .rig__tongue,
-.ar__head, .ar__ear, .ar__lid, .ar__eye, .ar__nose, .ar__huff, .ar__prop, .prop {
+.ar__head, .ar__ear, .ar__eye, .ar__nose, .ar__huff, .prop {
   transform-box: fill-box;
 }
 
@@ -4044,7 +4070,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
 
 /* state changes (nap, smug, sleepy) settle instead of snapping */
 .rig__ear, .rig__head, .rig__lid,
-.ar__head, .ar__ear, .ar__lid {
+.ar__head, .ar__ear, .ar__eye {
   transition: rotate 260ms var(--e-spring-soft), scale 260ms var(--e-spring-soft), translate 260ms var(--e-spring-soft);
 }
 .rig__eye, .rig__cheek, .rig__nose, .rig__cream { transform-origin: center; }
@@ -4055,7 +4081,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .rig__arm--r { transform-origin: 18% 18%; }
 .rig__tongue { transform-origin: 50% 0%; }
 .ar__head, .ar__ear { transform-origin: 50% 100%; }
-.ar__lid { transform-origin: 50% 50%; }
+.ar__eye { transform-origin: 50% 50%; }
 .ar__nose, .ar__huff { transform-origin: center; }
 
 /* ---------- idle acting · weighted, one-shot, never a metronome ---------- */
@@ -4387,12 +4413,11 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar {
   position: absolute;
   bottom: 3px;
-  left: 0;
+  left: var(--ar-x, 0px);
   width: var(--ar-size, 28px);
   height: calc(var(--ar-size, 28px) * 1.1);
   color: var(--text-soft);
   opacity: .22;
-  translate: var(--ar-x, 0px) 0;
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -4408,12 +4433,9 @@ body.night .reply__count.is-full { color: #F09A9A; }
   height: 44px;
   transform: translate(-50%, -50%);
 }
-@media (hover: hover) and (pointer: fine) { .ar { cursor: pointer; } }
-
-.ar__travel, .ar__hop, .ar__squash { display: block; position: relative; height: 100%; }
-.ar__svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.ar--flip .ar__svg { scale: -1 1; }
-.ar__shadow {
+/* the hop shadow: a pseudo-element, not a node */
+.ar::after {
+  content: "";
   position: absolute;
   left: 18%;
   right: 18%;
@@ -4423,20 +4445,23 @@ body.night .reply__count.is-full { color: #F09A9A; }
   background: currentColor;
   opacity: .25;
 }
-.ar__breathe {
-  transform-box: fill-box;
+@media (hover: hover) and (pointer: fine) { .ar { cursor: pointer; } }
+
+.ar__hop, .ar__squash { display: block; position: relative; height: 100%; }
+.ar__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ar--flip .ar__svg { scale: -1 1; }
+.ar__hop {
   transform-origin: 50% 100%;
   animation: ar-breathe 2.8s var(--e-ambient) infinite alternate;
 }
 .ar__body { fill: var(--surface); stroke: currentColor; stroke-width: 1.6; }
-.ar__ear path { fill: var(--surface); stroke: currentColor; stroke-width: 1.6; }
+.ar__ear { fill: var(--surface); stroke: currentColor; stroke-width: 1.6; }
 .ar__eye { fill: currentColor; }
 .ar__nose { fill: var(--pink); stroke: currentColor; stroke-width: .8; }
 .ar__huff { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0; }
 
 /* props: one per rabbit, decorative, never focusable */
-.ar__prop { transform-origin: 50% 100%; }
-.prop { fill: var(--surface-2); stroke: currentColor; stroke-width: 1.4; }
+.prop { fill: var(--surface-2); stroke: currentColor; stroke-width: 1.4; transform-origin: 50% 100%; }
 .prop--glasses { fill: none; transform-origin: 50% 0%; }
 .prop--leaf { fill: var(--mint); }
 .prop--hat { fill: var(--pink); }
@@ -4447,11 +4472,11 @@ body.night .reply__count.is-full { color: #F09A9A; }
 @keyframes ar-ear { 30% { rotate: -14deg; } 65% { rotate: 5deg; } }
 @keyframes ar-nose { 50% { scale: 1.25 .8; } }
 
-.ar.is-blinking .ar__lid { animation: ar-blink 150ms var(--e-move); }
+.ar.is-blinking .ar__eye { animation: ar-blink 150ms var(--e-move); }
 .ar.is-ear .ar__ear--l { animation: ar-ear 120ms var(--e-spring-soft); }
 .ar.is-nose .ar__nose { animation: ar-nose 270ms var(--e-ambient) 3; }
 
-.ar.is-hopping .ar__travel { animation: ar-travel var(--hop-dur, 620ms) both; }
+.ar.is-hopping { animation: ar-travel var(--hop-dur, 620ms) both; }
 @keyframes ar-travel {
   0%        { translate: 0 0; animation-timing-function: var(--e-enter); }
   76%, 100% { translate: var(--hop-dx, 0px) 0; }
@@ -4472,12 +4497,11 @@ body.night .reply__count.is-full { color: #F09A9A; }
   88%  { scale: .97 1.03; }
   100% { scale: 1 1; }
 }
-.ar.is-hopping .ar__shadow { animation: ar-shadow var(--hop-dur, 620ms) both; }
+.ar.is-hopping::after { animation: ar-shadow var(--hop-dur, 620ms) both; }
 @keyframes ar-shadow {
   0%, 14%, 76%, 100% { scale: 1 1; opacity: .25; }
   48% { scale: .62 .8; opacity: .1; }
 }
-.ar.is-hopping .ar__breathe { animation-play-state: paused; }
 
 /* prop secondary motion */
 .ar.is-hopping .prop--hat { animation: ar-hat-lag var(--hop-dur, 620ms) both; }
@@ -4499,8 +4523,8 @@ body.night .reply__count.is-full { color: #F09A9A; }
 
 /* ---------- personality states ---------- */
 .ar.is-smug .ar__head { rotate: -5deg; translate: 0 -1px; }
-.ar.is-smug .ar__lid { scale: 1 .55; }
-.ar.is-sleepy .ar__lid { scale: 1 .35; }
+.ar.is-smug .ar__eye { scale: 1 .55; }
+.ar.is-sleepy .ar__eye { scale: 1 .35; }
 .ar.is-sleepy .ar__ear { rotate: 8deg; }
 .ar.is-sleepy .ar__squash { scale: 1 .97; }
 
@@ -4535,7 +4559,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
   100% { rotate: 0deg; translate: 0 0; }
 }
 
-.ar.is-poked .ar__lid { animation: wide-eyes 500ms both; }
+.ar.is-poked .ar__eye { animation: wide-eyes 500ms both; }
 @keyframes wide-eyes { 30%, 72% { scale: 1 1.15; } }
 
 .ar.is-poked .ar__huff { animation: huff 300ms var(--e-exit) 500ms both; }
@@ -4561,12 +4585,12 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar.is-mischief .ar__squash { animation: ar-crouch 400ms var(--e-spring-soft) both; }
 @keyframes ar-crouch { 30% { scale: 1.06 .9; } 100% { scale: 1 1; } }
 
-.ar.is-mischief[data-mischief="peek"] .ar__travel { animation: ar-peek 1600ms var(--e-move) both; }
+.ar.is-mischief[data-mischief="peek"] { animation: ar-peek 1600ms var(--e-move) both; }
 @keyframes ar-peek {
   0%, 100% { translate: var(--peek-x, -18px) 0; }
   30%, 70% { translate: 0 0; }
 }
-.ar.is-mischief[data-mischief="edge"] .ar__travel { animation: ar-edge-nudge 1400ms var(--e-move) both; }
+.ar.is-mischief[data-mischief="edge"] { animation: ar-edge-nudge 1400ms var(--e-move) both; }
 @keyframes ar-edge-nudge {
   0%, 100% { translate: 0 0; }
   30%, 70% { translate: var(--nudge-x, 6px) 0; }
@@ -4587,13 +4611,13 @@ body.night .reply__count.is-full { color: #F09A9A; }
   56%       { translate: 0 -9px; animation-timing-function: var(--e-exit); }
   72%, 100% { translate: 0 0; }
 }
-.ar.is-mischief[data-mischief="nap-try"] .ar__lid { animation: nap-try-lids 3000ms var(--e-ambient) both; }
+.ar.is-mischief[data-mischief="nap-try"] .ar__eye { animation: nap-try-lids 3000ms var(--e-ambient) both; }
 @keyframes nap-try-lids { 15%, 72% { scale: 1 .12; } 100% { scale: 1 1; } }
 .ar.is-mischief[data-mischief="nap-try"] .ar__hop { animation: nap-settle 3000ms var(--e-ambient) both; }
 @keyframes nap-settle { 15%, 80% { translate: 0 3px; } 100% { translate: 0 0; } }
 
 /* ---------- the shoo ---------- */
-.ar.is-shooing .ar__travel { animation: ar-shoo-x 620ms var(--e-exit) both; }
+.ar.is-shooing { animation: ar-shoo-x 620ms var(--e-exit) both; }
 @keyframes ar-shoo-x {
   0%   { translate: 0 0; }
   20%  { translate: calc(var(--shoo-x, -64px) * .06) 0; }
@@ -4619,8 +4643,8 @@ body.night .reply__count.is-full { color: #F09A9A; }
   .rig__breathe, .rig__lid, .rig__ear, .rig__nose, .rig__head, .rig__body,
   .rig__squash, .rig__hop, .rig__shadow, .rig__prop, .rig__jaw, .rig__mouth,
   .rig__cheek, .rig__face, .rig__cream, .rig__tongue,
-  .ar__breathe, .ar__ear, .ar__lid, .ar__nose, .ar__huff, .ar__hop,
-  .ar__squash, .ar__travel, .ar__shadow, .ar__head, .prop, .ar__eye {
+  .ar, .ar::after, .ar__ear, .ar__eye, .ar__nose, .ar__huff, .ar__hop,
+  .ar__squash, .ar__head, .prop {
     animation: none !important;
     transition: none !important;
   }
@@ -4630,7 +4654,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
   .rig.has-cream .rig__cream { opacity: .6; }
   .ar.is-startled .ar__ear--l { rotate: -24deg; }
   .ar.is-startled .ar__ear--r { rotate: 24deg; }
-  .ar.is-startled .ar__lid { scale: 1 1.15; }
+  .ar.is-startled .ar__eye { scale: 1 1.15; }
   .ar.is-shooing { animation: rm-hide 120ms var(--e-exit) both !important; }
   @keyframes rm-hide { to { opacity: 0; } }
 }

@@ -1351,21 +1351,21 @@ const ambient = (() => {
   const MISCHIEF = [['peek', 22], ['edge', 18], ['corner', 16], ['prop', 12], ['double-hop', 10], ['nap-try', 10]];
   const MICRO = [['hop', 30], ['ear', 22], ['nose', 18], ['blink', 30]];
   const PROP_ART = {
-    glasses: '<g class="prop prop--glasses"><circle cx="13.6" cy="20" r="3.1" /><circle cx="22.4" cy="20" r="3.1" /><path d="M16.7 20 h2.6" /></g>',
+    glasses: '<path class="prop prop--glasses" d="M10.5 20 a3.1 3.1 0 1 0 6.2 0 a3.1 3.1 0 1 0 -6.2 0 M19.3 20 a3.1 3.1 0 1 0 6.2 0 a3.1 3.1 0 1 0 -6.2 0 M16.7 20 h2.6" />',
     leaf: '<path class="prop prop--leaf" d="M23 31 q6 -5 9 1 q-7 5 -9 -1 z" />',
-    hat: '<g class="prop prop--hat"><path d="M12.5 11 L18 1.5 L23.5 11 Z" /><circle cx="18" cy="2" r="1.5" /></g>',
+    hat: '<path class="prop prop--hat" d="M12.5 11 L18 1.5 L23.5 11 Z M18 .5 a1.5 1.5 0 1 0 .01 0" />',
   };
-  const ART = '<span class="ar__travel"><span class="ar__shadow"></span><span class="ar__hop"><span class="ar__squash">' +
-    '<svg class="ar__svg" viewBox="0 0 36 40" focusable="false" aria-hidden="true"><g class="ar__breathe">' +
+  // one wrapper per motion owner + a flat svg: 12 nodes per rabbit, shadow as ::after
+  const ART = '<span class="ar__hop"><span class="ar__squash">' +
+    '<svg class="ar__svg" viewBox="0 0 36 40" focusable="false" aria-hidden="true">' +
     '<ellipse class="ar__body" cx="18" cy="28" rx="9.6" ry="10" />' +
     '<g class="ar__head">' +
-    '<g class="ar__ear ar__ear--l"><path d="M13 22 C11 15 11.4 8.6 13.2 8.4 C15 8.2 15.4 15 15 21" /></g>' +
-    '<g class="ar__ear ar__ear--r"><path d="M23 22 C25 15 24.6 8.6 22.8 8.4 C21 8.2 20.6 15 21 21" /></g>' +
-    '<g class="ar__lid ar__lid--l"><circle class="ar__eye ar__eye--l" cx="14.6" cy="25" r="1.5" /></g>' +
-    '<g class="ar__lid ar__lid--r"><circle class="ar__eye ar__eye--r" cx="21.4" cy="25" r="1.5" /></g>' +
+    '<path class="ar__ear ar__ear--l" d="M13 22 C11 15 11.4 8.6 13.2 8.4 C15 8.2 15.4 15 15 21" />' +
+    '<path class="ar__ear ar__ear--r" d="M23 22 C25 15 24.6 8.6 22.8 8.4 C21 8.2 20.6 15 21 21" />' +
+    '<path class="ar__eye" d="M13.1 25 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M19.9 25 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0" />' +
     '<path class="ar__nose" d="M18 27 l-1.5 1.5 h3 z" />' +
-    '<g class="ar__huff"><circle cx="17" cy="27" r="2" /><circle cx="20.5" cy="26" r="1.4" /></g>' +
-    '</g><g class="ar__prop"></g></g></svg></span></span></span>';
+    '<path class="ar__huff" d="M15 27 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M19.1 26 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0" />' +
+    '</g></svg></span></span>';
 
   const weighted = list => {
     const total = list.reduce((sum, [, weight]) => sum + weight, 0);
@@ -1392,8 +1392,8 @@ const ambient = (() => {
     el.dataset.persona = data.persona;
     el.style.setProperty('--ar-size', rand(data.size[0], data.size[1]).toFixed(0) + 'px');
     el.innerHTML = ART;
-    const propHost = el.querySelector('.ar__prop');
-    if (propHost) propHost.innerHTML = PROP_ART[data.prop] || '';
+    const svg = el.querySelector('.ar__svg');
+    if (svg && PROP_ART[data.prop]) svg.insertAdjacentHTML('beforeend', PROP_ART[data.prop]);
     zone.append(el);
     zone.classList.add('is-active');
     const width = Math.max(80, zone.clientWidth);
