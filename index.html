@@ -28,8 +28,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="image" href="photos/hero.jpg" fetchpriority="high" />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet" /></noscript>
+  <!-- preload the font CSS so it applies before first paint; no media="print" swap -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@400;700;800&display=swap" /></noscript>
   <link rel="stylesheet" href="styles.css" />
   <script src="script.js" defer></script>
 </head>
@@ -42,17 +44,34 @@
     } catch (e) {}
   </script>
   <div id="gate" class="gate">
-    <div class="gate__card">
-      <img class="gate__icon" src="icon.svg" alt="" />
-      <p class="gate__kicker">private-ish</p>
-      <h2 class="gate__title">This shelf is for one person.</h2>
-      <p class="gate__sub">Type your name to open it. (Yes, this is the lock. It's a very serious lock.)</p>
-      <form id="gate-form" class="gate__form">
-        <input id="gate-input" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" required placeholder="your name" aria-label="Your name" aria-describedby="gate-hint" />
-        <button class="btn btn--primary" type="submit">let me in</button>
-      </form>
-      <p id="gate-hint" class="gate__hint" aria-live="polite"></p>
+    <div class="gate__dim" aria-hidden="true"></div>
+    <div class="gate__stack">
+      <div class="gate__back" aria-hidden="true"></div>
+      <div class="gate__card">
+        <div class="gate__face">
+          <span class="gate__tape" aria-hidden="true"></span>
+          <p class="gate__date">for kashvi · 26.12</p>
+          <p class="gate__kicker">an invitation</p>
+          <h2 class="gate__title">This shelf is for one person.</h2>
+          <p id="gate-copy" class="gate__hint">Type your name and the seal gives way. It is a very serious lock.</p>
+          <form id="gate-form" class="gate__form">
+            <div class="gate__line">
+              <label class="gate__to" for="gate-input">to <span class="sr-only">your name</span></label>
+              <input id="gate-input" class="gate__input" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40" required placeholder="your name" aria-describedby="gate-copy gate-hint" />
+            </div>
+            <button class="gate__submit" type="submit">break the seal</button>
+          </form>
+          <p id="gate-hint" class="gate__note" aria-live="polite">the lock is a joke. the birthday is not.</p>
+        </div>
+        <div class="gate__seal" aria-hidden="true">
+          <span class="gate__seal-half gate__seal-half--l"></span>
+          <span class="gate__seal-half gate__seal-half--r"></span>
+          <svg class="gate__seal-rabbit" viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg>
+        </div>
+      </div>
     </div>
+    <p class="gate__foot">sealed with one (1) rabbit</p>
+    <p class="gate__after" aria-hidden="true">the curtain is opening…<span>no reload. the show was under the seal all along.</span></p>
   </div>
   <svg class="svg-sprite" aria-hidden="true" focusable="false">
     <symbol id="i-maggi" viewBox="0 0 64 64">
@@ -179,16 +198,27 @@
     <div class="noscript">this gift runs on JavaScript. turn it on and refresh. 🐰</div>
   </noscript>
   <div id="intro" class="intro">
-    <div class="intro__curtain intro__curtain--left" aria-hidden="true"></div>
-    <div class="intro__curtain intro__curtain--right" aria-hidden="true"></div>
-    <div class="intro__spot" aria-hidden="true"></div>
-    <div class="intro__stage">
-      <p class="intro__presents">shri shri productions presents</p>
-      <p class="intro__title">Happy 15th,<br /><span>Kashvi</span></p>
-      <p class="intro__sub">ten gifts. one at a time. one betrayal.</p>
-      <button id="intro-start" class="intro__start" type="button">tap to open</button>
-      <p class="intro__note">(sound on. trust me.)</p>
-      <button id="intro-skip" class="intro__skip" type="button">skip the drama</button>
+    <div class="theatre">
+      <div class="theatre__floor" aria-hidden="true"></div>
+      <div class="theatre__spot" aria-hidden="true"></div>
+      <div class="theatre__curtain theatre__curtain--l" aria-hidden="true"></div>
+      <div class="theatre__curtain theatre__curtain--r" aria-hidden="true"></div>
+      <div class="theatre__valance" aria-hidden="true"></div>
+
+      <button id="intro-skip" class="theatre__skip" type="button">skip the drama</button>
+
+      <div class="playbill">
+        <span class="playbill__tape playbill__tape--l" aria-hidden="true"></span>
+        <span class="playbill__tape playbill__tape--r" aria-hidden="true"></span>
+        <p class="playbill__presents">shri shri productions presents</p>
+        <p class="playbill__title">Happy 15th,<br /><span>Kashvi</span></p>
+        <p class="playbill__stars" aria-hidden="true">✦ ✦ ✦</p>
+        <p class="playbill__sub">ten gifts · one shelf · one very unserious rabbit</p>
+        <button id="intro-start" class="playbill__open" type="button">open the show</button>
+        <p class="playbill__auto">or wait - it opens itself</p>
+      </div>
+
+      <div class="theatre__lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
   <div class="stars" aria-hidden="true"></div>
@@ -214,82 +244,102 @@
       <span>26.12</span> it's actually today. happy birthday, kashvi. <span>🎂</span>
     </div>
 
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <div class="hero__copy">
-        <p class="eyebrow">a very tiny corner of the internet</p>
-        <h1>Happy 15th,<br /><span class="hero__name">Kashvi</span></h1>
-        <p class="hero__sub">Born on December 26th, which means the world thinks one Christmas-birthday gift covers it. It does not. There are ten on the shelf.</p>
-        <div class="sticker-row">
+    <!-- ============ HERO · the stage ============ -->
+    <section class="hero" aria-label="The birthday stage">
+      <p class="eyebrow hero__eyebrow">live from delhi · one night only</p>
+      <h1 class="hero__title">
+        <span class="hero__pre">Happy 15th,</span>
+        <span class="hero__name">Kashvi</span>
+      </h1>
+      <p class="hero__sub">Born a day after Christmas, so the world owes you double.</p>
+      <p id="late-note" class="hero__late" hidden>it's the middle of the night and you're here. correct behaviour. 🐰</p>
+
+      <div class="hero__stage">
+        <div class="mc">
+          <p id="rabbit-bubble" class="mc__bubble rabbit-bubble">i'm the rabbit. i run this shelf.</p>
+          <button id="rabbit-tap" class="mc__rabbit rabbit-btn" type="button" aria-label="Tap the rabbit for a random line, or blow the candle on its cake">
+            <svg class="rabbit" viewBox="0 0 240 280" role="img" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="rabbit-fur" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#F5EFFF" />
+                  <stop offset="1" stop-color="#DDD0F3" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="120" cy="260" rx="80" ry="13" fill="#2B2140" opacity=".08" />
+              <g class="rabbit__ear rabbit__ear--left">
+                <ellipse cx="86" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(-10 86 82)" />
+                <ellipse cx="86" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(-10 86 86)" />
+              </g>
+              <g class="rabbit__ear rabbit__ear--right">
+                <ellipse cx="154" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(10 154 82)" />
+                <ellipse cx="154" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(10 154 86)" />
+              </g>
+              <g class="rabbit__hat" aria-hidden="true">
+                <path d="M100 112 L120 48 L140 112 Z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
+                <path d="M106 92 L134 92" stroke="#8C6AC4" stroke-width="3" />
+                <circle cx="120" cy="46" r="6" fill="#FFC94D" stroke="#3A2D55" stroke-width="2.5" />
+              </g>
+              <ellipse cx="120" cy="172" rx="66" ry="56" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+              <ellipse cx="82" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
+              <ellipse cx="158" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
+              <g class="rabbit__eyes">
+                <g class="rabbit__eye">
+                  <circle cx="98" cy="166" r="5.5" fill="#3A2D55" />
+                  <circle cx="96" cy="164" r="1.8" fill="#fff" />
+                </g>
+                <g class="rabbit__eye">
+                  <circle cx="142" cy="166" r="5.5" fill="#3A2D55" />
+                  <circle cx="140" cy="164" r="1.8" fill="#fff" />
+                </g>
+              </g>
+              <path d="M120 178 l-5 5 h10 z" fill="#E88BB0" />
+              <path d="M120 183 q0 7 -8 8 M120 183 q0 7 8 8" stroke="#3A2D55" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <path d="M92 188 h-22 M92 196 l-20 4 M148 188 h22 M148 196 l20 4" stroke="#3A2D55" stroke-width="2" opacity=".5" stroke-linecap="round" />
+              <ellipse cx="78" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+              <ellipse cx="162" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
+              <g class="rabbit__cake">
+                <title>blow the candle</title>
+                <rect x="96" y="226" width="48" height="28" rx="6" fill="#FFD9C7" stroke="#3A2D55" stroke-width="3" />
+                <rect x="96" y="234" width="48" height="8" fill="#F7C8DC" />
+                <rect x="117" y="210" width="6" height="16" rx="3" fill="#8C6AC4" />
+                <path class="flame" d="M120 199 q5 6 0 11 q-5 -5 0 -11" fill="#FFB347" />
+                <circle class="smoke" cx="120" cy="196" r="4" fill="#9B8FB8" />
+                <circle class="smoke smoke--2" cx="120" cy="196" r="3" fill="#9B8FB8" />
+              </g>
+            </svg>
+          </button>
+        </div>
+
+        <figure class="snap snap--hero">
+          <span class="snap__tape" aria-hidden="true"></span>
+          <img src="photos/hero.jpg" alt="close-up of Kashvi in a pink top with a bindi" width="720" height="405" fetchpriority="high" />
+          <figcaption>the birthday girl, allegedly.</figcaption>
+        </figure>
+
+        <div class="cluster">
           <span class="sticker sticker--lav">christmas-birthday survivor</span>
           <span class="sticker sticker--peach">certified 2 AM resident</span>
           <span class="sticker sticker--mint">chilly potato powered</span>
           <span class="sticker sticker--pink">katrina in training</span>
+          <span class="sticker sticker--badge" role="img" aria-label="Fifteen">15</span>
         </div>
-        <a class="btn btn--primary" href="#gifts">to the gift shelf <span aria-hidden="true">↓</span></a>
-        <button id="tease-open" class="hero__tease" type="button">i have something to tell you. (don't ask.)</button>
-        <p id="late-note" class="hero__late" hidden>it's the middle of the night and you're here. correct behaviour. 🐰</p>
       </div>
 
-      <div class="hero__art">
-        <p id="rabbit-bubble" class="rabbit-bubble">tap the rabbit. it has opinions.</p>
-        <button id="rabbit-tap" class="rabbit-btn" type="button" aria-label="Tap the rabbit for a random line, or blow the candle on its cake">
-          <svg class="rabbit" viewBox="0 0 240 280" role="img" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="rabbit-fur" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#F5EFFF" />
-                <stop offset="1" stop-color="#DDD0F3" />
-              </linearGradient>
-            </defs>
-            <ellipse cx="120" cy="260" rx="80" ry="13" fill="#2B2140" opacity=".08" />
-            <g class="rabbit__ear rabbit__ear--left">
-              <ellipse cx="86" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(-10 86 82)" />
-              <ellipse cx="86" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(-10 86 86)" />
-            </g>
-            <g class="rabbit__ear rabbit__ear--right">
-              <ellipse cx="154" cy="82" rx="19" ry="62" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" transform="rotate(10 154 82)" />
-              <ellipse cx="154" cy="86" rx="9" ry="42" fill="#F7C8DC" transform="rotate(10 154 86)" />
-            </g>
-            <g class="rabbit__hat" aria-hidden="true">
-              <path d="M100 112 L120 48 L140 112 Z" fill="#F7C8DC" stroke="#3A2D55" stroke-width="3" stroke-linejoin="round" />
-              <path d="M106 92 L134 92" stroke="#8C6AC4" stroke-width="3" />
-              <circle cx="120" cy="46" r="6" fill="#FFC94D" stroke="#3A2D55" stroke-width="2.5" />
-            </g>
-            <ellipse cx="120" cy="172" rx="66" ry="56" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
-            <ellipse cx="82" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
-            <ellipse cx="158" cy="190" rx="12" ry="8" fill="#F7C8DC" opacity=".85" />
-            <g class="rabbit__eyes">
-              <g class="rabbit__eye">
-                <circle cx="98" cy="166" r="5.5" fill="#3A2D55" />
-                <circle cx="96" cy="164" r="1.8" fill="#fff" />
-              </g>
-              <g class="rabbit__eye">
-                <circle cx="142" cy="166" r="5.5" fill="#3A2D55" />
-                <circle cx="140" cy="164" r="1.8" fill="#fff" />
-              </g>
-            </g>
-            <path d="M120 178 l-5 5 h10 z" fill="#E88BB0" />
-            <path d="M120 183 q0 7 -8 8 M120 183 q0 7 8 8" stroke="#3A2D55" stroke-width="2.5" fill="none" stroke-linecap="round" />
-            <path d="M92 188 h-22 M92 196 l-20 4 M148 188 h22 M148 196 l20 4" stroke="#3A2D55" stroke-width="2" opacity=".5" stroke-linecap="round" />
-            <ellipse cx="78" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
-            <ellipse cx="162" cy="240" rx="17" ry="12" fill="url(#rabbit-fur)" stroke="#3A2D55" stroke-width="3" />
-            <g class="rabbit__cake">
-              <title>blow the candle</title>
-              <rect x="96" y="226" width="48" height="28" rx="6" fill="#FFD9C7" stroke="#3A2D55" stroke-width="3" />
-              <rect x="96" y="234" width="48" height="8" fill="#F7C8DC" />
-              <rect x="117" y="210" width="6" height="16" rx="3" fill="#8C6AC4" />
-              <path class="flame" d="M120 199 q5 6 0 11 q-5 -5 0 -11" fill="#FFB347" />
-              <circle class="smoke" cx="120" cy="196" r="4" fill="#9B8FB8" />
-              <circle class="smoke smoke--2" cx="120" cy="196" r="3" fill="#9B8FB8" />
-            </g>
-          </svg>
-        </button>
-        <p class="hero__scribble">this rabbit is 6'2" (in spirit)</p>
-        <figure class="snap snap--hero">
-          <img src="photos/hero.jpg" alt="close-up of Kashvi in a pink top with a bindi" width="720" height="405" fetchpriority="high" />
-          <figcaption>the birthday girl, allegedly.</figcaption>
-        </figure>
-      </div>
+      <p class="hero__scribble">this rabbit is 6'2" (in spirit)</p>
+
+      <a class="peek" href="#gifts">
+        <span class="peek__tag">
+          <span class="peek__string" aria-hidden="true"></span>
+          <span class="peek__hole" aria-hidden="true"></span>
+          the gifts are down here
+          <span class="peek__cta">open the shelf <span aria-hidden="true">↓</span></span>
+        </span>
+        <span class="peek__gifts" aria-hidden="true">
+          <span class="peek__gift peek__gift--a"><i></i></span>
+          <span class="peek__gift peek__gift--b"><i></i></span>
+          <span class="peek__gift peek__gift--c"><i></i></span>
+        </span>
+      </a>
     </section>
 
     <!-- ============ MARQUEE ============ -->
@@ -385,6 +435,7 @@
         <p class="eyebrow">the gift shelf</p>
         <h2>Ten gifts. One at a time.</h2>
         <p>Open them in any order. The last one unlocks when the rest are open.</p>
+        <button id="tease-open" class="shelf-tease" type="button">i have something to tell you. (don't ask.)</button>
       </header>
 
       <div class="shelf-bar">

@@ -401,7 +401,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
   gate.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
     const focusable = [...gate.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])')]
-      .filter(el => !el.disabled && el.offsetParent !== null);
+      .filter(el => el instanceof HTMLElement && !el.disabled && el.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -410,17 +410,25 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
 
+  const IDLE_NOTE = 'the lock is a joke. the birthday is not.';
   let attempts = 0;
+  let accepted = false;
 
   const reject = message => {
     hint.textContent = message;
     input.value = '';
+    input.setAttribute('aria-invalid', 'true');
     input.focus();
     gate.classList.remove('is-shaking');
     void gate.offsetWidth;
     gate.classList.add('is-shaking');
     sfx.blip();
   };
+
+  input.addEventListener('input', () => {
+    input.removeAttribute('aria-invalid');
+    if (attempts && !accepted) hint.textContent = IDLE_NOTE;
+  });
 
   // the input is `required` for the mobile keyboard benefits, but the native
   // bubble must not pre-empt the site's own hint and shake
@@ -429,15 +437,38 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     reject('the lock needs a name first.');
   });
 
+  // the seal breaks in place: no reload, the show is already under the gate
+  const accept = () => {
+    if (accepted) return;
+    accepted = true;
+    input.removeAttribute('aria-invalid');
+    input.disabled = true;
+    hint.textContent = 'the seal gives way…';
+    gate.classList.add('is-accepted');
+    sfx.unwrap();
+    for (const el of document.querySelectorAll('body > *')) el.inert = false;
+
+    // reduced motion: the seal fades and the gate is gone almost at once
+    const reduced = prefersReducedMotion();
+    window.setTimeout(() => gate.classList.add('is-cracked'), reduced ? 60 : 150);
+    window.setTimeout(() => openingNight.start({ focus: false }), reduced ? 120 : 400);
+    window.setTimeout(() => gate.classList.add('is-leaving'), reduced ? 260 : 980);
+    window.setTimeout(() => {
+      gate.remove();
+      // the page stays scroll-locked until the gate is actually gone
+      document.documentElement.classList.remove('is-gated');
+      openingNight.focusStart();
+    }, reduced ? 500 : 1480);
+  };
+
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (accepted) return;
     const answer = input.value.trim().toLowerCase();
     if (/kash|kaif/.test(answer)) {
-      if (store.set('kashvi-unlocked', '1')) { location.reload(); return; }
-      document.documentElement.classList.remove('is-gated');
-      for (const el of document.querySelectorAll('body > *')) el.inert = false;
-      gate.remove();
-      revealShelf();
+      // the gate stays a joke, not privacy: any kash/kaif answer passes
+      store.set('kashvi-unlocked', '1');
+      accept();
       return;
     }
     attempts++;
@@ -446,34 +477,40 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
 })();
 
 /* ---------- opening night ---------- */
-(() => {
+const openingNight = (() => {
   const intro = $('#intro');
-  if (!intro) return;
+  if (!intro) return { start: () => revealShelf(), focusStart: () => {} };
 
   let seen = null;
   try { seen = sessionStorage.getItem('kashvi-intro'); } catch { seen = null; }
 
-  if (seen || prefersReducedMotion() || document.documentElement.classList.contains('is-gated')) { intro.remove(); return; }
+  const reduced = prefersReducedMotion();
+  const gated = document.documentElement.classList.contains('is-gated');
 
-  const others = [...document.querySelectorAll('body > *')].filter(el => el !== intro);
-  others.forEach(el => { el.inert = true; });
+  // this session already had the beat (or cannot have motion): never show it again
+  if (seen || reduced) {
+    if (!gated) intro.remove();
+    return {
+      start() { intro.remove(); revealShelf(); },
+      focusStart() {},
+    };
+  }
 
-  intro.setAttribute('role', 'dialog');
-  intro.setAttribute('aria-modal', 'true');
-  intro.setAttribute('aria-label', 'Opening night');
+  const startBtn = $('#intro-start');
+  const skipBtn = $('#intro-skip');
 
   let done = false;
   let opened = false;
+  let running = false;
   let autoTimer = 0;
-
-  const onKeydown = e => {
-    if (e.key === 'Escape' && !done) finish();
-  };
+  let finalTimer = 0;
+  let others = [];
 
   const finish = () => {
     if (done) return;
     done = true;
     window.clearTimeout(autoTimer);
+    window.clearTimeout(finalTimer);
     document.removeEventListener('keydown', onKeydown);
     try { sessionStorage.setItem('kashvi-intro', '1'); } catch { /* fine */ }
     others.forEach(el => { el.inert = false; });
@@ -488,22 +525,56 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     }, 650);
   };
 
-  document.body.classList.add('is-intro');
-  document.addEventListener('keydown', onKeydown);
-
-  const startBtn = $('#intro-start');
-  if (startBtn) startBtn.focus();
-
-  const skipBtn = $('#intro-skip');
-  if (skipBtn) skipBtn.addEventListener('click', e => { e.stopPropagation(); finish(); });
-
-  intro.addEventListener('click', () => {
-    if (opened) { finish(); return; }
+  const openCurtain = () => {
+    if (done || opened) return;
     opened = true;
+    window.clearTimeout(autoTimer);
     intro.classList.add('is-open');
     sfx.musicStart();
-    autoTimer = window.setTimeout(finish, 4200);
+    // curtain sweep 1.1 s, then a beat on the settled playbill, then the fade
+    finalTimer = window.setTimeout(finish, 1750);
+  };
+
+  const onKeydown = e => {
+    if (e.key === 'Escape' && !done) {
+      e.preventDefault();
+      finish();
+    }
+  };
+
+  const start = ({ focus = true } = {}) => {
+    if (done || running) return;
+    running = true;
+    document.body.classList.add('is-intro');
+    document.addEventListener('keydown', onKeydown);
+
+    others = [...document.querySelectorAll('body > *')].filter(el => el !== intro);
+    others.forEach(el => { el.inert = true; });
+    intro.inert = false;
+
+    intro.setAttribute('role', 'dialog');
+    intro.setAttribute('aria-modal', 'true');
+    intro.setAttribute('aria-label', 'Opening night');
+    intro.classList.add('is-running');
+
+    if (focus) startBtn?.focus();
+    autoTimer = window.setTimeout(openCurtain, 6000);
+  };
+
+  if (!gated) start();
+
+  if (startBtn) startBtn.addEventListener('click', openCurtain);
+  if (skipBtn) skipBtn.addEventListener('click', event => { event.stopPropagation(); finish(); });
+  intro.addEventListener('click', event => {
+    if (event.target.closest('button')) return;
+    if (opened) finish();
+    else openCurtain();
   });
+
+  return {
+    start,
+    focusStart() { if (!done && running) startBtn?.focus(); },
+  };
 })();
 
 /* ---------- is it the day? ---------- */
@@ -1008,23 +1079,27 @@ function burstFromCard(card, count = 12, rect = null) {
   }, { passive: true });
 })();
 
-/* ---------- a little parallax ---------- */
+/* ---------- keep the page still behind an open dialog ---------- */
 (() => {
-  const art = $('.hero__art');
-  if (!art || prefersReducedMotion()) return;
+  const root = document.documentElement;
 
-  let ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = Math.min(window.scrollY || 0, 700);
-    art.style.transform = `translateY(${(y * .12).toFixed(1)}px)`;
+  const sync = () => {
+    const open = Boolean(document.querySelector('dialog[open]'));
+    if (open === root.classList.contains('is-dialog-open')) return;
+    if (open) {
+      // reserve the scrollbar width so locking cannot shift the page sideways
+      const gap = Math.max(0, window.innerWidth - root.clientWidth);
+      root.style.setProperty('--scroll-gap', `${gap}px`);
+      root.classList.add('is-dialog-open');
+    } else {
+      root.classList.remove('is-dialog-open');
+      root.style.removeProperty('--scroll-gap');
+    }
   };
 
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(update);
-  }, { passive: true });
+  // `toggle` does not bubble, but it still travels the capture phase
+  document.addEventListener('toggle', sync, true);
+  sync();
 })();
 
 /* ---------- the tab misses you ---------- */
