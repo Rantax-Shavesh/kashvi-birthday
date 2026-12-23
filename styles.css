@@ -551,7 +551,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   border: 1.5px solid #2B2140;
   border-radius: 7px;
   background: var(--pink);
-  box-shadow: inset 0 -5px 0 rgba(43, 33, 64, .08);
+  box-shadow: inset 0 -5px 0 rgba(43, 33, 64, .08), inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 3px -1px rgba(43, 33, 64, .3);
 }
 
 .peek__gift--a { transform: translateY(16px) rotate(-4deg); }
@@ -1516,6 +1516,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   place-items: center;
   background: var(--accent);
   color: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -3px 5px rgba(0, 0, 0, .22), 0 2px 3px -1px rgba(43, 33, 64, .3);
   transition: transform .3s ease;
 }
 
@@ -4517,5 +4518,339 @@ body.night .reply__count.is-full { color: #F09A9A; }
   @keyframes rm-hide { to { opacity: 0; } }
 }
 
+/* =========================================================
+   v11 · material pass
+   paper grain, layered presents, pressable depth
+   ========================================================= */
 
+/* ---------- material tokens · one theme switch for every surface ---------- */
+:root {
+  --bevel-hi: rgba(255, 255, 255, .55);
+  --bevel-hi-soft: rgba(255, 255, 255, .28);
+  --bevel-lo: rgba(43, 33, 64, .16);
+  --lift-ambient: rgba(43, 33, 64, .32);
+  --contact: rgba(43, 33, 64, .3);
+  --grain-opacity: .055;
+  /* one paper fibre texture, reused everywhere */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
+body.night {
+  --bevel-hi: rgba(255, 255, 255, .12);
+  --bevel-hi-soft: rgba(255, 255, 255, .07);
+  --bevel-lo: rgba(0, 0, 0, .42);
+  --lift-ambient: rgba(0, 0, 0, .6);
+  --contact: rgba(0, 0, 0, .55);
+  --grain-opacity: .07;
+}
+
+/* ---------- paper grain · one implementation for every paper surface ---------- */
+/* kept off the scrolling gift grid: the noise repaint there cost real frames */
+.gift-dialog__panel::after,
+.photo-dialog__panel::after,
+.sticker::after,
+.peek__tag::after,
+.snap::after,
+.polaroid::after,
+.note::after,
+.certificate::after,
+.gate__face::after,
+.playbill::after,
+.recipe-card::after,
+.kit::after,
+.mc__bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--paper-grain);
+  background-size: 180px 180px;
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+
+.note,
+.recipe-card,
+.polaroid,
+.kit { position: relative; }
+
+/* ---------- the present · lid proud of body, light bevel, inner shade ---------- */
+.gift__body {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 34%, rgba(43, 33, 64, .05) 72%, rgba(43, 33, 64, .14)),
+    var(--pattern, none);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    inset 3px 0 0 rgba(255, 255, 255, .13),
+    inset -3px 0 0 rgba(43, 33, 64, .06),
+    inset 0 -6px 0 rgba(43, 33, 64, .1),
+    0 2px 3px -1px var(--contact);
+}
+
+/* the band round the body gets the same sheen as the vertical ribbon */
+.gift__body::before {
+  background-color: var(--ribbon);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 55%, rgba(43, 33, 64, .16));
+}
+
+.gift__lid {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 55%, rgba(43, 33, 64, .1)),
+    var(--pattern, none);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .38),
+    inset 0 -3px 0 rgba(43, 33, 64, .16),
+    0 2px 0 rgba(43, 33, 64, .18),
+    0 3px 5px -2px var(--contact);
+}
+
+.gift__ribbon {
+  background-color: var(--ribbon);
+  background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 8%, rgba(255, 255, 255, .42) 42% 56%, rgba(255, 255, 255, 0) 88%);
+  box-shadow:
+    inset 2px 0 0 rgba(255, 255, 255, .18),
+    inset -2px 0 0 rgba(43, 33, 64, .16),
+    inset 0 1px 0 rgba(255, 255, 255, .22),
+    0 1px 2px -1px var(--contact);
+}
+
+.gift__bow i {
+  background-color: var(--ribbon);
+  background-image:
+    radial-gradient(95% 130% at 32% 16%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 46%),
+    radial-gradient(120% 130% at 72% 84%, rgba(43, 33, 64, .3), rgba(43, 33, 64, 0) 62%);
+  box-shadow:
+    inset -2px -2px 0 rgba(43, 33, 64, .14),
+    inset 2px 2px 0 rgba(255, 255, 255, .22),
+    0 1px 0 rgba(43, 33, 64, .12);
+}
+
+.gift__bow b {
+  background-color: var(--ribbon);
+  background-image: radial-gradient(80% 80% at 34% 28%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 58%);
+  box-shadow: inset 0 -1px 0 rgba(43, 33, 64, .26), 0 1px 0 rgba(43, 33, 64, .16);
+}
+
+.gift__bow::before,
+.gift__bow::after {
+  background-color: var(--ribbon);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 45%, rgba(43, 33, 64, .22));
+}
+
+/* the ground shadow: one tight core inside one wide falloff, no extra element */
+.gift__box::before {
+  background: radial-gradient(ellipse 52% 46% at 50% 52%,
+    var(--contact), rgba(43, 33, 64, .14) 46%, rgba(43, 33, 64, .05) 66%, transparent 78%);
+}
+
+/* a string that actually meets a hole in the tag */
+.gift__tag { padding: .05rem .4rem .1rem .58rem; }
+.gift__tag::before { top: -7px; left: 9px; height: 7px; background: var(--text-soft); opacity: .5; }
+.gift__tag::after {
+  content: "";
+  position: absolute;
+  top: 3.5px;
+  left: 8px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 1px 1px rgba(43, 33, 64, .55);
+}
+
+/* the presents peeking at the fold get the same lid and ribbon light */
+.peek__gift {
+  box-shadow:
+    inset 0 -5px 0 rgba(43, 33, 64, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .4),
+    0 2px 3px -1px var(--contact);
+}
+
+.peek__gift::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45); }
+
+.peek__gift::after {
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, .25),
+    inset -1px 0 0 rgba(43, 33, 64, .18);
+}
+
+/* ---------- stamps, tags, seals · letterpress ink ---------- */
+.certificate__stamp,
+.signoff__stamp,
+.tease__stamp {
+  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+  box-shadow: inset 0 0 0 1px rgba(168, 53, 91, .12), 2px 1px 0 rgba(168, 53, 91, .1);
+  opacity: .92;
+}
+
+body.night .certificate__stamp,
+body.night .signoff__stamp,
+body.night .tease__stamp {
+  color: #F0A9BE;
+  border-color: #F0A9BE;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+  box-shadow: inset 0 0 0 1px rgba(240, 169, 190, .14);
+}
+
+/* the peel-off sticker: die-cut edge = crisp offset + soft ambient */
+.sticker {
+  box-shadow:
+    2px 2px 0 var(--ink),
+    3px 4px 0 rgba(43, 33, 64, .1),
+    inset 0 1px 0 rgba(255, 255, 255, .5);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+.sticker--badge {
+  box-shadow:
+    2px 2px 0 var(--ink),
+    inset 0 2px 0 rgba(255, 255, 255, .55),
+    inset 0 -2px 0 rgba(43, 33, 64, .12);
+}
+
+/* the hanging tag: paper edge, soft lift, letterpressed label */
+.peek__tag {
+  box-shadow:
+    3px 4px 0 rgba(43, 33, 64, .18),
+    0 10px 18px -12px rgba(43, 33, 64, .42),
+    inset 0 1px 0 rgba(255, 255, 255, .65);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+.peek:hover .peek__tag,
+.peek:focus-visible .peek__tag {
+  box-shadow:
+    4px 6px 0 rgba(43, 33, 64, .2),
+    0 14px 22px -12px rgba(43, 33, 64, .45),
+    inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+
+/* ---------- buttons · raised by default, pressed into the page ---------- */
+.btn--primary,
+.btn--dark {
+  box-shadow:
+    0 4px 0 var(--text),
+    0 7px 12px -7px var(--lift-ambient),
+    inset 0 1px 0 var(--bevel-hi);
+}
+
+.btn--primary { background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .08)); }
+
+.btn--primary:hover,
+.btn--dark:hover {
+  box-shadow:
+    0 6px 0 var(--text),
+    0 10px 16px -8px var(--lift-ambient),
+    inset 0 1px 0 var(--bevel-hi);
+}
+
+.btn--primary:active,
+.btn--dark:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 var(--text),
+    0 2px 3px -2px var(--lift-ambient),
+    inset 0 2px 4px var(--bevel-lo);
+}
+
+.btn--ghost:active { transform: translateY(1px); box-shadow: inset 0 2px 4px var(--bevel-lo); }
+
+/* small controls: a soft top light at rest, a real sink when pressed */
+.theme-toggle,
+.rabbit-count,
+.chip,
+.shortcut,
+.pager {
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi-soft),
+    0 1px 0 var(--line),
+    0 3px 6px -4px var(--lift-ambient);
+}
+
+.theme-toggle:active,
+.rabbit-count:active,
+.chip:active,
+.shortcut:active,
+.pager__btn:active {
+  transform: translateY(1px) scale(.96);
+  box-shadow: inset 0 2px 4px var(--bevel-lo), 0 1px 0 var(--line);
+}
+
+.chip.is-active,
+.chip[aria-pressed="true"] {
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .24), inset 0 -1px 0 rgba(255, 255, 255, .14);
+}
+
+.gift-dialog__close {
+  box-shadow: inset 0 1px 0 var(--bevel-hi-soft), 0 2px 4px -2px var(--lift-ambient);
+}
+
+.gift-dialog__close:active {
+  transform: translateY(1px) scale(.9) rotate(90deg);
+  box-shadow: inset 0 2px 4px var(--bevel-lo);
+}
+
+.delhi__been:active {
+  transform: translateY(1px) scale(.94);
+  box-shadow: inset 0 2px 4px var(--bevel-lo);
+}
+
+.gate__submit:active,
+.playbill__open:active {
+  transform: translateY(2px) scale(.99);
+  box-shadow: 0 1px 0 var(--text), inset 0 2px 4px var(--bevel-lo);
+}
+
+/* the shelf meter is a groove, the fill is a lit strip */
+.shelf-bar__track { box-shadow: inset 0 1px 3px var(--bevel-lo); }
+
+.shelf-bar__fill {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(90deg, #F7C8DC, #8C6AC4);
+  box-shadow: inset 0 -1px 0 rgba(43, 33, 64, .15);
+}
+
+/* ---------- paper cards · edge light on top, ambient under ---------- */
+.gift-dialog__panel {
+  box-shadow: var(--shadow-3), inset 0 1px 0 var(--bevel-hi);
+}
+
+.snap,
+.polaroid {
+  box-shadow: 0 1px 0 rgba(43, 33, 64, .1), var(--shadow-2);
+}
+
+.snap:hover,
+.polaroid:hover,
+.polaroid:focus-within { box-shadow: 0 1px 0 rgba(43, 33, 64, .1), var(--shadow-3); }
+
+.note { box-shadow: var(--shadow-2), inset 0 1px 0 var(--bevel-hi-soft); }
+
+.gate__face { box-shadow: 0 26px 60px -30px rgba(43, 33, 64, .55), inset 0 1px 0 var(--bevel-hi); }
+
+.playbill { box-shadow: 0 22px 50px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .7); }
+
+.mc__bubble {
+  box-shadow: 2px 3px 0 var(--line), 0 6px 10px -8px var(--lift-ambient), inset 0 1px 0 var(--bevel-hi-soft);
+}
+
+.certificate {
+  box-shadow: var(--shadow-3), inset 0 1px 0 var(--bevel-hi-soft);
+}
+
+/* verdict mode puts the certificate back in flow: keep it a positioning context */
+.court-stage.is-verdict .certificate { position: relative; }
+
+/* the wax seal on the notes gets a cast highlight */
+.note__seal {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .35),
+    inset 0 -3px 5px rgba(0, 0, 0, .22),
+    0 2px 3px -1px rgba(43, 33, 64, .3);
+}
+
+/* ---------- the rabbit's static shading (never animated) ---------- */
+.rabbit__shade,
+.rabbit__rim { pointer-events: none; }
