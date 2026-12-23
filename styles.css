@@ -472,6 +472,15 @@ body:not(.night) .stars i { animation-play-state: paused; }
   border-radius: 50%;
 }
 
+/* phones: the rosette always takes its own centred line, so it never drifts
+   between pinned onto the chip row (390) and orphaned below it (360);
+   the zero-height full-width pseudo item forces the line break without
+   stretching the round badge */
+@media (max-width: 680px) {
+  .cluster::after { content: ""; flex-basis: 100%; height: 0; order: 0; }
+  .sticker--badge { order: 1; margin-top: -10px; }
+}
+
 .hero__scribble {
   margin-top: .6rem;
   text-align: center;
@@ -1008,6 +1017,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .gift.is-opened { background: var(--surface-2); }
 .gift.is-opened .gift__done { opacity: 1; transform: scale(1) rotate(-6deg); }
+
+/* the opened state lives on the number tab instead of a second ribbon over
+   the present art (the final gift keeps its ribbon: its tag is hidden on phones) */
+.gift.is-opened:not(.gift--final) .gift__done { opacity: 0; transform: scale(.7) rotate(-6deg); }
+.gift.is-opened:not(.gift--final) .gift__tag { background: #466B37; border-color: #35522A; color: #FFFDF8; box-shadow: 0 1px 0 #35522A; }
+.gift.is-opened:not(.gift--final) .gift__tag::after { content: " ✓"; }
 .gift.is-opened .gift__box { transform: none; }
 .gift.is-opened .gift__box::after { opacity: 1; transform: scale(1); }
 .gift.is-opened .gift__box::before { opacity: .55; }
@@ -1370,7 +1385,13 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transform: rotate(-8deg);
 }
 
-.court-stage.is-verdict { min-height: 0; padding: 1rem; overflow: visible; }
+/* the verdict owns the stage: centre the certificate in the dotted field
+   instead of leaving it in the top corner of a full-height stage */
+.court-stage.is-verdict { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 1rem; overflow: visible; }
+@supports (justify-content: safe center) {
+  /* on a tiny stage a centred certificate taller than the stage would clip its top */
+  .court-stage.is-verdict { justify-content: safe center; }
+}
 .court-stage.is-verdict .certificate { position: static; inset: auto; transform: none; }
 
 /* ---------- game ---------- */
@@ -1476,8 +1497,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   color: var(--accent);
 }
 
-.spice { grid-area: spice; letter-spacing: .12em; font-size: .88em; white-space: nowrap; }
-.spice__dim { opacity: .22; }
+.spice { grid-area: spice; display: inline-flex; align-items: center; gap: 2px; font-size: .88em; white-space: nowrap; }
+.spice svg { width: 1.1em; height: 1.1em; display: block; }
+.spice__dim { display: inline-flex; align-items: center; gap: 2px; opacity: .22; }
 .eq { grid-area: eq; }
 
 .song__link {
@@ -2219,7 +2241,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .rickroll__sneak-btn:hover { color: var(--accent); }
 }
 
-.rickroll__loading { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem 0; }
+/* margin auto centres the loader in the full-height phone body, and collapses
+   to 0 when content overflows, so nothing is ever pushed out of reach */
+.rickroll__loading { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem 0; margin-block: auto; }
 
 .rickroll__progress { font-family: var(--font-hand); font-size: 1.35rem; color: var(--text-soft); }
 
@@ -2860,6 +2884,11 @@ body.night .bday-ribbon {
   @supports (align-content: safe center) {
     .notes-grid { align-content: safe center; }
   }
+  /* lists read from their title down: kit, playlist and notes start at the
+     top of the body; letter / roast / tease keep centring, they read as a page */
+  #gift-kit .kit { justify-content: flex-start; }
+  #gift-notes .notes-grid { align-content: start; }
+  #gift-playlist [data-scenes] > .scene.is-active { justify-content: flex-start; }
   .gift-dialog__body .btn { align-self: flex-start; }
   .gift-dialog__foot { margin-top: .5rem; padding-top: .6rem; }
 
@@ -2908,7 +2937,6 @@ body.night .bday-ribbon {
   .note__body p { font-size: 1.18rem; padding: 0 1rem 1rem; }
 
   .chip-group { gap: .2rem; }
-  .chip { padding: .28rem .55rem; font-size: var(--fs-0); }
   .todo-form input { font-size: 16px; }
   .chip-label { font-size: .84rem; }
   .chip-label__hint { font-size: .88rem; }

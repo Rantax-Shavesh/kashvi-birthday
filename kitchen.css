@@ -1211,6 +1211,53 @@ body.night .k-drag-ghost {
   .k-dish { font-size: 1.1rem; }
 }
 
+/* very tall phones (844+): stop stretching every part apart. Each page keeps
+   its drawn pieces at one comfortable size and centres them as one column, so
+   the extra height reads as margin around a composition, not as voids between
+   the tabs, the board and the buttons. */
+@media (max-width: 680px) and (orientation: portrait) and (min-height: 780px) {
+  #gift-kitchen .k-page { justify-content: center; }
+  #gift-kitchen .k-page > * { flex: 0 1 auto; }
+
+  /* prep: a roomier pantry with bigger tiles, kept close to its tab rail */
+  .k-prep { gap: 12px; }
+  .k-shelf { flex: 0 1 auto; }
+  .k-tiles { flex: 0 1 auto; min-height: 0; height: auto; max-height: 212px; }
+  .k-tab { height: 38px; }
+  .k-tile { height: 84px; }
+  .k-tile__art .k-icon { width: 40px; height: 40px; }
+  .k-tile__label { font-size: 13px; }
+  .k-method { min-height: 56px; }
+  .k-method__icon { width: 30px; height: 30px; }
+
+  /* chop: the board and its score strip stay one group */
+  .k-chop { justify-content: center; gap: 16px; }
+
+  /* cook: a bigger drawn pan + dial, controls directly under them */
+  .k-cook { justify-content: center; gap: 14px; }
+  .k-cook__scene { flex: 0 1 auto; }
+  .k-cook__art { height: 130px; }
+  .k-dial svg { max-height: 175px; }
+  .k-hold { min-height: 60px; font-size: 1.05rem; }
+
+  /* plate: a slightly larger plate, the garnish menu right under it */
+  .k-plate-page { justify-content: center; gap: 12px; }
+  .k-plate { width: min(100%, 340px); }
+  .k-token { min-width: 68px; min-height: 62px; }
+  .k-token .k-icon { width: 32px; height: 32px; }
+
+  /* the score sheet keeps its own rhythm instead of spreading to the edges */
+  .k-verdict { justify-content: center; gap: 16px; }
+  .k-review { min-height: 72px; }
+  .k-review__face { width: 38px; height: 38px; }
+
+  /* the index still fills the page so its list scrolls under the stats line,
+     with the stamp sheet staying at the foot */
+  #gift-kitchen .k-page--book > .k-book { flex: 1 1 auto; }
+  .k-book__entry { min-height: 40px; }
+  .k-badge { min-height: 28px; }
+}
+
 /* the plate is the one page whose hero is height-hungry: give it back on
    shorter screens so the garnish row never gets pushed out */
 @media (max-width: 680px) and (orientation: portrait) and (max-height: 720px) {

@@ -1352,7 +1352,9 @@ const ambient = (() => {
 })();
 
 /* ---------- ambient rabbits: personality, pokes, mischief ---------- */
-(() => {
+/* built on idle: the cast costs real layout reads and hit-testing at boot, and
+   nothing here is needed for the first paint */
+const startAmbientRabbits = () => {
   const zones = $$('[data-rabbit-zone]');
   if (!zones.length) return;
   if (navigator.connection?.saveData) return;
@@ -1428,11 +1430,13 @@ const ambient = (() => {
     if (svg && PROP_ART[data.prop]) svg.insertAdjacentHTML('beforeend', PROP_ART[data.prop]);
     zone.append(el);
     zone.classList.add('is-active');
-    const width = Math.max(80, zone.clientWidth);
+    // no width read here: layout() measures once after the whole cast exists,
+    // instead of forcing a layout after every append
     return {
       el, zone,
       persona: data.persona,
-      x: rand(24, width - 24),
+      x: 0,
+      placed: false,
       state: 'curious',
       until: now() + rand(1200, 3200),
       microAt: now() + rand(800, 2600),
@@ -1566,12 +1570,14 @@ const ambient = (() => {
       if (i < RABBITS.length) cast.push(make(zone, i));
     });
     layout();
-    collisions();
+    // hit-testing is the last, least urgent bit: give idle a chance to breathe
+    (window.requestIdleCallback || (fn => window.setTimeout(fn, 400)))(() => collisions(), { timeout: 4000 });
   };
 
   const layout = () => {
     for (const a of cast) {
       const width = Math.max(80, a.zone.clientWidth);
+      if (!a.placed) { a.placed = true; a.x = rand(24, width - 24); }
       a.x = clamp(a.x, 20, width - 20);
       a.el.style.setProperty('--ar-x', a.x.toFixed(0) + 'px');
       a.rect = null;
@@ -1718,7 +1724,9 @@ const ambient = (() => {
       }
     },
   });
-})();
+};
+const whenIdle = window.requestIdleCallback || (fn => window.setTimeout(fn, 400));
+whenIdle(startAmbientRabbits, { timeout: 3000 });
 
 
 /* ---------- keep the page still behind an open dialog ---------- */
@@ -2649,14 +2657,26 @@ const SONGS = [
       note.textContent = song.note;
     }
 
+    // hand-drawn chilli marks: five slots, the missing ones dimmed - the same
+    // read as the kitchen's star rating, and no OS emoji glyph
+    const chilli = () => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#i-chilli');
+      svg.append(use);
+      return svg;
+    };
     const spice = document.createElement('span');
     spice.className = 'spice';
     spice.setAttribute('role', 'img');
     spice.setAttribute('aria-label', `spice level ${song.spice} out of 5`);
-    spice.textContent = '🌶️'.repeat(song.spice);
+    for (let i = 0; i < song.spice; i += 1) spice.append(chilli());
     const dim = document.createElement('span');
     dim.className = 'spice__dim';
-    dim.textContent = '🌶️'.repeat(5 - song.spice);
+    for (let i = song.spice; i < 5; i += 1) dim.append(chilli());
     spice.append(dim);
 
     const link = document.createElement('a');
@@ -4034,7 +4054,8 @@ initScenePagers();
     g.font = '700 46px Caveat, cursive';
     g.fillText('to: the taller one,', 72, 138);
 
-    const noteW = W - 420;
+    // the postmark sits at x = W - 396 ± 66: keep the note column clear of it
+    const noteW = W - 480;
     const noteTop = 236;
     const noteBottom = H - 260;
     let noteSize = 40;

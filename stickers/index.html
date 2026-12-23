@@ -251,6 +251,72 @@
     }
     .tile__thumb--square img { border-radius: 10px; }
 
+    /* the whatsapp wallpaper preview gets a tiny drawn chat on top of it, so
+       the faint mint tile reads as "chat background" at a glance. the PNG and
+       the download target are untouched: this is presentation only. */
+    .chat-preview {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 432 / 768;
+      max-width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 24px -14px rgba(43, 33, 64, .55);
+      container-type: inline-size;
+    }
+    .chat-preview img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+      border-radius: inherit;
+      box-shadow: none;
+    }
+    .chat-preview__mock {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: .45em;
+      padding: 1em .8em 1.2em;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-size: clamp(9px, 8.5cqw, 15px);
+      color: var(--text);
+      pointer-events: none;
+    }
+    .chat-bubble {
+      max-width: 84%;
+      padding: .5em .7em .6em;
+      font-size: 1em;
+      font-weight: 800;
+      line-height: 1.15;
+      background: var(--surface);
+      border: 1.5px solid rgba(43, 33, 64, .22);
+      border-radius: .9em .9em .9em .25em;
+      box-shadow: 0 2px 0 rgba(43, 33, 64, .12);
+      transform: rotate(-1.2deg);
+    }
+    .chat-bubble--out {
+      align-self: flex-end;
+      background: var(--surface-2);
+      border-radius: .9em .9em .25em .9em;
+      transform: rotate(1deg);
+    }
+    .chat-time {
+      align-self: flex-end;
+      margin-top: -.1em;
+      padding-right: .35em;
+      font-size: .72em;
+      font-weight: 700;
+      letter-spacing: .03em;
+      color: var(--text-soft);
+    }
+    .chat-time b { color: var(--accent); font-weight: 800; }
+
     .tile__name { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.02rem; line-height: 1.2; }
     .tile__meta { margin: -.2rem 0 0; font-size: .68rem; letter-spacing: .05em; color: var(--text-soft); }
     .tile__cap { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--text-soft); }
@@ -475,7 +541,16 @@
             </figure>
 
             <figure class="tile" style="margin:0">
-              <div class="tile__thumb tile__thumb--square"><img src="phone/previews/chat-whatsapp.png" alt="WhatsApp chat wallpaper in mint with faint chilly potatoes, K monograms and stars" width="432" height="768" loading="lazy" /></div>
+              <div class="tile__thumb tile__thumb--square">
+                <div class="chat-preview">
+                  <img src="phone/previews/chat-whatsapp.png" alt="WhatsApp chat wallpaper in mint with faint chilly potatoes, K monograms and stars" width="432" height="768" loading="lazy" />
+                  <div class="chat-preview__mock" aria-hidden="true">
+                    <span class="chat-bubble">chilly potato?</span>
+                    <span class="chat-bubble chat-bubble--out">always.</span>
+                    <span class="chat-time">2:00 am <b>✓✓</b></span>
+                  </div>
+                </div>
+              </div>
               <h4 class="tile__name">whatsapp chat</h4>
               <p class="tile__meta">1080 × 1920 · PNG · 51 KB</p>
               <p class="tile__cap">Chilly potato club, in mint. A different accent on purpose.</p>
