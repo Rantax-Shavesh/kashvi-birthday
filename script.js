@@ -4064,7 +4064,19 @@ initScenePagers();
     sfx.sparkle();
   };
 
-  makeBtn.addEventListener('click', generate);
+  makeBtn.addEventListener('click', async () => {
+    if (makeBtn.disabled) return;
+    makeBtn.disabled = true;
+    makeBtn.setAttribute('aria-busy', 'true');
+    makeBtn.textContent = 'drawing…';
+    try {
+      await generate();
+    } finally {
+      makeBtn.disabled = false;
+      makeBtn.removeAttribute('aria-busy');
+      makeBtn.textContent = 'make my postcard';
+    }
+  });
   if (downloadEl) downloadEl.addEventListener('click', () => sfx.blip());
   if (shareBtn) shareBtn.addEventListener('click', () => sfx.blip());
 
