@@ -180,10 +180,9 @@ body.night .k-drag-ghost {
   transition: transform .12s ease, box-shadow .12s ease, background .2s ease, opacity .2s ease;
 }
 
-.k-btn:hover { transform: translateY(-1px); }
 .k-btn:active { transform: translateY(2px); }
 .k-btn[hidden] { display: none; }
-.k-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.k-btn:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* the back control carries its word: a bare chevron in a circle reads as
    decoration, not navigation. */
@@ -262,7 +261,6 @@ body.night .k-drag-ghost {
 .k-tab::after { content: ""; position: absolute; inset: -6px 0; }
 
 .k-tab.is-active { color: var(--k-ink); border-bottom-color: var(--k-ink); }
-.k-tab:focus-visible { outline: 2px dashed var(--k-brass); outline-offset: 2px; }
 
 .k-tab__label { display: block; line-height: 1.1; }
 .k-tab__pips { display: flex; justify-content: center; gap: 2px; margin-top: 3px; height: 4px; }
@@ -302,9 +300,6 @@ body.night .k-drag-ghost {
   cursor: pointer;
   transition: transform .18s var(--k-spring), background .18s ease, border-color .18s ease, box-shadow .18s ease;
 }
-
-.k-tile:hover { background: var(--k-mint); }
-.k-tile:focus-visible { outline: 2px dashed var(--k-brass); outline-offset: 2px; }
 
 .k-tile.is-active {
   background: var(--k-mint);
@@ -360,7 +355,6 @@ body.night .k-drag-ghost {
   transition: transform .15s var(--k-spring), background .2s ease, border-color .2s ease, box-shadow .15s ease;
 }
 
-.k-method:focus-visible { outline: 2px dashed var(--k-brass); outline-offset: 2px; }
 .k-method__icon { width: 24px; height: 24px; }
 .k-method.is-active { background: var(--k-lav); border-color: var(--k-ink); box-shadow: 0 2px 0 var(--k-ink); transform: translateY(-1px); }
 
@@ -434,7 +428,6 @@ body.night .k-drag-ghost {
   touch-action: manipulation;
 }
 
-.k-chop__scene:focus-visible { outline: 3px dashed var(--k-brass); outline-offset: 2px; }
 .k-chop__svg { display: block; width: 100%; height: auto; max-height: 150px; }
 
 .k-chop__knife { will-change: transform; }
@@ -578,7 +571,6 @@ body.night .k-drag-ghost {
 
 .k-hold:active, .k-hold.is-held { transform: translateY(2px); box-shadow: 0 1px 0 var(--k-ink); background: var(--k-chilli); }
 .k-hold:disabled { opacity: .5; cursor: default; box-shadow: none; }
-.k-hold:focus-visible { outline: 3px dashed var(--k-brass); outline-offset: 3px; }
 
 .k-hold__key {
   font-size: 12px;
@@ -635,8 +627,7 @@ body.night .k-drag-ghost {
 }
 
 .k-target .k-icon { width: 28px; height: 28px; opacity: .4; }
-.k-target:hover .k-icon, .k-target:focus-visible .k-icon { opacity: .8; }
-.k-target:focus-visible { outline: 2px dashed var(--k-brass); outline-offset: 1px; }
+.k-target:focus-visible .k-icon { opacity: .8; }
 .k-target.is-filled { cursor: default; }
 .k-target.is-filled .k-icon { width: 36px; height: 36px; opacity: 1; animation: k-pop .34s var(--k-spring); }
 
@@ -684,7 +675,7 @@ body.night .k-drag-ghost {
 .k-token.is-selected { border-color: var(--k-ink); background: var(--k-mint); box-shadow: 0 2px 0 var(--k-ink); transform: translateY(-2px) rotate(-2deg); }
 .k-token.is-used { opacity: .3; cursor: default; }
 .k-token.is-wobble { animation: k-wobble .32s ease; }
-.k-token:focus-visible { outline: 2px dashed var(--k-brass); outline-offset: 2px; }
+.k-token:active { cursor: grabbing; }
 
 @keyframes k-wobble {
   0%, 100% { transform: rotate(0); }
@@ -1006,6 +997,46 @@ body.night .k-drag-ghost {
 
 .k-book__empty { margin: 0; font-size: 12px; color: var(--k-ink-soft); }
 .k-book__empty[hidden] { display: none; }
+
+/* ---------- interaction language ----------
+   one focus ring, one hover set, one press for every kitchen control. */
+
+.k-btn:focus-visible,
+.k-tab:focus-visible,
+.k-tile:focus-visible,
+.k-method:focus-visible,
+.k-token:focus-visible,
+.k-target:focus-visible,
+.k-chop__scene:focus-visible,
+.k-hold:focus-visible,
+.k-surprise:focus-visible,
+.k-rabbit-cook:focus-visible,
+.k-book__arrow:focus-visible {
+  outline: 2.5px dashed var(--k-brass);
+  outline-offset: 3px;
+}
+
+/* hover only where a pointing device exists: no sticky hover on touch */
+@media (hover: hover) {
+  .k-btn:hover { transform: translateY(-1px); }
+  .k-tile:hover { background: var(--k-mint); }
+  .k-tab:hover { color: var(--k-ink); border-bottom-color: var(--k-brass); }
+  .k-method:hover { background: var(--k-paper-3); }
+  .k-target:hover .k-icon { opacity: .8; }
+  .k-surprise:hover,
+  .k-rabbit-cook:hover,
+  .k-book__arrow:not([aria-disabled="true"]):hover { background: var(--k-mint); }
+}
+
+.k-surprise,
+.k-rabbit-cook,
+.k-book__arrow { transition: background .2s ease, transform .12s ease, opacity .2s ease; }
+
+.k-surprise:active,
+.k-rabbit-cook:active,
+.k-book__arrow:not([aria-disabled="true"]):active { transform: translateY(2px); }
+
+.k-book__arrow[aria-disabled="true"] { opacity: .35; cursor: default; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 680px) {

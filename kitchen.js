@@ -2361,13 +2361,27 @@
           </ul>
         </div>`;
 
+      // the ends of the book are not page turns: mark them so they neither
+      // look enabled nor play the page sound
+      const syncPager = () => {
+        q('.k-book__count', host).textContent = `${page + 1} / ${pageCount}`;
+        qa('.k-book__arrow', host).forEach(btn => {
+          const next = page + Number(btn.dataset.dir);
+          btn.setAttribute('aria-disabled', String(next < 0 || next >= pageCount));
+        });
+      };
+
+      syncPager();
+
       qa('.k-book__arrow', host).forEach(btn => {
         btn.addEventListener('click', () => {
-          page = clamp(page + Number(btn.dataset.dir), 0, pageCount - 1);
+          const next = page + Number(btn.dataset.dir);
+          if (next < 0 || next >= pageCount) return;
+          page = next;
           qa('.k-book__entry', host).forEach((entry, i) => {
             entry.classList.toggle('is-shown', Math.floor(i / PAGE_SIZE) === page);
           });
-          q('.k-book__count', host).textContent = `${page + 1} / ${pageCount}`;
+          syncPager();
           ksfx.page();
         });
       });
