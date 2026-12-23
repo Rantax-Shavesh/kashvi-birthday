@@ -4,7 +4,7 @@
    they are visited.
    IMPORTANT: bump VERSION whenever a precached file changes - the old cache is
    deleted on activate and the new one is filled with fresh bytes. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = `kashvi-shelf-${VERSION}`;
 // navigations live in their own runtime cache so they can be capped without
 // ever touching the precached shell
@@ -145,8 +145,12 @@ async function cacheNavigation(req, res) {
 
 async function navigationHandler(req) {
   const cache = await caches.open(CACHE);
+  // a cached page can be shown almost at once: when one exists, give the network
+  // only ~1.2 s to prove it is fast before falling back (the old 3.5 s wait was
+  // felt on hanging networks); uncached pages keep the patient timeout
+  const cached = await hasCachedNavigation(req);
   try {
-    const fresh = await fetchWithTimeout(req, 3500);
+    const fresh = await fetchWithTimeout(req, cached ? 1200 : 3500);
     if (fresh && fresh.ok) {
       const copy = fresh.clone();
       cacheNavigation(req, copy).catch(() => {});
@@ -155,6 +159,18 @@ async function navigationHandler(req) {
   } catch (err) {
     return offlineNavigation(req, cache);
   }
+}
+
+async function hasCachedNavigation(req) {
+  const url = new URL(req.url);
+  const cache = await caches.open(CACHE);
+  if (await cache.match(req)) return true;
+  const nav = await caches.open(NAV_CACHE);
+  if (await nav.match(url.origin + url.pathname)) return true;
+  for (const key of candidateKeys(req.url)) {
+    if (await cache.match(key)) return true;
+  }
+  return false;
 }
 
 async function offlineNavigation(req, cache) {
@@ -185,9 +201,18 @@ async function offlineNavigation(req, cache) {
     if (hit) return hit;
   }
 
-  // last resort: any cached page beats a blank screen
+  // last resort: any cached page beats a blank screen - but the shell only works
+  // under the scope root. Served at /foo/bar every relative asset resolves to
+  // /foo/..., so send folder-like unknown paths to the root (which is cached)
+  // instead of handing them a broken, unstyled shell.
   const shell = await cache.match(SHELL);
-  if (shell) return shell;
+  if (shell) {
+    const rest = url.pathname.slice(SCOPE_PATH.length);
+    if (rest.includes('/') && !/\.[a-z0-9]+$/i.test(url.pathname)) {
+      return Response.redirect(url.origin + SCOPE_PATH + url.search, 302);
+    }
+    return shell;
+  }
 
   // nothing cached yet (first visit on a dead connection): let the browser show its own offline page
   return fetch(req);

@@ -278,6 +278,8 @@ const sfx = (() => {
     gulp() { tone(160, .14, 'sine', .05, -70); },
     stamp() { tone(170, .12, 'square', .05, -60); },
     musicStart() { startMusic(); },
+    // unlock the audio context inside the gesture, but leave the note graph for idle
+    musicPrime() { audio(); },
     musicStop() {
       musicPaused = false;
       stopMusic();
@@ -300,6 +302,13 @@ const sfx = (() => {
       if (!ac) return;
       musicGain.gain.cancelScheduledValues(ac.currentTime);
       musicGain.gain.linearRampToValueAtTime(on ? .16 : .55, ac.currentTime + .45);
+    },
+    // a hidden tab has no reason to keep the audio context running
+    hide() {
+      if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+    },
+    show() {
+      if (ctx && ctx.state === 'suspended' && !muted) ctx.resume().catch(() => {});
     },
     blow() {
       const ac = audio();
@@ -333,14 +342,20 @@ const sfx = (() => {
   };
 })();
 
-/* the first real gesture starts the music, even when the intro was skipped or never shown */
-document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true });
+/* the first real gesture starts the music, even when the intro was skipped or never shown.
+   the context is primed inside the gesture; the note graph is built when the main thread
+   is free, so the tap that opens a gift is not paying for the whole melody */
+document.addEventListener('pointerdown', () => {
+  sfx.musicPrime();
+  whenIdle(() => sfx.musicStart(), { timeout: 1200 });
+}, { once: true });
 
 /* backgrounded tab: pause the music (it schedules itself with timers, so a
-   suspended audio context alone would pile every note up for the return) */
+   suspended audio context alone would pile every note up for the return) and
+   suspend the context itself so a hidden tab is not holding the audio pipeline */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) sfx.musicHide();
-  else sfx.musicShow();
+  if (document.hidden) { sfx.musicHide(); sfx.hide(); }
+  else { sfx.show(); sfx.musicShow(); }
 });
 
 /* a blocked control never answers with silence */
@@ -414,14 +429,32 @@ const refuse = el => {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   };
 
+  // with no saved choice the theme follows the clock, so re-check it at the next
+  // 07:00/21:00 boundary: a tab left open must not keep yesterday's theme
+  let autoTimer = 0;
+  const autoTheme = () => {
+    window.clearTimeout(autoTimer);
+    if (store.get('kashvi-theme')) return; // she picked one; the clock doesn't get a vote
+    const now = new Date();
+    const night = now.getHours() >= 21 || now.getHours() < 7;
+    if (body.classList.contains('night') !== night) setNight(night);
+    const next = new Date(now);
+    next.setHours(night ? 7 : 21, 0, 0, 0);
+    if (next <= now) next.setDate(next.getDate() + 1);
+    autoTimer = window.setTimeout(autoTheme, next - now);
+  };
+
   const saved = store.get('kashvi-theme');
   const hour = new Date().getHours();
   setNight(saved ? saved === 'night' : (hour >= 21 || hour < 7));
+  if (!saved) autoTheme();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !store.get('kashvi-theme')) autoTheme(); });
 
   toggle.addEventListener('click', () => {
     const on = !body.classList.contains('night');
     setNight(on);
     store.set('kashvi-theme', on ? 'night' : 'day');
+    window.clearTimeout(autoTimer);
     sfx.blip();
   });
 })();
@@ -635,18 +668,30 @@ const openingNight = (() => {
   };
 })();
 
-/* ---------- is it the day? ---------- */
+/* ---------- is it the day? (re-checked at midnight, so an open tab keeps up) ---------- */
 (() => {
-  const now = new Date();
   const forced = new URLSearchParams(window.location.search).has('birthday');
-  const birthday = forced || (now.getMonth() === 11 && now.getDate() === 26);
-  if (!birthday) return;
-
-  document.body.classList.add('is-birthday');
   const ribbon = $('#bday-ribbon');
-  if (ribbon) ribbon.hidden = false;
+  let wasBirthday = false;
+  let timer = 0;
 
-  onShelfRevealed(() => window.setTimeout(() => burstConfetti(60), 300));
+  const syncBirthday = () => {
+    const now = new Date();
+    const birthday = forced || (now.getMonth() === 11 && now.getDate() === 26);
+    document.body.classList.toggle('is-birthday', birthday);
+    if (ribbon) ribbon.hidden = !birthday;
+    // confetti once per switch into the day, and only after the shelf is on screen
+    if (birthday && !wasBirthday) onShelfRevealed(() => window.setTimeout(() => burstConfetti(60), 300));
+    wasBirthday = birthday;
+
+    const next = new Date(now);
+    next.setHours(24, 0, 0, 0);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(syncBirthday, next - now);
+  };
+
+  syncBirthday();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncBirthday(); });
 })();
 
 /* ---------- star field ---------- */
@@ -902,17 +947,24 @@ function burstFromCard(card, count = 12, rect = null) {
       shortcuts.append(stickerLink);
     }
 
+    // her 16th, on the viewer's own calendar (every other date on the page is viewer-local too)
+    const unlockAt = new Date(2027, 11, 26);
+    const capsuleText = $('#capsule-text');
+    let capsuleTimer = 0;
     const renderCapsule = () => {
-      const capsuleText = $('#capsule-text');
       if (!capsuleText) return;
-      const unlock = new Date('2027-12-26T00:00:00+05:30');
       const now = new Date();
-      if (now >= unlock) {
+      window.clearTimeout(capsuleTimer);
+      if (now >= unlockAt) {
         capsuleText.textContent = "hi. it's a year later. you survived 15. i hope you still stay up too late, still love chilly potato, and still argue about height. you're still short. - the taller one";
-      } else {
-        const days = Math.ceil((unlock - now) / 86400000);
-        capsuleText.textContent = `locked until 26.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
+        return;
       }
+      const days = Math.ceil((unlockAt - now) / 86400000);
+      capsuleText.textContent = `locked until 26.12.2027 · ${days} day${days === 1 ? '' : 's'} to go. come back when you're 16.`;
+      // re-render exactly when the number drops; that is under a day away, so the
+      // timeout stays well inside the browser limit even on a tab left open for days
+      const nextDrop = unlockAt - (days - 1) * 86400000;
+      capsuleTimer = window.setTimeout(renderCapsule, Math.max(1000, nextDrop - now + 100));
     };
     renderCapsule();
     // the count must not go stale while the tab sits open past midnight
@@ -977,12 +1029,16 @@ function burstFromCard(card, count = 12, rect = null) {
   };
 
   let opening = false;
+  let pendingShow = 0;
+  let pendingCard = null;
+  let preOpenFocus = null;
   const openGift = async (id, options = {}) => {
     if (opening) return;
     if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') { refuse(finalGift); return; }
     const dialog = dialogFor(id);
     if (!dialog || dialog.open) return;
 
+    preOpenFocus = document.activeElement;
     const card = gifts.find(g => g.dataset.gift === id);
 
     if (id === 'kitchen') {
@@ -1015,28 +1071,56 @@ function burstFromCard(card, count = 12, rect = null) {
       if (card) { card.classList.remove('is-unwrapping'); card.removeAttribute('aria-busy'); }
       dialog.showModal();
       sfx.musicDuck(true);
-      if (cardRect) burstFromCard(card, 12, cardRect);
       if (options.scene) playSceneWipe(dialog);
-      if (!opened.has(id)) {
+      const isNew = !opened.has(id);
+      if (isNew) {
         opened.add(id);
         persist();
-        sfx.unwrap();
-        buzz(10);
       }
-      update();
-      window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
+      // the dialog's own first paint is the expensive part; everything below is
+      // visual sugar that can wait until after that paint (a nested rAF runs in a
+      // later frame, unlike the one right after showModal)
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        if (dialog.open) {
+          if (cardRect) burstFromCard(card, 12, cardRect);
+          if (isNew) { sfx.unwrap(); buzz(10); }
+          window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
+        }
+        update();
+      }));
     };
 
     if (card && !prefersReducedMotion()) {
       opening = true;
+      pendingCard = card;
       card.classList.add('is-unwrapping');
       card.setAttribute('aria-busy', 'true');
       sfx.blip();
-      window.setTimeout(show, 280);
+      pendingShow = window.setTimeout(() => { pendingShow = 0; pendingCard = null; show(); }, 280);
     } else {
       show();
     }
   };
+
+  // Escape during the 280 ms unwrap cancels the open: the dialog is not open yet,
+  // so its own cancel handler never sees the key. Leave nothing half-open and put
+  // focus back where it was.
+  const cancelPendingShow = () => {
+    if (!pendingShow) return;
+    window.clearTimeout(pendingShow);
+    pendingShow = 0;
+    opening = false;
+    if (pendingCard) {
+      pendingCard.classList.remove('is-unwrapping');
+      pendingCard.removeAttribute('aria-busy');
+    }
+    pendingCard = null;
+    const focus = preOpenFocus && preOpenFocus.isConnected ? preOpenFocus : null;
+    focus?.focus?.({ preventScroll: true });
+    preOpenFocus = null;
+    sfx.blip();
+  };
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') cancelPendingShow(); });
 
   gifts.forEach(gift => gift.addEventListener('click', () => openGift(gift.dataset.gift)));
 
@@ -1208,7 +1292,10 @@ const ambient = (() => {
     value = Boolean(value);
     if (paused === value) return;
     paused = value;
-    root.classList.toggle('is-ambient-paused', paused);
+    // class the rigs themselves, not the root: a class on <html> invalidates the
+    // whole document (the selector's descendant combinator), and this flips on
+    // every dialog open/close
+    for (const el of document.querySelectorAll('.rig[data-rig="hero"], .ar')) el.classList.toggle('is-paused', paused);
     if (paused) {
       if (timer) window.clearTimeout(timer);
       timer = 0;
@@ -1430,6 +1517,7 @@ const startAmbientRabbits = () => {
     if (svg && PROP_ART[data.prop]) svg.insertAdjacentHTML('beforeend', PROP_ART[data.prop]);
     zone.append(el);
     zone.classList.add('is-active');
+    if (ambient.isPaused()) el.classList.add('is-paused');
     // no width read here: layout() measures once after the whole cast exists,
     // instead of forcing a layout after every append
     return {
@@ -1630,7 +1718,19 @@ const startAmbientRabbits = () => {
   let py = 0;
   const invalidate = () => cast.forEach(a => { a.rect = null; });
   window.addEventListener('scroll', invalidate, { passive: true });
-  window.addEventListener('resize', () => { invalidate(); layout(); collisions(); }, { passive: true });
+  // a dialog opening dispatches a synthetic resize to size canvases; that is not a
+  // viewport change, and re-measuring the cast then forced a full layout of the
+  // document right after the dialog opened. only react to a real size change.
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === viewW && window.innerHeight === viewH) return;
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    invalidate();
+    layout();
+    collisions();
+  }, { passive: true });
 
   // crossing the phone/desktop breakpoint rebuilds the cast, as the zones change
   const wide = window.matchMedia('(min-width: 900px)');
@@ -1733,17 +1833,29 @@ whenIdle(startAmbientRabbits, { timeout: 3000 });
 (() => {
   const root = document.documentElement;
 
+  // measure the scrollbar gap when nothing is dirty (load / resize), never while a
+  // dialog is opening: a layout read there forces the whole document to restyle
+  let gap = 0;
+  let locked = false;
+  const measure = () => { gap = Math.max(0, window.innerWidth - root.clientWidth); };
+  measure();
+  window.addEventListener('resize', measure, { passive: true });
+
   const sync = () => {
     const open = Boolean(document.querySelector('dialog[open]'));
-    if (open === root.classList.contains('is-dialog-open')) return;
+    if (open === locked) return;
+    locked = open;
     if (open) {
       // reserve the scrollbar width so locking cannot shift the page sideways
-      const gap = Math.max(0, window.innerWidth - root.clientWidth);
-      root.style.setProperty('--scroll-gap', `${gap}px`);
-      root.classList.add('is-dialog-open');
+      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+      // inline, not a class on <html>: a root class invalidates every element in
+      // the document through the descendant selector, on every open and close
+      root.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
     } else {
-      root.classList.remove('is-dialog-open');
-      root.style.removeProperty('--scroll-gap');
+      root.style.overflow = '';
+      document.body.style.overflow = '';
+      document.body.style.paddingRight = '';
     }
   };
 
@@ -1764,8 +1876,18 @@ whenIdle(startAmbientRabbits, { timeout: 3000 });
 (() => {
   const note = $('#late-note');
   if (!note) return;
-  const hour = new Date().getHours();
-  if (hour >= 0 && hour < 5) note.hidden = false;
+  let timer = 0;
+  const syncLate = () => {
+    const now = new Date();
+    const hour = now.getHours();
+    note.hidden = !(hour >= 0 && hour < 5);
+    const next = new Date(now);
+    next.setHours(hour < 5 ? 5 : 24, 0, 0, 0);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(syncLate, next - now);
+  };
+  syncLate();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syncLate(); });
 })();
 
 /* ---------- roast dispenser ---------- */

@@ -3375,9 +3375,9 @@ body.night .polaroid { filter: brightness(.88) saturate(.9); }
 html.is-gated .gate { display: grid; }
 html.is-gated, html.is-gated body { overflow: hidden; }
 
-/* an open modal dialog locks the page behind it (the dialog itself still scrolls) */
-html.is-dialog-open, html.is-dialog-open body { overflow: hidden; }
-html.is-dialog-open body { padding-right: var(--scroll-gap, 0px); }
+/* an open modal dialog locks the page behind it (the dialog itself still scrolls):
+   done with inline overflow in script.js, not a root class, so opening a dialog
+   cannot invalidate the whole document's style */
 
 .gate__dim {
   position: absolute;
@@ -4678,8 +4678,8 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar.is-shooing .ar__ear--r { rotate: 24deg; }
 
 /* ---------- pause: dialogs, hidden tabs, intro, gate ---------- */
-.is-ambient-paused .rig[data-rig="hero"] *,
-.is-ambient-paused .ar * { animation-play-state: paused !important; }
+.rig.is-paused *,
+.ar.is-paused * { animation-play-state: paused !important; }
 
 /* ---------- reduced motion: every state has a static pose ---------- */
 @media (prefers-reduced-motion: reduce) {
