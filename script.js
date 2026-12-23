@@ -249,6 +249,7 @@ const sfx = (() => {
       }
     },
     hop() { tone(rand(280, 320), .12, 'sine', .04, 160); },
+    gulp() { tone(160, .14, 'sine', .05, -70); },
     stamp() { tone(170, .12, 'square', .05, -60); },
     musicStart() {
       const ac = audio();
@@ -322,6 +323,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     const muted = sfx.isMuted();
     if (icon) icon.setAttribute('href', muted ? '#i-sound-off' : '#i-sound');
     label.textContent = muted ? 'sound off' : 'sound on';
+    btn.setAttribute('aria-label', muted ? 'sound off' : 'sound on');
     btn.setAttribute('aria-pressed', String(!muted));
   };
 
@@ -1049,35 +1051,601 @@ function burstFromCard(card, count = 12, rect = null) {
   update();
 })();
 
-/* ---------- the rabbit follows you ---------- */
+/* ---------- the rabbit follows you (cached rect, no per-frame layout) ---------- */
 (() => {
-  const rabbit = $('.rabbit');
+  const rabbit = $('.rabbit.rig');
   const eyes = $$('.rabbit__eye');
   if (!rabbit || !eyes.length) return;
 
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let rect = null;
   let frame = 0;
   let px = 0;
   let py = 0;
+  let idleTimer = 0;
+
+  const center = () => {
+    window.clearTimeout(idleTimer);
+    for (const eye of eyes) {
+      eye.style.transition = 'transform 240ms var(--e-spring-soft)';
+      eye.style.transform = 'translate(0px, 0px)';
+    }
+  };
+
+  const apply = () => {
+    frame = 0;
+    if (rm.matches || document.querySelector('dialog[open]')) return;
+    if (!rect) rect = rabbit.getBoundingClientRect();
+    if (!rect.width) return;
+    if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height * .62;
+    const dx = Math.max(-1, Math.min(1, (px - cx) / 140));
+    const dy = Math.max(-1, Math.min(1, (py - cy) / 140));
+    for (const eye of eyes) {
+      eye.style.transition = 'transform 120ms var(--ease-out)';
+      eye.style.transform = `translate(${(dx * 2.4).toFixed(2)}px, ${(dy * 1.8).toFixed(2)}px)`;
+    }
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(center, 600);
+  };
 
   window.addEventListener('pointermove', event => {
     px = event.clientX;
     py = event.clientY;
-    if (frame) return;
-    frame = window.requestAnimationFrame(() => {
-      frame = 0;
-      if (document.querySelector('dialog[open]')) return;
-      const rect = rabbit.getBoundingClientRect();
-      if (!rect.width) return;
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height * .62;
-      const dx = Math.max(-1, Math.min(1, (px - cx) / 140));
-      const dy = Math.max(-1, Math.min(1, (py - cy) / 140));
-      for (const eye of eyes) {
-        eye.style.transform = `translate(${(dx * 2.4).toFixed(2)}px, ${(dy * 1.8).toFixed(2)}px)`;
+    if (!frame) frame = window.requestAnimationFrame(apply);
+  }, { passive: true });
+
+  document.documentElement.addEventListener('pointerleave', center);
+  window.addEventListener('scroll', () => { rect = null; center(); }, { passive: true });
+  window.addEventListener('resize', () => { rect = null; }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { rect = null; }).observe(rabbit);
+  rm.addEventListener('change', () => { if (rm.matches) center(); });
+})();
+
+/* ---------- ambient life · one scheduler for every rig ---------- */
+const ambient = (() => {
+  const root = document.documentElement;
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const subs = new Set();
+  let timer = 0;
+  let paused; // undefined on purpose: the first sync must apply its state even when it is "paused"
+
+  const schedule = () => {
+    if (timer) { window.clearTimeout(timer); timer = 0; }
+    if (paused || !subs.size) return;
+    timer = window.setTimeout(tick, 16);
+  };
+
+  const tick = () => {
+    timer = 0;
+    if (paused) return;
+    const now = performance.now();
+    let next = Infinity;
+    for (const sub of subs) {
+      if (sub.active === false) continue;
+      const t = sub.tick(now);
+      if (t < next) next = t;
+    }
+    if (Number.isFinite(next)) timer = window.setTimeout(tick, Math.max(16, next - performance.now()));
+  };
+
+  const setPaused = value => {
+    value = Boolean(value);
+    if (paused === value) return;
+    paused = value;
+    root.classList.toggle('is-ambient-paused', paused);
+    if (paused) {
+      if (timer) window.clearTimeout(timer);
+      timer = 0;
+      for (const sub of subs) sub.pause?.();
+    } else {
+      for (const sub of subs) sub.resume?.();
+      schedule();
+    }
+  };
+
+  let blocked = false;
+  const sync = () => {
+    blocked = document.hidden || Boolean(document.querySelector('dialog[open]')) ||
+      document.body.classList.contains('is-intro') || root.classList.contains('is-gated');
+    setPaused(blocked || rm.matches);
+  };
+
+  const mo = new MutationObserver(sync);
+  mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('toggle', () => queueMicrotask(sync), true);
+  document.addEventListener('visibilitychange', sync);
+  rm.addEventListener('change', sync);
+  sync();
+
+  return {
+    add(sub) { subs.add(sub); schedule(); },
+    rm,
+    isPaused: () => paused,
+    isBlocked: () => blocked,
+  };
+})();
+
+/* ---------- the hero rabbit acts ---------- */
+(() => {
+  const rig = $('.rabbit.rig');
+  if (!rig || ambient.rm.matches) return;
+
+  const weights = [['hop', 15], ['look', 24], ['ear', 17], ['nose', 13], ['blink', 19], ['shift', 8], ['nap', 4], ['play', 6], ['rest', 11]];
+  const timers = new Set();
+  let nextAt = performance.now() + rand(500, 1400);
+  let busyUntil = 0;
+  let last = [];
+  let hops = 0;
+  let lastInput = performance.now();
+  let napCooldown = 0;
+  let playCooldown = 0;
+
+  const later = (fn, ms) => {
+    const id = window.setTimeout(() => { timers.delete(id); fn(); }, ms);
+    timers.add(id);
+    return id;
+  };
+  const oneShot = (cls, ms) => { rig.classList.add(cls); later(() => rig.classList.remove(cls), ms); };
+
+  const choose = now => {
+    const pool = weights.filter(([action]) => {
+      if (last[0] === action && last[1] === action) return false;
+      if (action === 'nap' && (napCooldown > now || now - lastInput < 15000)) return false;
+      if (action === 'play' && playCooldown > now) return false;
+      if (action === 'hop' && hops >= 6) return false;
+      return true;
+    });
+    const total = pool.reduce((sum, [, weight]) => sum + weight, 0);
+    let roll = Math.random() * total;
+    for (const [action, weight] of pool) { roll -= weight; if (roll <= 0) return action; }
+    return 'rest';
+  };
+
+  const act = now => {
+    if (now < busyUntil) return busyUntil;
+    if (now < nextAt) return nextAt;
+    const action = choose(now);
+    last = [action, last[0]];
+    let busy = 0;
+    if (action === 'hop') {
+      hops++;
+      rig.classList.remove('is-hopping');
+      void rig.offsetWidth;
+      rig.classList.add('is-hopping');
+      sfx.hop();
+      busy = 760;
+      later(() => rig.classList.remove('is-hopping'), 760);
+      if (hops >= 6) { busy = 6000; later(() => { hops = 0; }, 6000); }
+    } else if (action === 'look') {
+      rig.style.setProperty('--look-x', rand(-8, 8).toFixed(1) + 'deg');
+      rig.style.setProperty('--look-dur', rand(420, 900).toFixed(0) + 'ms');
+      oneShot('is-looking', 900);
+      busy = 900;
+    } else if (action === 'ear') {
+      oneShot('is-ear', 300);
+      busy = 300;
+      if (Math.random() < .3) { later(() => oneShot('is-ear-both', 300), 40); busy = 360; }
+    } else if (action === 'nose') {
+      oneShot('is-nose', 300);
+      busy = 300;
+    } else if (action === 'blink') {
+      oneShot('is-blinking', 180);
+      busy = 180;
+      if (Math.random() < .15) later(() => oneShot('is-blinking', 180), 260);
+    } else if (action === 'shift') {
+      rig.style.setProperty('--shift', rand(-1.4, 1.4).toFixed(1) + 'deg');
+      oneShot('is-shifting', 720);
+      busy = 720;
+    } else if (action === 'nap') {
+      napCooldown = now + 25000;
+      rig.classList.add('is-napping');
+      busy = rand(6000, 14000);
+      later(() => { rig.classList.remove('is-napping'); oneShot('is-blinking', 200); }, busy);
+    } else if (action === 'play') {
+      playCooldown = now + 8000;
+      rig.classList.add('is-playing');
+      busy = rand(1800, 3000);
+      later(() => rig.classList.remove('is-playing'), busy);
+    } else {
+      busy = rand(1200, 4200);
+    }
+    busyUntil = now + busy;
+    nextAt = busyUntil + rand(200, 900);
+    return nextAt;
+  };
+
+  const hero = $('.hero');
+  let active = true;
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { active = entry.isIntersecting; }, { rootMargin: '80px' }).observe(hero);
+  }
+  document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, { passive: true });
+
+  ambient.add({
+    get active() { return active; },
+    tick: act,
+    pause() {
+      timers.forEach(window.clearTimeout);
+      timers.clear();
+      rig.classList.remove('is-hopping', 'is-napping', 'is-playing', 'is-looking', 'is-ear', 'is-ear-both', 'is-nose', 'is-blinking', 'is-shifting');
+      busyUntil = 0;
+    },
+    resume() { nextAt = performance.now() + rand(300, 1200); },
+  });
+})();
+
+/* ---------- ambient rabbits: personality, pokes, mischief ---------- */
+(() => {
+  const zones = $$('[data-rabbit-zone]');
+  if (!zones.length) return;
+  if (navigator.connection?.saveData) return;
+
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const rm = ambient.rm;
+  const now = () => performance.now();
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+
+  const RABBITS = [
+    { persona: 'pip', size: [26, 32], prop: 'glasses' },
+    { persona: 'mochi', size: [24, 30], prop: 'leaf' },
+    { persona: 'bun', size: [28, 34], prop: 'hat' },
+  ];
+  const PROFILES = {
+    pip: { curious: 1.2, startled: 1, smug: 1, sleepy: .7, mischievous: 1 },
+    mochi: { curious: .8, startled: 1.2, smug: .7, sleepy: 1.8, mischievous: .5 },
+    bun: { curious: 1, startled: .8, smug: 1.3, sleepy: .5, mischievous: 1.8 },
+  };
+  const STATES = {
+    curious: { min: 2000, max: 6000, next: [['mischievous', 30], ['sleepy', 10], ['curious', 60]] },
+    startled: { min: 1200, max: 1600, next: [['smug', 45], ['curious', 55]] },
+    smug: { min: 1500, max: 2500, next: [['curious', 100]] },
+    sleepy: { min: 6000, max: 14000, next: [['curious', 100]] },
+    mischievous: { min: 1000, max: 2000, next: [['curious', 100]] },
+  };
+  const COOLDOWN = { startled: 2500, smug: 6000, sleepy: 25000, mischievous: 12000 };
+  const MISCHIEF = [['peek', 22], ['edge', 18], ['corner', 16], ['prop', 12], ['double-hop', 10], ['nap-try', 10]];
+  const MICRO = [['hop', 30], ['ear', 22], ['nose', 18], ['blink', 30]];
+  const PROP_ART = {
+    glasses: '<g class="prop prop--glasses"><circle cx="13.6" cy="20" r="3.1" /><circle cx="22.4" cy="20" r="3.1" /><path d="M16.7 20 h2.6" /></g>',
+    leaf: '<path class="prop prop--leaf" d="M23 31 q6 -5 9 1 q-7 5 -9 -1 z" />',
+    hat: '<g class="prop prop--hat"><path d="M12.5 11 L18 1.5 L23.5 11 Z" /><circle cx="18" cy="2" r="1.5" /></g>',
+  };
+  const ART = '<span class="ar__travel"><span class="ar__shadow"></span><span class="ar__hop"><span class="ar__squash">' +
+    '<svg class="ar__svg" viewBox="0 0 36 40" focusable="false" aria-hidden="true"><g class="ar__breathe">' +
+    '<ellipse class="ar__body" cx="18" cy="28" rx="9.6" ry="10" />' +
+    '<g class="ar__head">' +
+    '<g class="ar__ear ar__ear--l"><path d="M13 22 C11 15 11.4 8.6 13.2 8.4 C15 8.2 15.4 15 15 21" /></g>' +
+    '<g class="ar__ear ar__ear--r"><path d="M23 22 C25 15 24.6 8.6 22.8 8.4 C21 8.2 20.6 15 21 21" /></g>' +
+    '<g class="ar__lid ar__lid--l"><circle class="ar__eye ar__eye--l" cx="14.6" cy="25" r="1.5" /></g>' +
+    '<g class="ar__lid ar__lid--r"><circle class="ar__eye ar__eye--r" cx="21.4" cy="25" r="1.5" /></g>' +
+    '<path class="ar__nose" d="M18 27 l-1.5 1.5 h3 z" />' +
+    '<g class="ar__huff"><circle cx="17" cy="27" r="2" /><circle cx="20.5" cy="26" r="1.4" /></g>' +
+    '</g><g class="ar__prop"></g></g></svg></span></span></span>';
+
+  const weighted = list => {
+    const total = list.reduce((sum, [, weight]) => sum + weight, 0);
+    let roll = Math.random() * total;
+    for (const [value, weight] of list) { roll -= weight; if (roll <= 0) return value; }
+    return list[0][0];
+  };
+
+  const cast = [];
+  let built = false;
+
+  const laterFor = (a, fn, ms) => {
+    const id = window.setTimeout(() => { a.timers.delete(id); fn(); }, ms);
+    a.timers.add(id);
+    return id;
+  };
+  const clearFor = a => { a.timers.forEach(window.clearTimeout); a.timers.clear(); };
+  const oneShot = (a, cls, ms) => { a.el.classList.add(cls); laterFor(a, () => a.el.classList.remove(cls), ms); };
+
+  const make = (zone, index) => {
+    const data = RABBITS[index];
+    const el = document.createElement('span');
+    el.className = 'ar is-curious';
+    el.dataset.persona = data.persona;
+    el.style.setProperty('--ar-size', rand(data.size[0], data.size[1]).toFixed(0) + 'px');
+    el.innerHTML = ART;
+    const propHost = el.querySelector('.ar__prop');
+    if (propHost) propHost.innerHTML = PROP_ART[data.prop] || '';
+    zone.append(el);
+    zone.classList.add('is-active');
+    const width = Math.max(80, zone.clientWidth);
+    return {
+      el, zone,
+      persona: data.persona,
+      x: rand(24, width - 24),
+      state: 'curious',
+      until: now() + rand(1200, 3200),
+      microAt: now() + rand(800, 2600),
+      cooldown: {},
+      pokes: [],
+      timers: new Set(),
+      hiddenUntil: 0,
+      rect: null,
+      pointerAt: 0,
+      noticeAt: 0,
+      followUntil: 0,
+      dwellSince: 0,
+      lastMischief: 0,
+      tap: null,
+      active: true,
+    };
+  };
+
+  const hop = a => {
+    const width = Math.max(80, a.zone.clientWidth);
+    const dir = Math.random() < .6 ? (a.x < width / 2 ? 1 : -1) : (Math.random() < .5 ? -1 : 1);
+    const nx = clamp(a.x + dir * rand(16, Math.min(48, width * .22)), 12, width - 12);
+    const dx = nx - a.x;
+    if (Math.abs(dx) < 8) return;
+    const dur = Math.round(rand(560, 700));
+    a.el.style.setProperty('--hop-dx', dx.toFixed(1) + 'px');
+    a.el.style.setProperty('--hop-up', rand(16, 28).toFixed(0) + 'px');
+    a.el.style.setProperty('--hop-dur', dur + 'ms');
+    a.el.classList.toggle('ar--flip', dx < 0);
+    a.el.classList.remove('is-hopping');
+    void a.el.offsetWidth; // one layout read per hop, to restart the one-shots
+    a.el.classList.add('is-hopping');
+    a.x = nx;
+    const hopEl = a.el.querySelector('.ar__hop');
+    hopEl.addEventListener('animationend', event => {
+      if (event.animationName !== 'ar-hop') return;
+      a.el.classList.remove('is-hopping');
+      a.el.style.setProperty('--ar-x', a.x.toFixed(1) + 'px');
+      a.until = now() + rand(1200, 4000);
+    }, { once: true });
+  };
+
+  const setState = (a, next) => {
+    if (now() < a.hiddenUntil || a.state === next) return;
+    a.el.classList.remove('is-' + a.state);
+    a.state = next;
+    a.el.classList.add('is-' + next);
+    const s = STATES[next];
+    a.until = now() + rand(s.min, s.max);
+    if (COOLDOWN[next]) a.cooldown[next] = now() + COOLDOWN[next];
+    if (next === 'startled') {
+      a.el.classList.remove('is-poked');
+      void a.el.offsetWidth;
+      a.el.classList.add('is-poked');
+      oneShot(a, 'is-poked', 1400);
+    }
+  };
+
+  const nextState = a => {
+    const profile = PROFILES[a.persona];
+    const options = STATES[a.state].next.map(([state, weight]) => {
+      let w = weight * (profile[state] ?? 1);
+      if ((a.cooldown[state] || 0) > now()) w = 0;
+      if (state === 'sleepy' && now() - a.pointerAt < 8000) w *= .2;
+      if (state === 'mischievous' && (ambient.isPaused() || now() - a.lastMischief < 12000 || now() - (a.pokes.at(-1) || 0) < 4000)) w = 0;
+      return [state, w];
+    }).filter(([, w]) => w > 0);
+    setState(a, weighted(options.length ? options : [['curious', 1]]));
+  };
+
+  const shoo = a => {
+    if (a.el.classList.contains('is-shooing')) return;
+    a.el.classList.remove('is-poked');
+    a.el.classList.add('is-shooing');
+    a.hiddenUntil = now() + rand(8000, 20000);
+    a.pokes = [];
+    a.dwellSince = 0;
+    a.el.style.setProperty('--shoo-x', ((a.x < a.zone.clientWidth / 2 ? -1 : 1) * 64).toFixed(0) + 'px');
+    laterFor(a, () => {
+      a.el.style.visibility = 'hidden';
+      a.el.classList.remove('is-shooing', 'is-' + a.state);
+      a.state = 'curious';
+      a.el.classList.add('is-curious');
+      const back = Math.max(0, a.hiddenUntil - now());
+      laterFor(a, () => {
+        a.hiddenUntil = 0;
+        a.until = now() + rand(800, 2000);
+        a.el.style.visibility = '';
+        const width = Math.max(80, a.zone.clientWidth);
+        a.x = rand(20, width - 20);
+        a.el.style.setProperty('--ar-x', a.x.toFixed(0) + 'px');
+      }, back);
+    }, rm.matches ? 140 : 640);
+  };
+
+  const mischief = a => {
+    if (rm.matches || ambient.isPaused() || now() < a.hiddenUntil) return;
+    a.lastMischief = now();
+    const kind = weighted(MISCHIEF);
+    a.el.dataset.mischief = kind;
+    a.el.classList.add('is-mischief');
+    a.el.style.setProperty('--peek-x', (a.x < a.zone.clientWidth / 2 ? 18 : -18) + 'px');
+    a.el.style.setProperty('--nudge-x', (a.x < a.zone.clientWidth / 2 ? 6 : -6) + 'px');
+    const dur = kind === 'corner' ? 3200 : kind === 'nap-try' ? 3000 : 1600;
+    laterFor(a, () => {
+      a.el.classList.remove('is-mischief', 'is-noticing');
+      delete a.el.dataset.mischief;
+      if (kind === 'peek' && (a.cooldown.smug || 0) < now()) setState(a, 'smug');
+    }, dur);
+  };
+
+  const poke = (a, clientX = 0) => {
+    if (now() < a.hiddenUntil || document.hidden || document.querySelector('dialog[open]')) return;
+    const t = now();
+    a.pokes = a.pokes.filter(at => t - at < 5000);
+    a.pokes.push(t);
+    if (a.pokes.length >= 3) { shoo(a); return; }
+    if ((a.cooldown.startled || 0) > t) return;
+    if (!a.rect) a.rect = a.el.getBoundingClientRect();
+    const cx = a.rect.left + a.rect.width / 2;
+    a.el.style.setProperty('--look-at-user', clamp((clientX - cx) / 10, -10, 10).toFixed(1) + 'deg');
+    setState(a, 'startled');
+    sfx.pop();
+  };
+
+  const setup = () => {
+    if (built) return;
+    built = true;
+    const wide = window.matchMedia('(min-width: 900px)').matches;
+    zones.slice(0, wide ? 3 : 2).forEach((zone, i) => {
+      if (i < RABBITS.length) cast.push(make(zone, i));
+    });
+    layout();
+    collisions();
+  };
+
+  const layout = () => {
+    for (const a of cast) {
+      const width = Math.max(80, a.zone.clientWidth);
+      a.x = clamp(a.x, 20, width - 20);
+      a.el.style.setProperty('--ar-x', a.x.toFixed(0) + 'px');
+      a.rect = null;
+    }
+  };
+
+  const collisions = () => {
+    for (const a of cast) {
+      a.rect = a.el.getBoundingClientRect();
+      if (!a.rect.width) continue;
+      const cx = a.rect.left + a.rect.width / 2;
+      const cy = a.rect.top + a.rect.height / 2;
+      const blocked = document.elementsFromPoint(cx, cy).some(el =>
+        !a.el.contains(el) && el.matches('a, button, input, textarea, select, label, [role="button"], [tabindex]'));
+      a.el.style.visibility = blocked ? 'hidden' : '';
+    }
+  };
+
+  setup();
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const a = cast.find(r => r.zone === entry.target);
+        if (a) a.active = entry.isIntersecting;
+      }
+    }, { rootMargin: '80px' });
+    zones.forEach(zone => io.observe(zone));
+  }
+
+  /* taps: down/up within 8px and 500ms; never preventDefault, never block a scroll */
+  for (const a of cast) {
+    a.el.addEventListener('pointerdown', event => {
+      if (!event.isPrimary) return;
+      a.tap = { x: event.clientX, y: event.clientY, t: now() };
+    });
+    a.el.addEventListener('pointerup', event => {
+      if (!a.tap || !event.isPrimary) return;
+      const moved = Math.hypot(event.clientX - a.tap.x, event.clientY - a.tap.y);
+      const held = now() - a.tap.t;
+      a.tap = null;
+      if (moved <= 8 && held <= 500) poke(a, event.clientX);
+    });
+    a.el.addEventListener('pointercancel', () => { a.tap = null; });
+  }
+
+  /* proximity: cached rect, invalidated on scroll/resize, rAF-throttled */
+  let queued = false;
+  let px = 0;
+  let py = 0;
+  const invalidate = () => cast.forEach(a => { a.rect = null; });
+  window.addEventListener('scroll', invalidate, { passive: true });
+  window.addEventListener('resize', () => { invalidate(); layout(); collisions(); }, { passive: true });
+
+  // crossing the phone/desktop breakpoint rebuilds the cast, as the zones change
+  const wide = window.matchMedia('(min-width: 900px)');
+  wide.addEventListener('change', () => {
+    for (const a of cast) { clearFor(a); a.el.remove(); }
+    cast.length = 0;
+    for (const zone of zones) zone.classList.remove('is-active');
+    built = false;
+    setup();
+  });
+
+  window.addEventListener('pointermove', event => {
+    px = event.clientX;
+    py = event.clientY;
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(() => {
+      queued = false;
+      if (!fine.matches || ambient.isPaused() || rm.matches) return;
+      for (const a of cast) {
+        if (!a.active || now() < a.hiddenUntil) continue;
+        if (!a.rect) a.rect = a.el.getBoundingClientRect();
+        const cx = a.rect.left + a.rect.width / 2;
+        const cy = a.rect.top + a.rect.height / 2;
+        const dx = px - cx;
+        const dist = Math.hypot(dx, py - cy);
+        if (dist > 120) continue;
+        a.pointerAt = now();
+        a.el.style.setProperty('--notice-x', clamp(dx / 12, -8, 8).toFixed(1) + 'deg');
+        if (dist < 20) {
+          a.dwellSince = a.dwellSince || now();
+          if (now() - a.dwellSince > 4000) { shoo(a); continue; }
+        } else a.dwellSince = 0;
+        if (dist < 60) {
+          if (now() < a.followUntil) a.el.style.setProperty('--look-x', clamp(dx / 30, -2, 2).toFixed(1) + 'px');
+          if (now() > a.noticeAt && a.state === 'curious') {
+            a.noticeAt = now() + 2500;
+            a.followUntil = now() + 1200;
+            a.el.classList.add('is-noticing');
+            laterFor(a, () => {
+              a.el.classList.remove('is-noticing');
+              a.el.classList.add('is-bored');
+              a.el.style.setProperty('--look-x', '0px');
+              laterFor(a, () => a.el.classList.remove('is-bored'), 400);
+            }, 2100);
+          }
+        }
       }
     });
   }, { passive: true });
+
+  const tick = () => {
+    if (ambient.isPaused()) return Infinity;
+    const t = now();
+    let next = Infinity;
+    for (const a of cast) {
+      if (!a.active) continue;
+      if (t < a.hiddenUntil) { next = Math.min(next, a.hiddenUntil); continue; }
+      if (t >= a.until) {
+        if (a.state === 'mischievous') mischief(a);
+        nextState(a);
+      }
+      next = Math.min(next, a.until);
+      if (a.state === 'curious' && t >= a.microAt && !a.el.classList.contains('is-hopping')) {
+        const action = weighted(MICRO);
+        if (action === 'hop') hop(a);
+        else if (action === 'ear') oneShot(a, 'is-ear', 160);
+        else if (action === 'nose') oneShot(a, 'is-nose', 300);
+        else oneShot(a, 'is-blinking', 170);
+        a.microAt = t + rand(1400, 4200);
+        next = Math.min(next, a.microAt);
+      }
+    }
+    return next;
+  };
+
+  ambient.add({
+    tick,
+    pause() {
+      for (const a of cast) {
+        a.tap = null;
+        clearFor(a);
+        a.el.classList.remove('is-poked', 'is-noticing', 'is-bored', 'is-mischief');
+        delete a.el.dataset.mischief;
+      }
+    },
+    resume() {
+      for (const a of cast) {
+        a.until = now() + rand(300, 1200);
+        a.microAt = now() + rand(400, 1400);
+      }
+    },
+  });
 })();
+
 
 /* ---------- keep the page still behind an open dialog ---------- */
 (() => {
@@ -3038,33 +3606,150 @@ initScenePagers();
   const nextBtn = $('#cake-next');
   if (!stage || !cake || !rabbit || !blowBtn) return;
 
+  const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const layers = $$('.cake__layer', cake);
   let state = 'idle';
   let blows = 0;
+  let layer = 0;
   let timers = [];
 
-  const later = (fn, ms) => timers.push(window.setTimeout(fn, ms));
+  const later = (fn, ms) => { timers.push(window.setTimeout(fn, ms)); };
+  const clear = () => { timers.forEach(window.clearTimeout); timers = []; };
   const say = text => { if (line) line.textContent = text; };
+  const emit = (name, detail = {}) => rabbit.dispatchEvent(new CustomEvent('rig:' + name, { detail }));
 
-  const crumbs = () => {
-    if (prefersReducedMotion()) return;
-    for (let i = 0; i < 5; i++) {
+  const setLayer = n => {
+    layer = Math.max(0, Math.min(layers.length - 1, n));
+    layers.forEach((el, i) => el.classList.toggle('is-current', i === layer));
+  };
+
+  const crumbs = (count = 10) => {
+    if (rm.matches) return;
+    const colors = ['#FFD9C7', '#F7C8DC', '#D9A24A', '#FFF6E8'];
+    for (let i = 0; i < count; i++) {
       const crumb = document.createElement('span');
-      crumb.className = 'crumb';
-      crumb.style.setProperty('--cx', rand(-80, 80).toFixed(0) + 'px');
-      crumb.style.setProperty('--cy', rand(-60, -10).toFixed(0) + 'px');
+      crumb.className = 'crumb cake__crumb';
+      crumb.style.setProperty('--cx', rand(-52, 52).toFixed(0) + 'px');
+      crumb.style.setProperty('--cy', rand(-36, 14).toFixed(0) + 'px');
+      crumb.style.setProperty('--cr', rand(-160, 160).toFixed(0) + 'deg');
+      crumb.style.setProperty('--cd', rand(420, 700).toFixed(0) + 'ms');
+      crumb.style.background = pick(colors);
       stage.append(crumb);
-      window.setTimeout(() => crumb.remove(), 800);
+      crumb.addEventListener('animationend', () => crumb.remove(), { once: true });
     }
   };
 
+  const bite = () => {
+    if (layer >= layers.length - 1) return;
+    setLayer(layer + 1);
+    cake.style.setProperty('--mx', (layer > 1 ? 30 : 42) + 'px');
+    cake.style.setProperty('--my', (layer > 1 ? -30 : -22) + 'px');
+    cake.classList.remove('is-biting');
+    void cake.offsetWidth;
+    cake.classList.add('is-biting');
+    later(() => cake.classList.remove('is-biting'), 260);
+    rabbit.classList.add('has-cream');
+    crumbs(10);
+    sfx.chomp();
+    emit('bite', { layer });
+  };
+
+  const chew = (phase, ms) => {
+    rabbit.classList.remove('is-chewing-1', 'is-chewing-2', 'is-chewing-3');
+    void rabbit.offsetWidth;
+    rabbit.classList.add('is-chewing-' + phase);
+    sfx.blip();
+    later(() => rabbit.classList.remove('is-chewing-' + phase), ms + 120);
+    emit('chew', { phase });
+  };
+
+  const finish = () => {
+    if (state === 'done') return;
+    state = 'done';
+    rabbit.classList.add('has-slice');
+    plate.classList.add('is-shown');
+    cake.classList.add('is-eaten');
+    say('happy birthday. do not tell the rabbit.');
+    if (replayBtn) replayBtn.hidden = false;
+    if (nextBtn) nextBtn.hidden = false;
+    sfx.sparkle();
+    burstConfetti(26);
+    emit('end');
+  };
+
+  const eat = () => {
+    state = 'eating';
+    say('the rabbit is eating your cake.');
+
+    if (rm.matches) {
+      rabbit.classList.add('is-in');
+      later(bite, 400);
+      later(() => rabbit.classList.remove('has-cream'), 1000);
+      later(finish, 1300);
+      return;
+    }
+
+    rabbit.classList.add('is-eating');
+    emit('eat');
+    later(() => rabbit.classList.add('is-mouth-open'), 300);
+    later(() => {
+      rabbit.classList.remove('is-mouth-open');
+      rabbit.classList.add('is-biting');
+      bite();
+    }, 560);
+    later(() => { rabbit.classList.remove('is-biting'); chew(1, 540); }, 630);
+    later(() => chew(2, 660), 1170);
+    later(() => { chew(3, 520); bite(); }, 1830);
+    later(() => {
+      rabbit.classList.remove('is-chewing-3');
+      rabbit.classList.add('is-swallowing');
+      sfx.gulp();
+    }, 2350);
+    later(() => { rabbit.classList.add('is-satisfied'); sfx.sparkle(); }, 2500);
+    later(() => rabbit.classList.remove('is-swallowing', 'is-satisfied', 'has-cream'), 2700);
+    later(() => {
+      rabbit.classList.remove('is-eating');
+      rabbit.classList.add('is-hopping');
+      sfx.hop();
+    }, 2700);
+    later(() => {
+      rabbit.classList.remove('is-hopping');
+      rabbit.classList.add('is-landing');
+      sfx.stamp();
+    }, 3420);
+    later(() => rabbit.classList.remove('is-landing'), 3620);
+    later(finish, 3800);
+  };
+
+  const wish = () => {
+    state = 'wishing';
+    cake.classList.add('is-out');
+    say('wish saved. the rabbit will not tell.');
+    sfx.sparkle();
+
+    if (rm.matches) {
+      rabbit.classList.add('is-in');
+      later(eat, 300);
+      return;
+    }
+
+    later(() => {
+      rabbit.classList.add('is-in');
+      sfx.hop();
+      say('wait. what is that.');
+    }, 700);
+    later(() => rabbit.classList.add('is-hopping'), 1420);
+    later(() => { rabbit.classList.remove('is-hopping'); eat(); }, 2160);
+  };
+
   const reset = () => {
-    timers.forEach(window.clearTimeout);
-    timers = [];
+    clear();
     state = 'idle';
     blows = 0;
-    cake.dataset.bites = '0';
-    cake.classList.remove('is-puffed', 'is-out');
-    rabbit.classList.remove('is-in', 'is-hopping', 'is-eating', 'has-slice');
+    setLayer(0);
+    cake.classList.remove('is-puffed', 'is-out', 'is-biting', 'is-eaten');
+    rabbit.classList.remove('is-in', 'is-hopping', 'is-eating', 'is-chewing-1', 'is-chewing-2', 'is-chewing-3',
+      'is-mouth-open', 'is-biting', 'is-swallowing', 'is-satisfied', 'has-slice', 'has-cream', 'is-landing');
     plate.classList.remove('is-shown');
     blowBtn.hidden = false;
     blowBtn.disabled = false;
@@ -3074,68 +3759,13 @@ initScenePagers();
     say('make a wish. then blow the candle. it takes three.');
   };
 
-  const eat = () => {
-    rabbit.classList.add('is-eating');
-    say('the rabbit is eating your cake.');
-
-    for (let bite = 1; bite <= 4; bite++) {
-      later(() => {
-        cake.dataset.bites = String(bite);
-        crumbs();
-        sfx.chomp();
-      }, bite * 380);
-    }
-
-    later(() => {
-      rabbit.classList.remove('is-eating', 'is-in');
-      say('…okay. it is gone.');
-    }, 4 * 380 + 500);
-
-    later(() => {
-      rabbit.classList.add('is-in', 'has-slice');
-      say('one piece left. for you.');
-      sfx.hop();
-    }, 4 * 380 + 1700);
-
-    later(() => {
-      rabbit.classList.remove('has-slice');
-      plate.classList.add('is-shown');
-      say('happy birthday. do not tell the rabbit.');
-      sfx.sparkle();
-      burstConfetti(26);
-      if (replayBtn) replayBtn.hidden = false;
-      if (nextBtn) nextBtn.hidden = false;
-      state = 'done';
-    }, 4 * 380 + 2900);
-  };
-
-  const wish = () => {
-    state = 'wishing';
-    cake.classList.add('is-out');
-    say('wish saved. the rabbit will not tell.');
-    sfx.sparkle();
-
-    later(() => {
-      rabbit.classList.add('is-in', 'is-hopping');
-      say('wait. what is that.');
-      sfx.hop();
-    }, 900);
-
-    later(() => {
-      rabbit.classList.remove('is-hopping');
-      eat();
-    }, 1900);
-  };
-
-  blowBtn.addEventListener('click', () => {
+  const puff = () => {
     if (state !== 'idle') return;
-
     blows++;
     cake.classList.remove('is-puffed');
     void cake.offsetWidth;
     cake.classList.add('is-puffed');
     sfx.blow();
-
     if (blows === 1) {
       blowBtn.textContent = 'again';
       say('hmm. not quite.');
@@ -3146,6 +3776,21 @@ initScenePagers();
       blowBtn.hidden = true;
       wish();
     }
+  };
+
+  blowBtn.addEventListener('click', puff);
+  // the cake itself is a second, pointer-only way into the same ritual
+  cake.addEventListener('click', puff);
+
+  // public hook: let automation / other scenes ask the rig to act
+  rabbit.addEventListener('rig:act', event => {
+    if (event.detail?.state !== 'eat' || state !== 'idle') return;
+    clear();
+    state = 'wishing';
+    cake.classList.add('is-out');
+    blowBtn.hidden = true;
+    rabbit.classList.add('is-in');
+    later(eat, rm.matches ? 50 : 500);
   });
 
   if (replayBtn) replayBtn.addEventListener('click', reset);
@@ -3154,6 +3799,8 @@ initScenePagers();
     const shelf = $('#gifts');
     if (shelf) shelf.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   });
+
+  setLayer(0);
 })();
 
 /* ---------- the reply postcard ---------- */
