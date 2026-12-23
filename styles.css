@@ -3850,9 +3850,21 @@ body.night .reply__count.is-full { color: #F09A9A; }
 /* ---------- v10 · phone tap targets ---------- */
 /* kept last so the short-screen compaction above can't shrink the primary controls back below thumb size */
 @media (max-width: 680px) {
-  .chip { min-height: 40px; }
+  .chip { min-height: 44px; }
   .delhi__been { min-height: 44px; }
   .theme-toggle { min-height: 44px; }
+}
+
+/* the "find it" link keeps its small line box; the tap area is 44 tall */
+.song__link { position: relative; }
+.song__link::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* ---------- forced colors: the hand-drawn art keeps its own fills ---------- */
@@ -3891,6 +3903,28 @@ body.night .reply__count.is-full { color: #F09A9A; }
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+/* the box itself is the target where the layout can afford it */
+.theme-toggle { min-width: 44px; }
+.rabbit-count { min-height: 44px; }
+.todo-form .btn { min-height: 44px; }
+.todo__delete { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.shelf-tease { min-height: 44px; display: inline-flex; align-items: center; }
+/* the pager is the only navigation through every gift on a phone: a real 44px button */
+.pager__btn { width: 44px; height: 44px; }
+.pager { padding: .1rem .15rem; }
+.pager__count { min-width: 2.6em; }
+/* the rabbit's ink stays 26px; its tap area is a full 44 */
+.hidden-rabbit::before { width: 44px; height: 44px; }
+
+/* 320px: pager + shelf + next must all fit one row */
+@media (max-width: 360px) {
+  .gift-dialog__foot { gap: .3rem; }
+  .gift-dialog__foot .btn--shelf,
+  .gift-dialog__foot .btn--next { padding-inline: .6rem; }
+  .pager__count { min-width: 2.2em; font-size: .72rem; }
+}
+
 
 /* =========================================================
    character animation · the rabbit rig, acting, ambient life
