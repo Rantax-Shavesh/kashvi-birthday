@@ -854,6 +854,24 @@
       syncMute();
     });
 
+    // a hidden tab must not keep the pan sizzling: tear the loop down but keep
+    // "wanted" so it comes back exactly as it was (mute included) on return
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (sizzle) {
+          try { sizzle.src.stop(); } catch { /* already stopped */ }
+          try { sizzle.src.disconnect(); } catch { /* already gone */ }
+          sizzle = null;
+          sizzleMuted = null;
+        }
+        if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+        return;
+      }
+      if (ctx && ctx.state === 'suspended' && !isMuted()) ctx.resume().catch(() => {});
+      if (sizzleWanted && !isMuted() && !sizzle) startSizzle();
+      else applySizzle();
+    });
+
     document.addEventListener('click', event => {
       if (!(event.target instanceof Element) || !event.target.closest('#sound-toggle')) return;
       // after the toggle's own handler has written kashvi-muted
@@ -861,7 +879,7 @@
     });
 
     const ensure = () => {
-      if (isMuted()) return null;
+      if (isMuted() || document.hidden) return null;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try {

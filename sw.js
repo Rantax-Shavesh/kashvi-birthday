@@ -4,8 +4,12 @@
    they are visited.
    IMPORTANT: bump VERSION whenever a precached file changes - the old cache is
    deleted on activate and the new one is filled with fresh bytes. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `kashvi-shelf-${VERSION}`;
+// navigations live in their own runtime cache so they can be capped without
+// ever touching the precached shell
+const NAV_CACHE = `kashvi-nav-${VERSION}`;
+const NAV_MAX = 24;
 const SHELL = './index.html';
 
 const PRECACHE = [
@@ -76,7 +80,8 @@ self.addEventListener('activate', event => {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter(key => key.startsWith('kashvi-shelf-') && key !== CACHE)
+        .filter(key => (key.startsWith('kashvi-shelf-') || key.startsWith('kashvi-nav-'))
+          && key !== CACHE && key !== NAV_CACHE)
         .map(key => caches.delete(key))
     );
     await self.clients.claim();
@@ -110,13 +115,11 @@ self.addEventListener('fetch', event => {
 });
 
 function fetchWithTimeout(req, ms) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('timeout')), ms);
-    fetch(req).then(
-      res => { clearTimeout(timer); resolve(res); },
-      err => { clearTimeout(timer); reject(err); }
-    );
-  });
+  // abort the real fetch on timeout: a rejected promise alone leaves the
+  // connection running in the background for nothing
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(req, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
 function candidateKeys(requestUrl) {
@@ -130,32 +133,64 @@ function candidateKeys(requestUrl) {
   return keys.map(path => new URL(path + url.search, url.origin).href);
 }
 
+async function cacheNavigation(req, res) {
+  const cache = await caches.open(NAV_CACHE);
+  const url = new URL(req.url);
+  // canonical, query-less key: tracking params cannot grow the cache forever
+  await cache.put(url.origin + url.pathname, res);
+  // FIFO trim (cache.keys() is insertion order) so old pages eventually fall out
+  const keys = await cache.keys();
+  for (let i = 0; i < keys.length - NAV_MAX; i++) await cache.delete(keys[i]);
+}
+
 async function navigationHandler(req) {
   const cache = await caches.open(CACHE);
   try {
     const fresh = await fetchWithTimeout(req, 3500);
     if (fresh && fresh.ok) {
       const copy = fresh.clone();
-      cache.put(req, copy).catch(() => {});
+      cacheNavigation(req, copy).catch(() => {});
     }
     return fresh;
   } catch (err) {
-    const direct = await cache.match(req);
-    if (direct) return direct;
-
-    // '/stickers' -> '/stickers/' -> cached index.html for that folder
-    for (const key of candidateKeys(req.url)) {
-      const hit = await cache.match(key);
-      if (hit) return hit;
-    }
-
-    // last resort: any cached page beats a blank screen
-    const shell = await cache.match(SHELL);
-    if (shell) return shell;
-
-    // nothing cached yet (first visit on a dead connection): let the browser show its own offline page
-    return fetch(req);
+    return offlineNavigation(req, cache);
   }
+}
+
+async function offlineNavigation(req, cache) {
+  const url = new URL(req.url);
+  const nav = await caches.open(NAV_CACHE);
+
+  // '/stickers' served as the stickers document would resolve its relative
+  // assets against the site root (and 404/504). Send the browser to the
+  // canonical folder URL instead so the page loads from the right base.
+  if (!url.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(url.pathname)) {
+    const folder = url.pathname + '/';
+    const hasIndex = await cache.match(folder)
+      || await cache.match(folder + 'index.html')
+      || await nav.match(url.origin + folder);
+    if (hasIndex) return Response.redirect(url.origin + folder + url.search, 302);
+  }
+
+  const direct = await cache.match(req);
+  if (direct) return direct;
+
+  // a page visited earlier online, stored under its query-less path
+  const runtime = await nav.match(url.origin + url.pathname);
+  if (runtime) return runtime;
+
+  // '/stickers' -> '/stickers/' -> cached index.html for that folder
+  for (const key of candidateKeys(req.url)) {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+  }
+
+  // last resort: any cached page beats a blank screen
+  const shell = await cache.match(SHELL);
+  if (shell) return shell;
+
+  // nothing cached yet (first visit on a dead connection): let the browser show its own offline page
+  return fetch(req);
 }
 
 async function assetHandler(req) {

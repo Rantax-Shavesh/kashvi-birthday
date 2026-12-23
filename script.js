@@ -118,6 +118,28 @@ const sfx = (() => {
   let musicTimer = 0;
   let musicGain = null;
   let musicNodes = [];
+  let musicPaused = false;
+
+  const stopMusic = () => {
+    window.clearTimeout(musicTimer);
+    musicTimer = 0;
+    for (const node of musicNodes) {
+      try { node.stop(); } catch { /* already finished */ }
+    }
+    musicNodes = [];
+  };
+
+  const startMusic = () => {
+    const ac = audio();
+    if (!ac || musicTimer) return;
+    if (!musicGain) {
+      musicGain = ac.createGain();
+      musicGain.gain.setValueAtTime(.0001, ac.currentTime);
+      musicGain.gain.exponentialRampToValueAtTime(.55, ac.currentTime + 1.2);
+      musicGain.connect(ac.destination);
+    }
+    scheduleMusic(ac);
+  };
 
   const scheduleMusic = ac => {
     const step = .4;
@@ -255,24 +277,22 @@ const sfx = (() => {
     hop() { tone(rand(280, 320), .12, 'sine', .04, 160); },
     gulp() { tone(160, .14, 'sine', .05, -70); },
     stamp() { tone(170, .12, 'square', .05, -60); },
-    musicStart() {
-      const ac = audio();
-      if (!ac || musicTimer) return;
-      if (!musicGain) {
-        musicGain = ac.createGain();
-        musicGain.gain.setValueAtTime(.0001, ac.currentTime);
-        musicGain.gain.exponentialRampToValueAtTime(.55, ac.currentTime + 1.2);
-        musicGain.connect(ac.destination);
-      }
-      scheduleMusic(ac);
-    },
+    musicStart() { startMusic(); },
     musicStop() {
-      window.clearTimeout(musicTimer);
-      musicTimer = 0;
-      for (const node of musicNodes) {
-        try { node.stop(); } catch { /* already finished */ }
-      }
-      musicNodes = [];
+      musicPaused = false;
+      stopMusic();
+    },
+    // a hidden tab must not keep the melody scheduling in the background:
+    // remember that it was playing, tear the loop down, and rebuild it on return
+    musicHide() {
+      if (!musicTimer) return;
+      musicPaused = true;
+      stopMusic();
+    },
+    musicShow() {
+      if (!musicPaused) return;
+      musicPaused = false;
+      if (!muted) startMusic();
     },
     musicDuck(on) {
       if (!musicGain) return;
@@ -315,6 +335,13 @@ const sfx = (() => {
 
 /* the first real gesture starts the music, even when the intro was skipped or never shown */
 document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true });
+
+/* backgrounded tab: pause the music (it schedules itself with timers, so a
+   suspended audio context alone would pile every note up for the return) */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) sfx.musicHide();
+  else sfx.musicShow();
+});
 
 /* a blocked control never answers with silence */
 const refuse = el => {
@@ -373,6 +400,10 @@ const refuse = el => {
   };
 
   const setNight = on => {
+    const root = document.documentElement;
+    // one frame with every transition off: the palette swaps in a single step,
+    // so no half-swapped state (light text on the old light background) shows
+    root.classList.add('theme-switching');
     body.classList.toggle('night', on);
     toggle.setAttribute('aria-pressed', String(on));
     if (icon) icon.setAttribute('href', on ? '#i-moon' : '#i-sun');
@@ -380,6 +411,7 @@ const refuse = el => {
     // the name stays "2 AM mode"; aria-pressed is the on/off state
     toggle.setAttribute('aria-label', '2 AM mode');
     syncThemeColor(on);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   };
 
   const saved = store.get('kashvi-theme');
@@ -2869,6 +2901,26 @@ const SONGS = [
 
   if (posterBtn) {
     const posterLabel = posterBtn.innerHTML; // the real label, captured before any status text can overwrite it
+
+    // iOS can only save an image through the share sheet or a long-press, and
+    // neither can be confirmed from script: keep the poster on screen as an
+    // image so "long-press to save" is always a real option.
+    const posterStage = document.createElement('div');
+    posterStage.className = 'poster-stage';
+    posterStage.hidden = true;
+    const posterImg = document.createElement('img');
+    posterImg.className = 'poster-stage__img';
+    posterImg.alt = 'Your birthday film poster. Long-press it to save.';
+    posterStage.append(posterImg);
+    posterBtn.after(posterStage);
+    let posterUrl = null;
+    const showPoster = blob => {
+      if (posterUrl) URL.revokeObjectURL(posterUrl);
+      posterUrl = URL.createObjectURL(blob);
+      posterImg.src = posterUrl;
+      posterStage.hidden = false;
+    };
+
     posterBtn.addEventListener('click', async () => {
       if (posterBtn.disabled) return;
       posterBtn.disabled = true;
@@ -2880,24 +2932,38 @@ const SONGS = [
           return;
         }
         const file = new File([blob], 'kashvi-kaif-poster.png', { type: 'image/png' });
-        if (isIOS() && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: 'kashvi kaif poster' }).catch(() => {});
+        const canShareFile = isIOS() && navigator.canShare && navigator.canShare({ files: [file] });
+        if (canShareFile) {
+          showPoster(blob);
+          try {
+            await navigator.share({ files: [file], title: 'kashvi kaif poster' });
+            posterBtn.innerHTML = 'shared <span aria-hidden="true">✓</span>';
+          } catch {
+            // cancelled, or no user activation left after the canvas work:
+            // never claim it was saved when the share did not happen
+            posterBtn.textContent = 'not shared - long-press the poster';
+          }
+        } else if (isIOS()) {
+          // no file share: iOS has no download attribute, so the inline
+          // poster above is the save path (long-press -> Save Image)
+          showPoster(blob);
+          posterBtn.textContent = 'long-press the poster to save';
         } else {
+          // Android and desktop: a real download
           const url = URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
           link.rel = 'noopener';
-          if (isIOS()) link.target = '_blank';
-          else link.download = 'kashvi-kaif-poster.png';
+          link.download = 'kashvi-kaif-poster.png';
           document.body.append(link);
           link.click();
           link.remove();
           window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+          posterBtn.innerHTML = 'saved <span aria-hidden="true">↓</span>';
         }
-        posterBtn.innerHTML = 'saved <span aria-hidden="true">↓</span>';
       } finally {
         posterBtn.disabled = false;
-        window.setTimeout(() => { posterBtn.innerHTML = posterLabel; }, 1600);
+        window.setTimeout(() => { posterBtn.innerHTML = posterLabel; }, 2600);
       }
     });
   }
@@ -4205,6 +4271,17 @@ onShelfRevealed(warmWhenLoaded);
 
 /* offline support: register only over http(s) so opening the files directly still works */
 if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  // A new worker can take over mid-session while the page runs old HTML with
+  // new (or the reverse) cached CSS/JS. Reload once when that happens - but
+  // only if a controller already existed: on the very first install there is
+  // no stale mix and a reload would be pure disruption.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
   const registerSW = () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   };

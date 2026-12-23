@@ -74,6 +74,14 @@ body.night {
   color-scheme: dark;
 }
 
+/* while the theme flips (script.js adds this for two frames) no transition may
+   run: a tween between the two palettes passes through unreadable contrast. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 /* ---------- reset / base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -2944,6 +2952,11 @@ body.night .bday-ribbon {
 #poster-photo:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 .poster-photo__remove { background: none; border: 0; padding: 0; font-size: var(--fs-0); color: var(--text-soft); text-decoration: underline; cursor: pointer; }
+
+/* the poster kept on screen on iOS so a long-press can save it */
+.poster-stage { display: flex; justify-content: center; margin-top: .75rem; }
+.poster-stage[hidden] { display: none; }
+.poster-stage__img { width: min(100%, 260px); height: auto; border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
 
 .rabbit-count {
   flex: 0 0 auto;
