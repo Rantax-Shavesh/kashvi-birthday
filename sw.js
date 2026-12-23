@@ -4,7 +4,7 @@
    they are visited.
    IMPORTANT: bump VERSION whenever a precached file changes - the old cache is
    deleted on activate and the new one is filled with fresh bytes. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `kashvi-shelf-${VERSION}`;
 // navigations live in their own runtime cache so they can be capped without
 // ever touching the precached shell

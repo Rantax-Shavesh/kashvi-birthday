@@ -1839,7 +1839,7 @@ whenIdle(startAmbientRabbits, { timeout: 3000 });
   let locked = false;
   const measure = () => { gap = Math.max(0, window.innerWidth - root.clientWidth); };
   measure();
-  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('resize', () => { if (!locked) measure(); }, { passive: true });
 
   const sync = () => {
     const open = Boolean(document.querySelector('dialog[open]'));
@@ -1894,21 +1894,21 @@ whenIdle(startAmbientRabbits, { timeout: 3000 });
 const ROASTS = [
   { text: "You say you're from Delhi but still check your phone for which metro line to take." },
   { text: "You're not short. You're just… concentrated." },
-  { text: "The rabbit on this page is a drawing and it's still taller than you." },
+  { text: "You're being roasted by a drawing of a rabbit. Take a moment with that." },
   { text: 'Your phone is at 8% and you are still watching reels. i can see you.' },
-  { text: 'You at 2 AM: "one more reel". You at 9 AM: a documentary about regret.' },
+  { text: 'You at 2 AM: “one more reel”. You at 9 AM: a documentary about regret.' },
   { text: 'Your sleep schedule is a horror movie with a laugh track.' },
   { text: 'Your blood type is chilly potato.' },
   { text: "You'd fight a crowd for chilly potato. And lose. Because you're small." },
   { text: "You're from Delhi, so i know you honk before the light even turns green." },
   { text: 'Delhi traffic moves faster than you in the morning.' },
-  { text: 'You type "hmm" and it means fourteen different things. i\'ve learned three.' },
-  { text: 'You say "i\'ll sleep early tonight" like it\'s a magic spell. It is not working.' },
+  { text: 'You type “hmm” and it means fourteen different things. i\'ve learned three.' },
+  { text: 'You say “i\'ll sleep early tonight” like it\'s a magic spell. It is not working.' },
   { text: 'Your camera roll is 90% memes and 10% screenshots of memes.' },
-  { text: 'You have two moods: "everything is fine" and "i need chilly potato immediately".' },
+  { text: 'You have two moods: “everything is fine” and “i need chilly potato immediately”.' },
   { text: 'You laugh at your own jokes before finishing them. Honestly? Respect.' },
   { text: "You argue about height like you're not standing on a chair to do it." },
-  { text: "You're 15 and already tired. Welcome to the club, the snacks are over there." },
+  { text: "You're 15 and already tired. Welcome to the club. The snacks are over there." },
   { text: 'You make a normal Tuesday feel like a plan. That is rare.', sweet: true },
   { text: "i asked the rabbit to roast you. The rabbit said it likes you best. Traitor." },
   { text: 'Your Spotify Wrapped is one song looping and you call it a personality.' },
@@ -1994,7 +1994,7 @@ const ROASTS = [
     'the button has seen the footage.',
     "you're fast. not tall, but fast.",
     'attempt logged. height unchanged.',
-    "the rabbit is laughing. it's a drawing.",
+    "the rabbit is laughing. it has no bones.",
     'may we suggest a chair?',
     'this is getting embarrassing (for you).',
     'one more try and we call it.',
@@ -2737,7 +2737,7 @@ const SONGS = [
   { title: 'Kala Chashma', movie: 'Baar Baar Dekho', spice: 5, note: 'the one that makes you forget you were tired.' },
   { title: 'Badtameez Dil', movie: 'Yeh Jawaani Hai Deewani', spice: 5, note: 'for when you are being dramatic in the mirror.' },
   { title: 'Nachde Ne Saare', movie: 'Baar Baar Dekho', spice: 5, note: 'wedding energy with no wedding.' },
-  { title: 'Chikni Chameli', movie: 'Agneepath', spice: 5, note: "sheila's chaotic cousin." },
+  { title: 'Chikni Chameli', movie: 'Agneepath', spice: 5, note: "Sheila's chaotic cousin." },
   { title: 'Gallan Goodiyaan', movie: 'Dil Dhadakne Do', spice: 4, note: 'family function, but you are having fun.' },
   { title: 'London Thumakda', movie: 'Queen', spice: 4, note: 'the only valid alarm tone.' },
   { title: 'Chammak Challo', movie: 'Ra.One', spice: 4, note: "villain entrance. you'd kill it." },
