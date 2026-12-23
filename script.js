@@ -63,6 +63,10 @@ const store = {
   },
 };
 
+/* optional haptics: a short tap on a commit, a triple buzz on a refusal */
+const buzz = pattern => { try { navigator.vibrate?.(pattern); } catch { /* no haptics */ } };
+
+
 /* the shelf is "revealed" once the gate and opening-night curtain are out of the way */
 const onShelfRevealed = fn => {
   if (document.body.dataset.shelf === '1') { fn(); return; }
@@ -312,6 +316,18 @@ const sfx = (() => {
 /* the first real gesture starts the music, even when the intro was skipped or never shown */
 document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true });
 
+/* a blocked control never answers with silence */
+const refuse = el => {
+  if (!el) return;
+  el.classList.remove('is-refusing');
+  void el.offsetWidth;
+  el.classList.add('is-refusing');
+  window.setTimeout(() => el.classList.remove('is-refusing'), 420);
+  sfx.blip();
+  buzz([30, 40, 30]);
+};
+
+
 /* ---------- sound toggle ---------- */
 (() => {
   const btn = $('#sound-toggle');
@@ -331,6 +347,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     sfx.toggle();
     sync();
     if (sfx.isMuted()) {
+      sfx.blip();
       sfx.musicStop();
     } else {
       sfx.musicStart();
@@ -371,6 +388,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     const on = !body.classList.contains('night');
     setNight(on);
     store.set('kashvi-theme', on ? 'night' : 'day');
+    sfx.blip();
   });
 })();
 
@@ -418,6 +436,7 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
 
   const reject = message => {
     hint.textContent = message;
+    hint.classList.add('is-error');
     input.value = '';
     input.setAttribute('aria-invalid', 'true');
     input.focus();
@@ -425,10 +444,12 @@ document.addEventListener('pointerdown', () => sfx.musicStart(), { once: true })
     void gate.offsetWidth;
     gate.classList.add('is-shaking');
     sfx.blip();
+    buzz([30, 40, 30]);
   };
 
   input.addEventListener('input', () => {
     input.removeAttribute('aria-invalid');
+    hint.classList.remove('is-error');
     if (attempts && !accepted) hint.textContent = IDLE_NOTE;
   });
 
@@ -566,7 +587,7 @@ const openingNight = (() => {
   if (!gated) start();
 
   if (startBtn) startBtn.addEventListener('click', openCurtain);
-  if (skipBtn) skipBtn.addEventListener('click', event => { event.stopPropagation(); finish(); });
+  if (skipBtn) skipBtn.addEventListener('click', event => { event.stopPropagation(); sfx.blip(); finish(); });
   intro.addEventListener('click', event => {
     if (event.target.closest('button')) return;
     if (opened) finish();
@@ -737,7 +758,16 @@ function burstFromCard(card, count = 12, rect = null) {
       void bubble.offsetWidth;
       bubble.classList.add('pop');
       sfx.blow();
+      buzz(10);
       window.setTimeout(() => cake.classList.remove('is-blown'), 6000);
+    });
+
+    // the button promises the candle can be blown from the keyboard too
+    btn.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      if (cake.classList.contains('is-blown')) return;
+      event.preventDefault();
+      cake.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
   }
 })();
@@ -908,7 +938,7 @@ function burstFromCard(card, count = 12, rect = null) {
   let opening = false;
   const openGift = async (id, options = {}) => {
     if (opening) return;
-    if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') return;
+    if (id === 'letter' && finalGift.getAttribute('aria-disabled') === 'true') { refuse(finalGift); return; }
     const dialog = dialogFor(id);
     if (!dialog || dialog.open) return;
 
@@ -918,11 +948,11 @@ function burstFromCard(card, count = 12, rect = null) {
       const tease = card ? card.querySelector('.gift__tease') : null;
       const teaseText = tease ? tease.textContent : '';
       opening = true;
-      if (card) card.classList.add('is-unwrapping');
+      if (card) { card.classList.add('is-unwrapping'); card.setAttribute('aria-busy', 'true'); }
       if (tease) tease.textContent = 'prepping the kitchen…';
       await loadKitchen();
       opening = false;
-      if (card) card.classList.remove('is-unwrapping');
+      if (card) { card.classList.remove('is-unwrapping'); card.removeAttribute('aria-busy'); }
       if (tease) tease.textContent = teaseText;
       if (!dialog.querySelector('.kitchen')) {
         // the bundle did not arrive: keep the gift unopened so the next tap retries
@@ -941,7 +971,7 @@ function burstFromCard(card, count = 12, rect = null) {
 
     const show = () => {
       opening = false;
-      if (card) card.classList.remove('is-unwrapping');
+      if (card) { card.classList.remove('is-unwrapping'); card.removeAttribute('aria-busy'); }
       dialog.showModal();
       sfx.musicDuck(true);
       if (cardRect) burstFromCard(card, 12, cardRect);
@@ -950,6 +980,7 @@ function burstFromCard(card, count = 12, rect = null) {
         opened.add(id);
         persist();
         sfx.unwrap();
+        buzz(10);
       }
       update();
       window.dispatchEvent(new Event('resize')); // the game canvas sizes itself when visible
@@ -958,6 +989,7 @@ function burstFromCard(card, count = 12, rect = null) {
     if (card && !prefersReducedMotion()) {
       opening = true;
       card.classList.add('is-unwrapping');
+      card.setAttribute('aria-busy', 'true');
       sfx.blip();
       window.setTimeout(show, 280);
     } else {
@@ -982,6 +1014,7 @@ function burstFromCard(card, count = 12, rect = null) {
 
   const closeDialog = (dialog, after) => {
     if (!dialog.open || pendingClose.has(dialog)) return;
+    sfx.blip();
     dialog.dispatchEvent(new CustomEvent('closing'));
     if (prefersReducedMotion()) {
       dialog.close();
@@ -2897,7 +2930,9 @@ const SONGS = [
         save();
         render();
         list.children[index]?.querySelector('.todo__label')?.focus();
+        announce(`${todo.text}: ${todos[index].done ? 'done' : 'not done'}`);
         sfx.pop();
+        buzz(6);
       });
 
       const del = document.createElement('button');
@@ -2907,6 +2942,7 @@ const SONGS = [
       del.textContent = '✕';
       del.addEventListener('click', () => {
         const target = todos[index];
+        sfx.blip();
         li.classList.add('is-leaving');
         window.setTimeout(() => {
           const at = todos.indexOf(target);
@@ -2914,6 +2950,7 @@ const SONGS = [
           todos.splice(at, 1);
           save();
           render();
+          announce(`deleted ${target.text}`);
           const nextItem = list.children[Math.min(at, list.children.length - 1)];
           (nextItem ? nextItem.querySelector('.todo__label') : input)?.focus();
         }, 180);
@@ -2929,12 +2966,19 @@ const SONGS = [
   form.addEventListener('submit', event => {
     event.preventDefault();
     const text = input.value.trim();
-    if (!text) return;
+    if (!text) {
+      input.classList.add('is-error');
+      input.focus();
+      sfx.blip();
+      window.setTimeout(() => input.classList.remove('is-error'), 600);
+      return;
+    }
     todos.push({ text, done: false });
     freshTodo = todos[todos.length - 1];
     input.value = '';
     save();
     render();
+    announce(`added: ${text}`);
     sfx.pop();
   });
 
@@ -2958,6 +3002,7 @@ const SONGS = [
 
   let timers = [];
   let running = false;
+  btn.setAttribute('aria-pressed', 'false');
 
   const clearTimers = () => {
     timers.forEach(window.clearTimeout);
@@ -2971,6 +3016,7 @@ const SONGS = [
     circle.style.transform = 'scale(.8)';
     text.textContent = 'breathe in…';
     btn.textContent = 'stressed? breathe with the rabbit';
+    btn.setAttribute('aria-pressed', 'false');
   };
 
   const run = rounds => {
@@ -2989,10 +3035,11 @@ const SONGS = [
   };
 
   btn.addEventListener('click', () => {
-    if (running) { stop(); return; }
+    if (running) { stop(); sfx.blip(); return; }
     running = true;
     demo.hidden = false;
     btn.textContent = 'stop the exercise';
+    btn.setAttribute('aria-pressed', 'true');
     run(2);
     sfx.blip();
   });
@@ -3332,7 +3379,7 @@ const initScenePagers = () => {
 
     for (const button of buttons) {
       button.addEventListener('click', () => {
-        if (button.getAttribute('aria-disabled') === 'true') return;
+        if (button.getAttribute('aria-disabled') === 'true') { refuse(button); return; }
         go(index + Number(button.dataset.dir));
       });
     }
@@ -3453,6 +3500,7 @@ initScenePagers();
       store.set(KEY, JSON.stringify([...found]));
       markFound();
       sfx.sparkle();
+      buzz(12);
       burstConfetti(10);
       sync();
       announce(found.size >= TOTAL ? 'all ten rabbits found. the shelf has a secret for you.' : `${found.size} of ${TOTAL} rabbits found.`);
@@ -3468,6 +3516,7 @@ initScenePagers();
   if (counter) {
     counter.addEventListener('click', () => {
       if (found.size < TOTAL) {
+        refuse(counter);
         announce('not yet. the rabbits are shy. try inside the gifts.');
         return;
       }
@@ -3568,7 +3617,7 @@ initScenePagers();
 
   const imgEl = $('.photo-dialog__img', dialog);
   const capEl = $('.photo-dialog__caption', dialog);
-  const close = () => dialog.close();
+  const close = () => { sfx.blip(); dialog.close(); };
 
   $('.photo-dialog__close', dialog).addEventListener('click', close);
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
@@ -3849,9 +3898,10 @@ initScenePagers();
 
   textEl.addEventListener('input', saveDraft);
   textEl.addEventListener('input', renderCount);
+  textEl.addEventListener('input', () => status.classList.remove('is-error'));
   renderCount();
   for (const chip of moodButtons) {
-    chip.addEventListener('click', () => { setMood(chip.dataset.mood); saveDraft(); });
+    chip.addEventListener('click', () => { setMood(chip.dataset.mood); saveDraft(); sfx.blip(); });
   }
 
   const wrap = (g, text, maxW) => {
@@ -3877,9 +3927,12 @@ initScenePagers();
     const note = textEl.value.trim();
     if (!note) {
       status.textContent = 'write something first, genius.';
+      status.classList.add('is-error');
       textEl.focus();
+      sfx.blip();
       return;
     }
+    status.classList.remove('is-error');
 
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
@@ -3967,6 +4020,7 @@ initScenePagers();
     const blob = await new Promise(r => canvasEl.toBlob(r, 'image/png'));
     if (!blob) {
       status.textContent = 'the postcard failed. try again?';
+      status.classList.add('is-error');
       return;
     }
 
@@ -4002,6 +4056,8 @@ initScenePagers();
   };
 
   makeBtn.addEventListener('click', generate);
+  if (downloadEl) downloadEl.addEventListener('click', () => sfx.blip());
+  if (shareBtn) shareBtn.addEventListener('click', () => sfx.blip());
 
   if (againBtn) {
     againBtn.addEventListener('click', () => {
@@ -4013,6 +4069,7 @@ initScenePagers();
       if (hint) hint.hidden = false;
       renderCount();
       textEl.focus();
+      sfx.blip();
     });
   }
 })();

@@ -195,7 +195,9 @@ img, svg, canvas { max-width: 100%; }
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (hover: hover) {
 .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--text); }
+}
 .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--text); }
 
 .btn--primary { background: var(--accent-ink); color: var(--on-accent); }
@@ -208,7 +210,9 @@ img, svg, canvas { max-width: 100%; }
   box-shadow: none;
 }
 
+@media (hover: hover) {
 .btn--ghost:hover { background: var(--surface-2); box-shadow: none; }
+}
 
 .btn--tiny { padding: .45rem .8rem; font-size: var(--fs-0); box-shadow: none; border-color: var(--line); }
 
@@ -249,7 +253,9 @@ img, svg, canvas { max-width: 100%; }
   transition: transform .15s ease, background .3s ease, border-color .3s ease;
 }
 
+@media (hover: hover) {
 .theme-toggle:hover { transform: translateY(-1px) rotate(-1deg); }
+}
 .theme-toggle__icon { width: 1.05rem; height: 1.05rem; flex: none; display: block; color: var(--text); }
 
 /* ---------- stars (night only) ---------- */
@@ -497,8 +503,10 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
 }
 
-.peek:hover .peek__tag,
 .peek:focus-visible .peek__tag { animation: none; transform: rotate(-.5deg) translateY(-2px); box-shadow: 4px 6px 0 rgba(43, 33, 64, .2); }
+@media (hover: hover) {
+.peek:hover .peek__tag { animation: none; transform: rotate(-.5deg) translateY(-2px); box-shadow: 4px 6px 0 rgba(43, 33, 64, .2); }
+}
 
 .peek__hole {
   position: absolute;
@@ -1159,7 +1167,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: transform .15s ease, background .3s ease;
 }
 
+@media (hover: hover) {
 .gift-dialog__close:hover { transform: rotate(90deg); }
+}
 
 .gift-dialog__title {
   font-size: clamp(1.6rem, 4vw, 2.2rem);
@@ -1426,7 +1436,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: background .2s ease;
 }
 
+@media (hover: hover) {
 .song:hover { background: var(--surface-2); }
+}
 
 .song__meta {
   grid-area: meta;
@@ -1465,7 +1477,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: border-color .2s ease;
 }
 
+@media (hover: hover) {
 .song__link:hover { border-color: currentColor; }
+}
 
 .coupon__kicker {
   font-size: var(--fs-0);
@@ -1995,7 +2009,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: background .2s ease, transform .15s ease;
 }
 
+@media (hover: hover) {
 .certificate__appeal:hover { background: var(--surface-2); transform: translateY(-1px); }
+}
 
 .certificate__appeal-log {
   margin: 0;
@@ -2044,7 +2060,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   -webkit-tap-highlight-color: transparent;
 }
 
+@media (hover: hover) {
 .chip:hover { transform: translateY(-1px); border-color: var(--accent); }
+}
 .chip.is-active,
 .chip[aria-pressed="true"] { background: var(--accent-ink); border-color: var(--accent-ink); color: var(--on-accent); }
 
@@ -2151,7 +2169,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: transform .15s ease, background .2s ease;
 }
 
+@media (hover: hover) {
 .shortcut:hover { transform: translateY(-1px); background: var(--surface-2); }
+}
 
 .shortcut.is-opened { border-style: dashed; opacity: .7; }
 
@@ -2179,7 +2199,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: color .2s ease;
 }
 
+@media (hover: hover) {
 .rickroll__sneak-btn:hover { color: var(--accent); }
+}
 
 .rickroll__loading { display: flex; flex-direction: column; gap: .6rem; padding: 1.5rem 0; }
 
@@ -2226,7 +2248,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .rabbit__cake.is-blown .smoke { animation: smoke-away 1.3s ease-out forwards; }
 .rabbit__cake.is-blown .smoke--2 { animation-delay: .18s; animation-duration: 1.6s; }
 
+@media (hover: hover) {
 .marquee:hover .marquee__track { animation-play-state: paused; }
+}
 
 .roast-stage.shake { animation: bubble-shake .35s ease; }
 
@@ -2255,9 +2279,15 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .eq i { width: 3px; height: 5px; border-radius: 2px; background: var(--accent); opacity: .55; }
 .eq i:nth-child(2) { height: 9px; }
 .eq i:nth-child(3) { height: 6px; }
+@media (hover: hover) {
 .song:hover .eq i { animation: eq .7s ease-in-out infinite alternate; }
+}
+@media (hover: hover) {
 .song:hover .eq i:nth-child(2) { animation-delay: .12s; }
+}
+@media (hover: hover) {
 .song:hover .eq i:nth-child(3) { animation-delay: .24s; }
+}
 
 .gift-dialog[open] .letter-body .scene > * { animation: fade-up .55s backwards; }
 .gift-dialog[open] .letter-body .scene > *:nth-child(1) { animation-delay: .1s; }
@@ -2419,7 +2449,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: opacity .4s ease, color var(--dur-1) ease;
 }
 
+@media (hover: hover) {
 .theatre__skip:hover { color: #F4EEFF; }
+}
 .theatre__skip:focus-visible { outline: 3px solid #C9B2EA; outline-offset: 3px; }
 .intro.is-open .theatre__skip { opacity: 0; pointer-events: none; }
 
@@ -2573,8 +2605,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .rabbit__eye { transition: transform .12s ease-out; }
 
+@media (hover: hover) {
 .gift:hover .gift__bow i:first-child { transform: rotate(-34deg); }
+}
+@media (hover: hover) {
 .gift:hover .gift__bow i:last-child { transform: rotate(34deg) scaleX(-1); }
+}
 
 .gift-dialog.is-closing { animation: dialog-out .18s ease forwards; }
 .gift-dialog.is-closing::backdrop { animation: backdrop-in var(--dur-1) ease reverse forwards; }
@@ -2710,7 +2746,9 @@ body.night .bday-ribbon {
   transition: background .2s ease;
 }
 
+@media (hover: hover) {
 .pager__btn:hover:not([aria-disabled="true"]) { background: var(--surface-2); }
+}
 .pager__btn[aria-disabled="true"] { opacity: .3; cursor: default; }
 
 .pager__count {
@@ -2914,7 +2952,9 @@ body.night .bday-ribbon {
 
 .rabbit-count__icon { width: 1.1em; height: 1.1em; display: block; flex: none; }
 
+@media (hover: hover) {
 .rabbit-count:hover { transform: translateY(-1px); }
+}
 .rabbit-count.is-complete { background: var(--accent-soft); border-color: var(--accent); animation: rabbit-pulse 2s ease-in-out infinite; }
 
 .hidden-rabbit {
@@ -2946,7 +2986,10 @@ body.night .bday-ribbon {
 
 .hidden-rabbit svg { display: block; width: 100%; height: 100%; }
 
-.hidden-rabbit:hover, .hidden-rabbit:focus-visible { opacity: 1; transform: scale(1.25) rotate(-8deg); }
+.hidden-rabbit:focus-visible { opacity: 1; transform: scale(1.25) rotate(-8deg); }
+@media (hover: hover) {
+.hidden-rabbit:hover { opacity: 1; transform: scale(1.25) rotate(-8deg); }
+}
 .hidden-rabbit.is-found { opacity: .05; pointer-events: none; }
 
 /* inside a dialog it lives in the bar, beside the close button: it can never sit on content */
@@ -3032,7 +3075,10 @@ body.night .bday-ribbon {
 }
 
 .polaroid:nth-child(even) { transform: rotate(2deg); }
-.polaroid:hover, .polaroid:focus-within { transform: rotate(0) translateY(-3px); box-shadow: var(--shadow-3); }
+.polaroid:focus-within { transform: rotate(0) translateY(-3px); box-shadow: var(--shadow-3); }
+@media (hover: hover) {
+.polaroid:hover { transform: rotate(0) translateY(-3px); box-shadow: var(--shadow-3); }
+}
 body.night .polaroid { filter: brightness(.88) saturate(.9); }
 .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--surface-2); }
 
@@ -3206,7 +3252,9 @@ body.night .polaroid { filter: brightness(.88) saturate(.9); }
   transition: color .2s ease, transform .2s ease;
 }
 
+@media (hover: hover) {
 .shelf-tease:hover { color: var(--accent); transform: rotate(0deg) translateY(-1px); }
+}
 
 #gift-tease .gift-dialog__body { align-items: center; text-align: center; }
 
@@ -4785,12 +4833,19 @@ body.night .tease__stamp {
   text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
 }
 
-.peek:hover .peek__tag,
 .peek:focus-visible .peek__tag {
   box-shadow:
     4px 6px 0 rgba(43, 33, 64, .2),
     0 14px 22px -12px rgba(43, 33, 64, .45),
     inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+@media (hover: hover) {
+  .peek:hover .peek__tag {
+    box-shadow:
+      4px 6px 0 rgba(43, 33, 64, .2),
+      0 14px 22px -12px rgba(43, 33, 64, .45),
+      inset 0 1px 0 rgba(255, 255, 255, .65);
+  }
 }
 
 /* ---------- buttons · raised by default, pressed into the page ---------- */
@@ -4804,12 +4859,14 @@ body.night .tease__stamp {
 
 .btn--primary { background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .08)); }
 
-.btn--primary:hover,
-.btn--dark:hover {
-  box-shadow:
-    0 6px 0 var(--text),
-    0 10px 16px -8px var(--lift-ambient),
-    inset 0 1px 0 var(--bevel-hi);
+@media (hover: hover) {
+  .btn--primary:hover,
+  .btn--dark:hover {
+    box-shadow:
+      0 6px 0 var(--text),
+      0 10px 16px -8px var(--lift-ambient),
+      inset 0 1px 0 var(--bevel-hi);
+  }
 }
 
 .btn--primary:active,
@@ -4889,9 +4946,11 @@ body.night .tease__stamp {
   box-shadow: 0 1px 0 rgba(43, 33, 64, .1), var(--shadow-2);
 }
 
-.snap:hover,
-.polaroid:hover,
 .polaroid:focus-within { box-shadow: 0 1px 0 rgba(43, 33, 64, .1), var(--shadow-3); }
+@media (hover: hover) {
+  .snap:hover,
+  .polaroid:hover { box-shadow: 0 1px 0 rgba(43, 33, 64, .1), var(--shadow-3); }
+}
 
 .note { box-shadow: var(--shadow-2), inset 0 1px 0 var(--bevel-hi-soft); }
 
@@ -4921,3 +4980,67 @@ body.night .tease__stamp {
 /* ---------- the rabbit's static shading (never animated) ---------- */
 .rabbit__shade,
 .rabbit__rim { pointer-events: none; }
+
+/* =========================================================
+   fix queue · interaction states
+   ========================================================= */
+
+/* F01 · a disabled button must look disabled */
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: 0 2px 0 var(--line); }
+.btn:disabled:hover { transform: none; box-shadow: 0 2px 0 var(--line); }
+
+/* F04 · every control answers the press */
+:is(.note__toggle, .pager__btn, .shelf-tease, .certificate__appeal, .hidden-rabbit, .todo__label,
+  .todo__delete, .k-method, .k-surprise, .k-book__arrow, .k-target, .k-chop__scene,
+  .k-rabbit-cook, .playbill__open, .song__link, .photo-dialog__close):active { transform: scale(.96); }
+.k-tile:active, .k-token:active { filter: brightness(.94); }
+
+/* F05 · the notes are interactive before they are open */
+@media (hover: hover) {
+  .note:hover { box-shadow: var(--shadow-3); }
+  .note__toggle:hover { background: var(--surface-2); }
+}
+
+/* F09 · the error state exists, and it is the only red on the page */
+.gate__hint.is-error, .micro.is-error { color: #A63A3A; }
+body.night .gate__hint.is-error, body.night .micro.is-error { color: #F09A9A; }
+.todo-form input.is-error { border-color: #A63A3A; animation: bubble-shake .35s ease; }
+
+/* F10 · a blocked control says no instead of nothing */
+.gift.is-refusing { animation: unwrap-shake .32s ease; }
+.rabbit-count.is-refusing, .pager__btn.is-refusing { animation: bubble-shake .35s ease; }
+
+/* F12 · the photo close matches the gift close */
+.photo-dialog__close { transition: transform .15s ease, background .3s ease; }
+.photo-dialog__close:active { transform: scale(.9) rotate(90deg); }
+@media (hover: hover) {
+  .photo-dialog__close:hover { transform: rotate(90deg); background: var(--surface-2); }
+}
+
+/* F14/F15 · one consistent touch language */
+button, a, [role="button"], label.btn { -webkit-tap-highlight-color: transparent; }
+button, a, .btn, .chip, .gift { touch-action: manipulation; }
+
+/* F17 · the canvas ring was clipped by the stage; draw it inside instead */
+#game-canvas:focus-visible { outline: none; }
+.game__stage:focus-within { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: var(--r-lg); }
+
+/* F19 · the pieces that had a single obvious token mapping */
+.hidden-rabbit, .rabbit-count { transition-duration: var(--dur-2); }
+.breathe__circle { transition-duration: 4s; }
+
+/* F20 · a flat tiny button does not lift like a raised one */
+.btn--tiny:hover { transform: none; }
+.btn--tiny:active { transform: translateY(1px); }
+
+/* F23 · the small controls press too */
+.rabbit-count:active, .hidden-rabbit:active, .todo__delete:active,
+.rickroll__sneak-btn:active, #confetti-btn:active, #delhi-btn:active { transform: scale(.95); }
+
+/* F24 · intro controls answer the press */
+.theatre__skip:active { color: #F4EEFF; }
+
+/* F28 · the marquee is decorative: no perpetual animation on touch */
+@media (hover: none) and (pointer: coarse) {
+  .marquee__track { animation: none; }
+}
