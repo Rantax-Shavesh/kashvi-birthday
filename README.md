@@ -19,19 +19,21 @@ A zero-budget, no-build-step birthday gift: plain HTML, CSS and JS. Lavender pap
 
 The mystery box is not one of the ten: the shelf counts nine boxes and the letter, and the progress bar never counts the mystery card. It is also not a gift. Do not open it.
 
-Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, and a note for next year is waiting (it unlocks on 26.12.2027).
+Before the shelf there is a short opening-night sequence: a taped invitation gate ("This shelf is for one person.") that cracks its wax seal when the right name is typed, a playbill intro that can be skipped, then the hero stage with the rabbit MC, the polaroid and the shelf peek.
+
+Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, the rabbit sticker pack gets a shortcut, and a note for next year is waiting (it unlocks on 26.12.2027).
 
 Everything is saved in `localStorage` under `kashvi-*` keys: `kashvi-opened` (opened gifts), `kashvi-best` (high score), `kashvi-todos` (to-do list), `kashvi-recipes` (recipe book), `kashvi-delhi` (Delhi picks), `kashvi-rabbits` (rabbit-hunt finds), `kashvi-reply` (letter reply draft), `kashvi-secrets` (secret-menu dishes), `kashvi-theme` (day/night), `kashvi-muted` (sound) and `kashvi-unlocked` (name gate). The intro flag is `sessionStorage` only, so the intro replays in a new tab.
 
 ## Run it locally
 
-Just open `index.html` in a browser. That's it.
-
-Or with a local server:
-
 ```bash
 npx serve .
+# or
+python -m http.server 8000
 ```
+
+Opening `index.html` straight from disk also works for layout and gifts. Two things only work over `http(s)` (including GitHub Pages): the **offline cache** (service workers are disabled on `file://`) and, in Chrome, the **woff2 fonts** (blocked by the browser's local-file CORS rule, so the system fallbacks take over). Use a local server to see the real thing.
 
 ## Deploy it free on GitHub Pages
 
@@ -50,18 +52,39 @@ git push -u origin main
 https://<your-username>.github.io/lavender-shelf/
 ```
 
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | the shelf, hero, gate, intro and every dialog |
+| `styles.css`, `script.js` | main styles and behaviour (gifts, gate, intro, ambience, cake scene, sound, drawer) |
+| `kitchen.css`, `kitchen.js` | the kitchen game, lazy-loaded the first time it is opened (and warmed in the background) |
+| `fonts/` | self-hosted woff2 files + `fonts.css` + OFL licences (no Google Fonts requests) |
+| `sw.js` | service worker: precaches the shelf so it works offline |
+| `manifest.webmanifest` | installable app metadata (icons, shortcuts, screenshots) |
+| `photos/` | the 12 curated photos published with the site |
+| `stickers/` | the rabbit sticker pack + phone wallpapers (see `stickers/README.md`) |
+| `screenshots/` | install screenshots referenced by the manifest |
+
 ## Make it yours
 
 - `index.html` — the gift shelf, dialog copy, the letter, notes and Katrina stage text.
 - `script.js` — `ROASTS` (roast lines), `SONGS` (playlist), `FILMS` / `SCENES` (Katrina booth) and `PLACES` (Delhi list).
 - `kitchen.js` / `kitchen.css` — the kitchen game: `PANTRY` (ingredients with their spice/comfort/chaos scores), the six pages, scoring, verdicts and the recipe book.
 - `styles.css` — colors, fonts and spacing. Everything hangs off the CSS variables at the top.
+- `fonts/fonts.css` — the three typefaces: Caveat, Fraunces and Nunito (all SIL OFL, licences alongside).
 
 Small details already baked in:
 
 - 2 AM mode turns on automatically after 9 PM (or before 7 AM), because she's awake anyway. There's a toggle too.
 - Sound is synthesized in the browser with Web Audio (no audio files), with a mute toggle.
 - The Chef Judge is fully local: no API keys, no network calls, nothing to leak.
+- No third-party requests at all: fonts are self-hosted, and every script, style and image is same-origin.
 - 12 curated photos live in `photos/` and are published with the site; the raw originals at the repo root are gitignored and should never be committed.
-- Installable to the home screen via `manifest.webmanifest`.
-- Fully responsive, made for opening on a phone.
+- **Works offline.** On the first visit `sw.js` precaches the shelf, the kitchen, all 12 photos, the fonts and the 8+8 sticker files (~2.2 MB, in the background after load). After that the whole gift — gate, shelf, games, kitchen, letter, stickers page — opens with no signal. Pages are network-first (so a new version shows up immediately online) and fall back to the cached copy when offline or slow; other same-origin files are cached as they are visited, which includes the phone wallpapers.
+- **Installable.** `manifest.webmanifest` + a 180 px Apple touch icon + maskable icons: "Add to Home Screen" gives a standalone "Kashvi 15" icon with a stickers shortcut.
+- Fully responsive, made for opening on a phone: tested from 280 px wide up to 1280 px. The one accepted compromise is the letter's 4th page on ultra-short landscape screens (667×375), which runs ~24 px past the fold.
+
+### When you change something
+
+If you edit any file the service worker precaches (`index.html`, `styles.css`, `script.js`, `kitchen.css`, `kitchen.js`, fonts, photos, icons, `manifest.webmanifest`, `stickers/index.html` or the 8+8 sticker PNGs), bump `VERSION` at the top of `sw.js` (for example `v1` → `v2`). The new worker installs next to the old cache, activates, and deletes the old cache; pages already open pick it up on their next load.
