@@ -778,7 +778,9 @@
     let ctx = null;
     let master = null;
     let sizzle = null;
+    let sizzleWanted = false;
     let sizzleLevel = 0;
+    let sizzleMuted = null;
     let muteState = null;
 
     const muted = () => {
@@ -786,18 +788,76 @@
       return muteState;
     };
 
+    const sizzleGain = () => .006 + sizzleLevel * .03;
+
+    // mute and unmute take the same short linear fade: with setTargetAtTime
+    // the decay to zero read as a cut and the rise from zero as a slow swell.
     const applySizzle = () => {
       if (!sizzle || !ctx) return;
       const t = ctx.currentTime;
       sizzle.bp.frequency.setTargetAtTime(700 + sizzleLevel * 4200, t, .06);
-      sizzle.amp.gain.setTargetAtTime(muted() ? 0 : .006 + sizzleLevel * .03, t, .06);
+      const now = muted();
+      const gain = sizzle.amp.gain;
+      if (now !== sizzleMuted) {
+        sizzleMuted = now;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(gain.value, t);
+        gain.linearRampToValueAtTime(now ? 0 : sizzleGain(), t + .22);
+      } else if (!now) {
+        gain.setTargetAtTime(sizzleGain(), t, .06);
+      }
     };
 
-    // another tab can flip the mute while the kitchen is open: refresh the cache, then the loop
+    const startSizzle = () => {
+      sizzleWanted = true;
+      muteState = isMuted();
+      const ac = ensure();
+      if (!ac || sizzle) return;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuffer(ac, 2);
+      src.loop = true;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1800;
+      bp.Q.value = .7;
+      sizzleLevel = 0;
+      sizzleMuted = false;
+      const amp = ac.createGain();
+      amp.gain.value = sizzleGain();
+      src.connect(bp).connect(amp).connect(master);
+      src.start();
+      sizzle = { src, bp, amp };
+      applySizzle();
+    };
+
+    const stopSizzle = () => {
+      sizzleWanted = false;
+      if (!sizzle) return;
+      try { sizzle.src.stop(); } catch { /* already stopped */ }
+      try { sizzle.src.disconnect(); } catch { /* already gone */ }
+      sizzle = null;
+      sizzleMuted = null;
+    };
+
+    // the sound toggle can flip in this tab (between kitchen visits, or on the
+    // toggle itself) or in another one. script.js exposes no event, so re-read
+    // the stored flag at every point the kitchen could have gone stale.
+    const syncMute = () => {
+      muteState = isMuted();
+      if (!sizzleWanted) return;
+      if (!muted() && !sizzle) startSizzle(); // it opened muted, so the loop never began
+      else applySizzle();
+    };
+
     window.addEventListener('storage', event => {
       if (event.key !== 'kashvi-muted') return;
-      muteState = isMuted();
-      applySizzle();
+      syncMute();
+    });
+
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('#sound-toggle')) return;
+      // after the toggle's own handler has written kashvi-muted
+      window.setTimeout(syncMute, 0);
     });
 
     const ensure = () => {
@@ -857,7 +917,7 @@
     };
 
     return {
-      unlock() { ensure(); },
+      unlock() { syncMute(); ensure(); },
       tap() { tone(rnd(300, 340), .06, 'square', .02, -40); },
       pick() { tone(rnd(520, 580), .08, 'triangle', .035, 120); },
       page() { crackle(.12, rnd(2600, 3400), .018); },
@@ -880,36 +940,14 @@
       stars(n) {
         [523.25, 659.25, 783.99, 1046.5, 1318.5].slice(0, clamp(n, 1, 5)).forEach((f, i) => tone(f, .4, 'triangle', .03, 0, i * .09));
       },
-      sizzleStart() {
-        muteState = isMuted();
-        const ac = ensure();
-        if (!ac || sizzle) return;
-        const src = ac.createBufferSource();
-        src.buffer = noiseBuffer(ac, 2);
-        src.loop = true;
-        const bp = ac.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1800;
-        bp.Q.value = .7;
-        const amp = ac.createGain();
-        amp.gain.value = .012;
-        src.connect(bp).connect(amp).connect(master);
-        src.start();
-        sizzle = { src, bp, amp };
-        sizzleLevel = 0;
-        applySizzle();
-      },
+      sizzleStart() { startSizzle(); },
       sizzleSet(v) {
         sizzleLevel = clamp(v, 0, 1);
         applySizzle();
       },
-      sizzleStop() {
-        if (!sizzle) return;
-        try { sizzle.src.stop(); } catch { /* already stopped */ }
-        try { sizzle.src.disconnect(); } catch { /* already gone */ }
-        sizzle = null;
-      },
-      stopLoops() { this.sizzleStop(); },
+      sizzleStop() { stopSizzle(); },
+      stopLoops() { stopSizzle(); },
+      syncMute,
     };
   })();
 
@@ -2499,6 +2537,7 @@
       if (isOpen) return;
       isOpen = true;
       resetNav();
+      ksfx.syncMute(); // the sound toggle may have flipped since the last visit
       if (!run) run = newRun();
       go(run.page || 0);
     };
