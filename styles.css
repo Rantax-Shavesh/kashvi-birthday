@@ -2730,6 +2730,7 @@ body.night .bday-ribbon {
 /* the pager is a quiet segmented control that lives in the footer nav row */
 .pager {
   display: none;
+  flex: 0 0 auto;
   align-items: center;
   gap: .05rem;
   margin-right: auto;
@@ -2761,6 +2762,7 @@ body.night .bday-ribbon {
 
 .pager__count {
   min-width: 3.1em;
+  white-space: nowrap;
   text-align: center;
   font: 800 .78rem/1 var(--font-body);
   letter-spacing: .03em;
@@ -5073,3 +5075,41 @@ button, a, .btn, .chip, .gift { touch-action: manipulation; }
 
 /* the gift number tag keeps its contrast when the paper turns dark */
 body.night .gift__tag { color: var(--text); }
+
+/* =========================================================
+   audit fixes · small-screen fit, contrast, cake focus
+   ========================================================= */
+
+/* 280-300 px: the footer is one nav row, so the redundant shelf button steps aside
+   and the pager keeps its count on one line; the ✕ still closes the dialog */
+@media (max-width: 300px) {
+  .gift-dialog__foot .btn--shelf { display: none; }
+  .gift-dialog__foot .btn--next { margin-left: auto; }
+}
+
+/* short portrait phones (360x640 and below): tighten the song rows so page one stays
+   one screen; landscape phones keep their own compact rules above */
+@media (max-width: 680px) and (max-height: 660px) and (orientation: portrait) {
+  .song { padding-block: .34rem; row-gap: .05rem; }
+}
+
+@media (max-width: 300px) {
+  .song { padding-block: .22rem; }
+  .song__title { font-size: .8rem; }
+  .song__note { font-size: .9rem; line-height: 1.05; }
+}
+
+/* stronger paper edges and secondary text when the reader asks for more contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --text-soft: #3E3159;
+    --line: rgba(43, 33, 64, .34);
+  }
+  body.night {
+    --text-soft: #EDE4FF;
+    --line: rgba(244, 238, 255, .42);
+  }
+  .card, .note, .gift-dialog__panel, .certificate, .gate__face, .playbill {
+    border-width: 2px;
+  }
+}

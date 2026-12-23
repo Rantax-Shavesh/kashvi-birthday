@@ -3729,6 +3729,8 @@ initScenePagers();
     say('happy birthday. do not tell the rabbit.');
     if (replayBtn) replayBtn.hidden = false;
     if (nextBtn) nextBtn.hidden = false;
+    // the blow button that held focus just disappeared; hand the keyboard user the next step
+    if (nextBtn && document.activeElement === document.body) nextBtn.focus({ preventScroll: true });
     sfx.sparkle();
     burstConfetti(26);
     emit('end');

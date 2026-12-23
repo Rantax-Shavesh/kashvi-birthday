@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" class="is-gated">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -23,7 +23,10 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="theme-color" content="#F7F1FA" />
   <script>
-    try { if (localStorage.getItem('kashvi-unlocked') !== '1') document.documentElement.classList.add('is-gated'); } catch (e) {}
+    // fail closed: if storage throws, the invitation stays up instead of being skipped
+    try {
+      if (localStorage.getItem('kashvi-unlocked') === '1') document.documentElement.classList.remove('is-gated');
+    } catch (e) {}
   </script>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />

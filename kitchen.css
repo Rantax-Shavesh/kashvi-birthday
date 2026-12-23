@@ -1057,6 +1057,21 @@ body.night .k-drag-ghost {
   .k-medal__label { font-size: 11px; letter-spacing: .02em; }
 }
 
+/* 280-300 px (folded Galaxy Fold, narrow split screen): the three medal cards
+   must be allowed to shrink their labels so the verdict page never widens the
+   dialog body past the viewport */
+@media (max-width: 300px) {
+  .k-medals { gap: .3rem; }
+  .k-medal { padding: 2px 4px; gap: 2px; }
+  .k-medal__art { width: 18px; height: 18px; }
+  .k-medal__label { flex: 1 1 auto; min-width: 0; font-size: 10px; letter-spacing: 0; }
+  .k-verdict { gap: 4px; }
+  .k-verdict__stamp { width: 42px; height: 42px; }
+  .k-dish { font-size: .9rem; }
+  .k-verdict__line { font-size: .95rem; }
+  .k-star { width: 14px; height: 14px; }
+}
+
 @media (min-width: 681px) {
   /* the game is a column, not a sheet of paper stretched to 1280: this keeps
      the 4:1 rooftop at a sane height and the whole kitchen inside the panel */
