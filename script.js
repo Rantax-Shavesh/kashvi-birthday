@@ -2023,9 +2023,14 @@ whenIdle(startAmbientRabbits, { timeout: 3000 });
 
 /* ---------- the tab misses you ---------- */
 (() => {
-  const original = document.title;
+  // the base title depends on the lock state, and the lock can lift long after
+  // this listener is installed (midnight unlock on an open tab), so read the
+  // state instead of caching a string at load
+  const baseTitle = () => document.documentElement.classList.contains('is-soon')
+    ? 'This shelf opens at midnight'
+    : 'Happy 15th, Kashvi';
   document.addEventListener('visibilitychange', () => {
-    document.title = document.hidden ? 'wait, where did you go?' : original;
+    document.title = document.hidden ? 'wait, where did you go?' : baseTitle();
   });
 })();
 
