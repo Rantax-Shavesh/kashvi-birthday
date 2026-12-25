@@ -9,12 +9,14 @@
 
 @media (max-width: 680px) {
   /* mirror the host panel (.gift-dialog__panel in styles.css): keep the notch and home-bar insets */
-  #gift-kitchen .gift-dialog__panel { padding: calc(.85rem + env(safe-area-inset-top)) .85rem calc(.85rem + env(safe-area-inset-bottom)); }
-  #gift-kitchen .gift-dialog__kicker { font-size: .95rem; }
+  #gift-kitchen .gift-dialog__panel { padding: calc(.8rem + env(safe-area-inset-top)) 1rem calc(.8rem + env(safe-area-inset-bottom)); }
+  /* compact chrome (title 1.2rem, kicker .875rem) is deliberate so all six pages fit one screen;
+     the footer pills take the shared .btn font size from styles.css - no override here */
+  #gift-kitchen .gift-dialog__kicker { font-size: .875rem; }
   #gift-kitchen .gift-dialog__title { font-size: 1.2rem; margin: .05rem 0 .45rem; }
   #gift-kitchen .gift-dialog__body { gap: .45rem; }
   #gift-kitchen .gift-dialog__foot { margin-top: .5rem; padding-top: .5rem; gap: .4rem; }
-  #gift-kitchen .gift-dialog__foot .btn { padding: .45rem .75rem; font-size: .76rem; }
+  #gift-kitchen .gift-dialog__foot .btn { padding: .45rem .75rem; }
 }
 
 /* night: the kitchen keeps its own paper. its palette is drawn ink-on-cream
@@ -22,7 +24,7 @@
    into the dark dialog instead of recolouring anything. */
 body.night #gift-kitchen .kitchen {
   background: var(--k-paper);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: inset 0 0 0 1.5px rgba(58, 45, 85, .16), 0 2px 0 rgba(20, 15, 34, .5);
 }
 
@@ -56,8 +58,9 @@ body.night .k-drag-ghost {
   --k-lav: #B9A7E0;
   --k-brass-ink: #8A6420;
   --k-line: rgba(58, 45, 85, .18);
-  --k-ease: cubic-bezier(.2, .7, .3, 1);
-  --k-spring: cubic-bezier(.2, .9, .3, 1.15);
+  --k-pill: var(--r-pill, 999px);
+  --k-ease: var(--ease-out, cubic-bezier(.2, .7, .3, 1));
+  --k-spring: var(--ease-spring, cubic-bezier(.2, .9, .3, 1.15));
 
   position: relative;
   display: flex;
@@ -85,7 +88,7 @@ body.night .k-drag-ghost {
 .k-stage {
   position: relative;
   border: 2px solid var(--k-ink);
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--k-paper);
   box-shadow: inset 0 -5px 0 rgba(58, 45, 85, .05);
@@ -139,7 +142,7 @@ body.night .k-drag-ghost {
 
 .k-rail__bar {
   height: 4px;
-  border-radius: 99px;
+  border-radius: var(--k-pill);
   background: var(--k-line);
   transition: background .25s ease, transform .25s var(--k-spring);
 }
@@ -171,11 +174,11 @@ body.night .k-drag-ghost {
 .k-btn {
   min-height: 44px;
   padding: 0 .9rem;
-  border: 1.8px solid var(--k-ink);
-  border-radius: 999px;
+  border: 2px solid var(--k-ink);
+  border-radius: var(--k-pill);
   background: var(--k-paper-3);
   color: var(--k-ink);
-  font: 800 .8rem/1 var(--font-body, "Nunito", sans-serif);
+  font: 800 .75rem/1 var(--font-body, "Nunito", sans-serif);
   cursor: pointer;
   transition: transform .12s ease, box-shadow .12s ease, background .2s ease, opacity .2s ease;
 }
@@ -193,7 +196,6 @@ body.night .k-drag-ghost {
   gap: .18rem;
   min-width: 44px;
   padding: 0 .7rem 0 .55rem;
-  font-size: .78rem;
 }
 
 .k-btn__chev { font-size: 1.25rem; line-height: .8; margin-top: -.08em; }
@@ -245,7 +247,7 @@ body.night .k-drag-ghost {
   height: 32px;
   padding: 0 0 2px;
   border: 0;
-  border-bottom: 2.5px solid var(--k-line);
+  border-bottom: 2px solid var(--k-line);
   background: transparent;
   color: var(--k-ink-soft);
   font: 800 12px/1 var(--font-body, "Nunito", sans-serif);
@@ -282,7 +284,7 @@ body.night .k-drag-ghost {
 
 .k-tiles[hidden] { display: none; }
 .k-tiles::-webkit-scrollbar { width: 5px; }
-.k-tiles::-webkit-scrollbar-thumb { background: var(--k-line); border-radius: 99px; }
+.k-tiles::-webkit-scrollbar-thumb { background: var(--k-line); border-radius: var(--k-pill); }
 
 .k-tile {
   position: relative;
@@ -341,7 +343,7 @@ body.night .k-drag-ghost {
 .k-method {
   min-height: 44px;
   padding: 2px;
-  border: 1.8px solid var(--k-line);
+  border: 2px solid var(--k-line);
   border-radius: 12px;
   background: var(--k-paper-2);
   color: var(--k-ink);
@@ -375,7 +377,7 @@ body.night .k-drag-ghost {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0 .6rem;
-  border: 1.8px dashed var(--k-ink-soft);
+  border: 2px dashed var(--k-ink-soft);
   border-radius: 12px;
   background: transparent;
   color: var(--k-ink);
@@ -421,7 +423,7 @@ body.night .k-drag-ghost {
   width: 100%;
   padding: 0;
   border: 2px solid var(--k-ink);
-  border-radius: 14px;
+  border-radius: 16px;
   background: linear-gradient(180deg, var(--k-paper-2), var(--k-paper));
   overflow: hidden;
   cursor: pointer;
@@ -526,16 +528,17 @@ body.night .k-drag-ghost {
   align-items: baseline;
   gap: 1px;
   color: var(--k-ink);
-  font: 800 1.28rem/1 var(--font-body, "Nunito", sans-serif);
+  font: 800 1.25rem/1 var(--font-body, "Nunito", sans-serif);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.02em;
 }
 
-.k-dial__readout span { font-size: .82rem; font-weight: 800; opacity: .55; }
+.k-dial__readout span { font-size: .75rem; font-weight: 800; opacity: .55; }
 
+/* the 6 s cook fill scales on the compositor (kitchen.js drives scaleX) instead of animating width */
 .k-cook__meter {
   height: 8px;
-  border-radius: 99px;
+  border-radius: var(--k-pill);
   background: var(--k-line);
   overflow: hidden;
 }
@@ -543,9 +546,11 @@ body.night .k-drag-ghost {
 .k-cook__meter span {
   display: block;
   height: 100%;
-  width: 0;
+  width: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--k-mint-deep), var(--k-brass));
+  transform-origin: left center;
+  transform: scaleX(0);
 }
 
 .k-hold {
@@ -553,10 +558,10 @@ body.night .k-drag-ghost {
   width: 100%;
   padding: 0 1rem;
   border: 2px solid var(--k-ink);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--k-brass);
   color: var(--k-ink);
-  font: 800 .92rem/1 var(--font-body, "Nunito", sans-serif);
+  font: 800 .875rem/1 var(--font-body, "Nunito", sans-serif);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,7 +581,7 @@ body.night .k-drag-ghost {
   font-size: 12px;
   font-weight: 800;
   border: 1.5px solid var(--k-ink);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 2px 6px;
   opacity: .65;
 }
@@ -589,7 +594,7 @@ body.night .k-drag-ghost {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0 .7rem;
-  border: 1.8px dashed var(--k-chilli-deep);
+  border: 2px dashed var(--k-chilli-deep);
   border-radius: 12px;
   background: var(--k-paper-3);
   color: var(--k-chilli-deep);
@@ -657,7 +662,7 @@ body.night .k-drag-ghost {
   min-width: 58px;
   min-height: 52px;
   padding: 2px 6px;
-  border: 1.8px solid var(--k-line);
+  border: 2px solid var(--k-line);
   border-radius: 12px;
   background: var(--k-paper-2);
   color: var(--k-ink);
@@ -718,7 +723,7 @@ body.night .k-drag-ghost {
 .k-dish {
   margin: 0;
   font-family: var(--font-display, Georgia, serif);
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.15;
   letter-spacing: -.01em;
 }
@@ -742,7 +747,7 @@ body.night .k-drag-ghost {
 .k-verdict__line {
   margin: 2px 0 0;
   font-family: var(--font-hand, cursive);
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   line-height: 1;
   /* one step deeper than the chilli identity tone: 4.9:1 on the paper */
   color: #A83D5D;
@@ -758,7 +763,7 @@ body.night .k-drag-ghost {
   gap: 3px;
   padding: 3px 6px;
   border: 1.5px dashed var(--k-line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--k-paper-2);
 }
 
@@ -786,18 +791,20 @@ body.night .k-drag-ghost {
 
 .k-meter__label b { color: var(--k-ink); }
 
-.k-meter__bar { height: 6px; border-radius: 99px; background: var(--k-line); overflow: hidden; }
+.k-meter__bar { height: 6px; border-radius: var(--k-pill); background: var(--k-line); overflow: hidden; }
 
 .k-meter__fill {
   display: block;
   height: 100%;
-  width: var(--v);
+  width: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--k-mint-deep), var(--k-brass));
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
   animation: k-meter .6s var(--k-ease) backwards;
 }
 
-@keyframes k-meter { from { width: 0; } }
+@keyframes k-meter { from { transform: scaleX(0); } }
 
 .k-review {
   display: flex;
@@ -805,7 +812,7 @@ body.night .k-drag-ghost {
   align-items: flex-start;
   padding: 6px 8px;
   border: 1.5px solid var(--k-line);
-  border-radius: 12px 12px 12px 3px;
+  border-radius: 12px 12px 12px 4px;
   background: var(--k-paper-2);
   min-height: 58px;
 }
@@ -815,7 +822,7 @@ body.night .k-drag-ghost {
 .k-review__text {
   margin: 0;
   font-family: var(--font-hand, cursive);
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.15;
   color: var(--k-ink);
 }
@@ -855,14 +862,14 @@ body.night .k-drag-ghost {
 
 .k-secret-card__name {
   font-family: var(--font-display, Georgia, serif);
-  font-size: .95rem;
+  font-size: .875rem;
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.15;
 }
 
 .k-secret-card__lore { font-size: 12px; line-height: 1.2; color: var(--k-ink-soft); }
 
-.k-tip { margin: 0; font-size: 12.5px; font-style: italic; color: var(--k-ink); opacity: .8; }
+.k-tip { margin: 0; font-size: .75rem; font-style: italic; color: var(--k-ink); opacity: .8; }
 
 /* ---------- page 6 · book ---------- */
 .k-book { display: flex; flex-direction: column; gap: 6px; }
@@ -880,7 +887,7 @@ body.night .k-drag-ghost {
   color: var(--k-ink-soft);
 }
 
-.k-book__stats b { color: var(--k-ink); font-size: .82rem; }
+.k-book__stats b { color: var(--k-ink); font-size: .75rem; }
 
 .k-book__list {
   list-style: none;
@@ -921,11 +928,11 @@ body.night .k-drag-ghost {
 .k-book__arrow {
   width: 44px;
   height: 44px;
-  border: 1.8px solid var(--k-ink);
+  border: 2px solid var(--k-ink);
   border-radius: 50%;
   background: var(--k-paper-3);
   color: var(--k-ink);
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -952,7 +959,7 @@ body.night .k-drag-ghost {
   max-width: 100%;
   padding: 2px 8px 2px 3px;
   border: 1.5px solid var(--k-brass);
-  border-radius: 999px;
+  border-radius: var(--k-pill);
   background: rgba(201, 151, 63, .14);
   font-size: 12px;
   font-weight: 800;
@@ -983,7 +990,7 @@ body.night .k-drag-ghost {
   gap: 3px;
   padding: 2px 7px 2px 3px;
   border: 1.5px dashed var(--k-line);
-  border-radius: 999px;
+  border-radius: var(--k-pill);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .03em;
@@ -1012,7 +1019,7 @@ body.night .k-drag-ghost {
 .k-surprise:focus-visible,
 .k-rabbit-cook:focus-visible,
 .k-book__arrow:focus-visible {
-  outline: 2.5px dashed var(--k-brass);
+  outline: 2.5px dashed var(--k-brass-ink);
   outline-offset: 3px;
 }
 
@@ -1067,8 +1074,8 @@ body.night .k-drag-ghost {
   .k-medal__label { flex: 1 1 auto; min-width: 0; font-size: 10px; letter-spacing: 0; }
   .k-verdict { gap: 4px; }
   .k-verdict__stamp { width: 42px; height: 42px; }
-  .k-dish { font-size: .9rem; }
-  .k-verdict__line { font-size: .95rem; }
+  .k-dish { font-size: .875rem; }
+  .k-verdict__line { font-size: .875rem; }
   .k-star { width: 14px; height: 14px; }
 }
 
@@ -1110,10 +1117,10 @@ body.night .k-drag-ghost {
 
   .k-verdict { gap: 4px; }
   .k-verdict__stamp { width: 42px; height: 42px; }
-  .k-dish { font-size: .9rem; }
+  .k-dish { font-size: .875rem; }
   .k-stars { gap: 1px; margin-top: 2px; }
   .k-star { width: 14px; height: 14px; }
-  .k-verdict__line { margin-top: 1px; font-size: .95rem; }
+  .k-verdict__line { margin-top: 1px; font-size: .875rem; }
   .k-medal { padding: 2px 4px; gap: 2px; }
   .k-medal__art { width: 18px; height: 18px; }
   .k-meters { gap: 3px 8px; }
@@ -1121,10 +1128,10 @@ body.night .k-drag-ghost {
   .k-meter__bar { height: 5px; }
   .k-review { min-height: 0; padding: 4px 6px; gap: .35rem; }
   .k-review__face { width: 24px; height: 24px; }
-  .k-review__text { font-size: .85rem; line-height: 1.12; }
+  .k-review__text { font-size: .875rem; line-height: 1.15; }
   .k-secret-card { padding: 4px 6px; gap: .4rem; }
   .k-secret-card__seal { width: 28px; height: 28px; }
-  .k-secret-card__name { font-size: .9rem; }
+  .k-secret-card__name { font-size: .875rem; }
   .k-verdict--secret .k-tip { display: none; }
 }
 
@@ -1208,7 +1215,7 @@ body.night .k-drag-ghost {
   .k-book__arrow { width: 40px; height: 40px; }
   .k-review { min-height: 64px; }
   .k-review__face { width: 34px; height: 34px; }
-  .k-dish { font-size: 1.1rem; }
+  .k-dish { font-size: 1.125rem; }
 }
 
 /* very tall phones (844+): stop stretching every part apart. Each page keeps
@@ -1226,7 +1233,6 @@ body.night .k-drag-ghost {
   .k-tab { height: 38px; }
   .k-tile { height: 84px; }
   .k-tile__art .k-icon { width: 40px; height: 40px; }
-  .k-tile__label { font-size: 13px; }
   .k-method { min-height: 56px; }
   .k-method__icon { width: 30px; height: 30px; }
 
@@ -1238,7 +1244,7 @@ body.night .k-drag-ghost {
   .k-cook__scene { flex: 0 1 auto; }
   .k-cook__art { height: 130px; }
   .k-dial svg { max-height: 175px; }
-  .k-hold { min-height: 60px; font-size: 1.05rem; }
+  .k-hold { min-height: 60px; font-size: 1rem; }
 
   /* plate: a slightly larger plate, the garnish menu right under it */
   .k-plate-page { justify-content: center; gap: 12px; }
@@ -1394,7 +1400,7 @@ body.night .k-drag-ghost {
   .k-page--verdict .k-review { grid-area: review; align-self: stretch; min-height: 0; }
   .k-page--verdict .k-secret-card { grid-area: tip; padding: 3px 6px; gap: .4rem; }
   .k-page--verdict .k-secret-card__seal { width: 26px; height: 26px; }
-  .k-page--verdict .k-secret-card__name { font-size: .88rem; }
+  .k-page--verdict .k-secret-card__name { font-size: .875rem; }
   .k-page--verdict .k-secret-card__lore { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .k-page--verdict .k-tip { grid-area: tip; align-self: end; }
   .k-page--verdict .k-secret-card ~ .k-tip { display: none; }

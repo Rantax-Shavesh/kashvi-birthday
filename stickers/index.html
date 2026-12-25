@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Stickers, wallpapers, chat backgrounds and highlight covers in one lavender system." />
   <meta name="twitter:image" content="https://rantax-shavesh.github.io/lavender-shelf/og-image.png" />
   <meta name="theme-color" content="#F7F1FA" />
+  <meta name="color-scheme" content="light" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
   <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="icon" href="../icon.svg" type="image/svg+xml" />
@@ -26,7 +27,11 @@
   <link rel="preload" as="font" type="font/woff2" href="../fonts/nunito-var-latin.woff2" crossorigin />
   <link rel="stylesheet" href="../fonts/fonts.css" />
   <style>
+    /* mirror of styles.css :root - update both or neither.
+       this page is standalone and intentionally light-only (no night block):
+       color-scheme: light keeps form controls and scrollbars out of OS dark mode. */
     :root {
+      color-scheme: light;
       --bg: #F7F1FA;
       --surface: #FFFDF8;
       --surface-2: #F1E9FB;
@@ -38,6 +43,12 @@
       --font-display: "Fraunces", Georgia, "Times New Roman", serif;
       --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
       --font-hand: "Caveat", "Comic Sans MS", cursive;
+      /* radius scale mirrored from styles.css so this standalone page uses the same steps */
+      --r-xs: 8px;
+      --r-sm: 12px;
+      --r-md: 16px;
+      --r-lg: 20px;
+      --r-pill: 999px;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -111,7 +122,7 @@
       padding: 1rem 1rem 1.05rem;
       background: var(--surface);
       border: 1.5px solid var(--line);
-      border-radius: 20px;
+      border-radius: var(--r-lg);
       box-shadow: 0 4px 0 var(--line);
       transition: transform .18s ease, box-shadow .18s ease;
     }
@@ -123,7 +134,7 @@
       display: grid;
       place-items: center;
       aspect-ratio: 1;
-      border-radius: 14px;
+      border-radius: var(--r-md);
       border: 1.5px dashed var(--line);
       background: conic-gradient(#F1E9FB 25%, #FFFDF8 0 50%, #F1E9FB 0 75%, #FFFDF8 0) 0 0 / 22px 22px;
     }
@@ -138,7 +149,7 @@
       line-height: 1.2;
     }
 
-    .file { margin: -.25rem 0 0; font-size: .68rem; letter-spacing: .04em; color: var(--text-soft); }
+    .file { margin: -.25rem 0 0; font-size: .75rem; letter-spacing: .04em; color: var(--text-soft); }
     .file a {
       display: inline-flex;
       align-items: center;
@@ -161,10 +172,10 @@
       min-height: 44px;
       padding: .5rem .6rem;
       border: 1.5px solid var(--text);
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: var(--surface);
       color: var(--text);
-      font: 800 .74rem/1.2 var(--font-body);
+      font: 800 .75rem/1.2 var(--font-body);
       text-decoration: none;
       cursor: pointer;
       box-shadow: 0 3px 0 var(--text);
@@ -175,7 +186,7 @@
     .btn:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--text); }
     .btn:disabled { opacity: .55; cursor: progress; transform: none; box-shadow: 0 3px 0 var(--text); }
 
-    .btn--primary { background: #7A57B4; color: #fff; }
+    .btn--primary { background: var(--accent); color: #fff; }
 
     .howto {
       display: flex;
@@ -184,7 +195,7 @@
       margin: 1.1rem 0 0;
       padding: .8rem 1rem;
       border: 1.5px dashed var(--line);
-      border-radius: 16px;
+      border-radius: var(--r-md);
       background: rgba(255, 253, 248, .7);
       font-size: .82rem;
       line-height: 1.5;
@@ -222,7 +233,7 @@
       padding: .9rem .9rem 1rem;
       background: var(--surface);
       border: 1.5px solid var(--line);
-      border-radius: 20px;
+      border-radius: var(--r-lg);
       box-shadow: 0 4px 0 var(--line);
     }
 
@@ -231,7 +242,7 @@
       align-items: center;
       justify-content: center;
       padding: .6rem;
-      border-radius: 14px;
+      border-radius: var(--r-md);
       border: 1.5px dashed var(--line);
       background:
         radial-gradient(rgba(43, 33, 64, .12) 1px, transparent 1.3px) 0 0 / 16px 16px,
@@ -246,10 +257,10 @@
       width: auto;
       height: auto;
       display: block;
-      border-radius: 8px;
+      border-radius: var(--r-xs);
       box-shadow: 0 10px 24px -14px rgba(43, 33, 64, .55);
     }
-    .tile__thumb--square img { border-radius: 10px; }
+    .tile__thumb--square img { border-radius: var(--r-sm); }
 
     /* the whatsapp wallpaper preview gets a tiny drawn chat on top of it, so
        the faint mint tile reads as "chat background" at a glance. the PNG and
@@ -259,7 +270,7 @@
       height: 100%;
       aspect-ratio: 432 / 768;
       max-width: 100%;
-      border-radius: 10px;
+      border-radius: var(--r-sm);
       overflow: hidden;
       box-shadow: 0 10px 24px -14px rgba(43, 33, 64, .55);
       container-type: inline-size;
@@ -283,7 +294,7 @@
       gap: .45em;
       padding: 1em .8em 1.2em;
       font-family: var(--font-body);
-      font-size: 11px;
+      font-size: 12px;
       font-size: clamp(9px, 8.5cqw, 15px);
       color: var(--text);
       pointer-events: none;
@@ -318,7 +329,7 @@
     .chat-time b { color: var(--accent); font-weight: 800; }
 
     .tile__name { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.02rem; line-height: 1.2; }
-    .tile__meta { margin: -.2rem 0 0; font-size: .68rem; letter-spacing: .05em; color: var(--text-soft); }
+    .tile__meta { margin: -.2rem 0 0; font-size: .75rem; letter-spacing: .05em; color: var(--text-soft); }
     .tile__cap { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--text-soft); }
     .tile .actions { margin-top: .3rem; }
 
@@ -348,10 +359,10 @@
       min-height: 44px;
       padding: 0 .8rem;
       border: 1.5px solid var(--text);
-      border-radius: 999px;
+      border-radius: var(--r-pill);
       background: var(--surface);
       color: var(--text);
-      font: 800 .66rem/1 var(--font-body);
+      font: 800 .75rem/1 var(--font-body);
       text-decoration: none;
       box-shadow: 0 3px 0 var(--text);
     }

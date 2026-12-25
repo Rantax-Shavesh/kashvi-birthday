@@ -53,6 +53,8 @@
   --r-lg: 20px;
   --r-xl: 24px;
   --r-pill: 999px;
+  --grad-smear: linear-gradient(90deg, #F7C8DC, #C9B2EA 60%, #FFD9C7);
+  --danger: #A63A3A;
   /* layout */
   --container: min(1120px, 100% - 2.5rem);
 }
@@ -70,9 +72,14 @@ body.night {
   --accent-ink: #C9B2EA;
   --on-accent: #1A1230;
   --accent-soft: #3A2A5E;
+  --shadow-2: 0 8px 18px -12px rgba(0, 0, 0, .6);
   --shadow-3: 0 18px 50px -18px rgba(0, 0, 0, .7);
   color-scheme: dark;
 }
+
+/* the highlighter smear behind the hero name stays pastel in night mode;
+   drop its opacity there so the light name text keeps 6+:1 contrast (PA-01) */
+body.night .hero__name::after { opacity: .35; }
 
 /* while the theme flips (script.js adds this for two frames) no transition may
    run: a tween between the two palettes passes through unreadable contrast. */
@@ -128,7 +135,6 @@ main:focus { outline: none; }
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 [hidden] { display: none !important; }
@@ -198,7 +204,7 @@ main:focus { outline: none; }
   padding: .8rem 1.35rem;
   border: 1.5px solid var(--text);
   border-radius: var(--r-pill);
-  font: 800 .92rem/1.2 var(--font-body);
+  font: 800 var(--fs-1)/1.2 var(--font-body);
   cursor: pointer;
   text-decoration: none;
   box-shadow: 0 4px 0 var(--text);
@@ -339,7 +345,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   bottom: .08em;
   height: .3em;
   border-radius: var(--r-pill);
-  background: linear-gradient(90deg, #F7C8DC, #C9B2EA 60%, #FFD9C7);
+  background: var(--grad-smear);
   transform: rotate(-1.5deg);
   z-index: -1;
   opacity: .9;
@@ -348,7 +354,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .hero__sub {
   margin-top: .6rem;
   max-width: 32ch;
-  font-size: .92rem;
+  font-size: var(--fs-1);
   line-height: 1.55;
   color: var(--text-soft);
 }
@@ -375,7 +381,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   padding: .45rem .7rem;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  border-radius: 14px 14px 14px 4px;
+  border-radius: 16px 16px 16px 4px;
   box-shadow: 2px 3px 0 var(--line);
   font-family: var(--font-hand);
   font-size: 1.12rem;
@@ -577,7 +583,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   width: 58px;
   height: 64px;
   border: 1.5px solid #2B2140;
-  border-radius: 7px;
+  border-radius: var(--r-xs);
   background: var(--pink);
   box-shadow: inset 0 -5px 0 rgba(43, 33, 64, .08), inset 0 1px 0 rgba(255, 255, 255, .4), 0 2px 3px -1px rgba(43, 33, 64, .3);
 }
@@ -737,10 +743,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .shelf-bar__fill {
   display: block;
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: linear-gradient(90deg, #F7C8DC, #8C6AC4);
   border-radius: inherit;
-  transition: width var(--dur-3) var(--ease-out);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--dur-3) var(--ease-out);
 }
 
 .gift-grid {
@@ -782,12 +790,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
   z-index: 3;
   padding: .05rem .4rem .1rem;
   font-family: var(--font-hand);
-  font-size: .95rem;
+  font-size: var(--fs-1);
   line-height: 1.1;
   color: var(--text-soft);
   background: color-mix(in srgb, var(--surface) 72%, var(--paper));
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 4px;
   transform: rotate(-5deg);
   box-shadow: 0 1px 0 var(--line);
 }
@@ -837,7 +845,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   height: 58%;
   background-color: var(--paper);
   background-image: var(--pattern, none);
-  border-radius: 3px 3px 7px 7px;
+  border-radius: 4px 4px 8px 8px;
   box-shadow:
     inset 0 -6px 0 rgba(43, 33, 64, .1),
     inset 3px 0 0 rgba(255, 255, 255, .16),
@@ -949,7 +957,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .gift__label {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
   line-height: 1.2;
 }
 
@@ -1181,7 +1189,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .gift-dialog__kicker {
   font-family: var(--font-hand);
-  font-size: 1.18rem;
+  font-size: 1.125rem;
   color: var(--accent);
 }
 
@@ -1269,7 +1277,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 .roast-line {
   background: var(--surface-2);
   border: 1.5px solid var(--line);
-  border-radius: 18px 18px 18px 4px;
+  border-radius: 20px 20px 20px 4px;
   padding: 2rem 1.2rem 1.2rem;
   min-height: clamp(120px, 18vh, 170px);
   display: flex;
@@ -1527,7 +1535,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   color: var(--text-soft);
 }
 
-.coupon__title { font-family: var(--font-display); font-weight: 700; font-size: 1.12rem; line-height: 1.2; }
+.coupon__title { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
 .coupon__fine { font-size: .75rem; color: var(--text-soft); }
 
 /* ---------- open-when notes ---------- */
@@ -1557,7 +1565,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 }
 
 .note__label { font-size: var(--fs-0); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-.note__title { font-family: var(--font-display); font-weight: 700; font-size: 1.14rem; line-height: 1.25; }
+.note__title { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.25; }
 
 .note__seal {
   margin-top: .5rem;
@@ -1701,7 +1709,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   font-size: .9rem;
 }
 
-.todo-form .btn { padding: .55rem .9rem; font-size: .8rem; }
+.todo-form .btn { padding: .55rem .9rem; font-size: var(--fs-0); }
 
 .todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; max-height: 190px; overflow-y: auto; }
 
@@ -1743,7 +1751,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .letter-body h2 { font-size: clamp(2rem, 4vw, 2.7rem); margin: .2rem 0 1.1rem; }
 
-.letter-body p { color: var(--text-soft); line-height: 1.8; margin-bottom: .9rem; font-size: 1.02rem; max-width: 58ch; }
+.letter-body p { color: var(--text-soft); line-height: 1.8; margin-bottom: .9rem; font-size: 1rem; max-width: 58ch; }
 
 .signoff {
   position: relative;
@@ -1952,7 +1960,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   .gift__bow i { width: 19px; height: 15px; }
   .gift__bow::before { left: 14px; }
   .gift__bow::after { right: 14px; }
-  .gift__label { font-size: .92rem; }
+  .gift__label { font-size: var(--fs-1); }
   .gift__tease { font-size: var(--fs-0); }
   .gift--final .gift__tag { display: none; }
   .gift--final { gap: .65rem; }
@@ -1962,7 +1970,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   .signoff { padding-right: 0; }
   .signoff__stamp { position: static; display: inline-block; margin-top: .6rem; }
   .shelf-bar { gap: .6rem; }
-  .shelf-bar__text { font-size: 1.05rem; }
+  .shelf-bar__text { font-size: 1rem; }
 }
 
 /* =========================================================
@@ -1976,6 +1984,9 @@ body:not(.night) .stars i { animation-play-state: paused; }
 [data-shelf="1"] .hero__sub { animation: hero-in .45s .12s var(--ease-out) both; }
 [data-shelf="1"] .hero__late { animation: hero-in .45s .12s var(--ease-out) both; }
 [data-shelf="1"] .mc { animation: hero-in-stage .5s .24s var(--ease-out) both; }
+/* the star lands: drop, contact squash, rebound, settle - then the bubble pops */
+[data-shelf="1"] .mc__rabbit { animation: mc-land .62s .3s var(--e-spring) backwards; }
+[data-shelf="1"] .mc__bubble { animation: bubble-pop .4s .56s var(--e-spring) backwards; }
 [data-shelf="1"] .snap--hero { animation: snap-in .5s .3s var(--ease-spring) both; }
 [data-shelf="1"] .cluster .sticker { animation: sticker-in .35s var(--ease-spring) both; animation-delay: calc(.32s + var(--i, 0) * 60ms); }
 [data-shelf="1"] .cluster .sticker:nth-child(1) { --i: 0; }
@@ -1989,6 +2000,20 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 @keyframes hero-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes hero-in-stage { from { opacity: 0; transform: translateY(10px); } }
+
+@keyframes mc-land {
+  0%   { opacity: 0; transform: translateY(-20px) scale(1.02, .97); }
+  40%  { opacity: 1; transform: translateY(0) scale(1.09, .9); }
+  60%  { transform: translateY(-5px) scale(.98, 1.03); }
+  80%  { transform: translateY(0) scale(1.015, .985); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes bubble-pop {
+  0%   { opacity: 0; transform: scale(.88) rotate(-4deg); }
+  60%  { opacity: 1; transform: scale(1.04) rotate(-1.4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
 
 /* the polaroid keeps its rotation while it lands */
 @keyframes snap-in {
@@ -2014,6 +2039,20 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .gift.is-unwrapping { transform: translateY(-3px) rotate(-2deg); }
 .gift.is-unwrapping .gift__box { animation: unwrap-shake .32s ease; }
+/* the bow gives first, then the lid lifts a hair, just before the dialog */
+.gift.is-unwrapping .gift__bow { animation: bow-untie .28s var(--e-exit) both; }
+.gift.is-unwrapping .gift__lid { animation: lid-nudge .28s var(--e-exit) both; }
+
+@keyframes bow-untie {
+  0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+  55%  { transform: scale(1.14) rotate(-7deg); opacity: 1; }
+  100% { transform: scale(.62) rotate(15deg); opacity: .45; }
+}
+
+@keyframes lid-nudge {
+  0%   { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-5px) rotate(-2deg); }
+}
 
 .gift-dialog[open] .gift-dialog__bar { animation: fade-up .4s backwards; }
 .gift-dialog[open] .gift-dialog__title { animation: fade-up .45s .05s backwards; }
@@ -2080,7 +2119,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   gap: .5rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: .95rem;
+  font-size: var(--fs-1);
 }
 
 .chip-label__hint { font-family: var(--font-hand); font-size: 1rem; font-weight: 500; color: var(--text-soft); }
@@ -2126,7 +2165,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 
 .delhi__item:last-child { border-bottom: 0; }
 
-.delhi__name { flex: 1; font-size: .88rem; font-weight: 700; line-height: 1.25; }
+.delhi__name { flex: 1; font-size: var(--fs-1); font-weight: 700; line-height: 1.25; }
 .delhi__area { display: block; font-size: var(--fs-0); font-weight: 600; color: var(--text-soft); }
 
 /* the stamp: tap the rabbit when you have been */
@@ -2161,7 +2200,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   border-radius: 50%;
   background: #466B37;
   color: #fff;
-  font-size: .55rem;
+  font-size: var(--fs-0);
   font-weight: 900;
   opacity: 0;
   transform: scale(.4);
@@ -2258,10 +2297,12 @@ body:not(.night) .stars i { animation-play-state: paused; }
 #rickroll-fill {
   display: block;
   height: 100%;
-  width: 3%;
+  width: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--pink), var(--accent));
-  transition: width .3s ease;
+  transform-origin: left center;
+  transform: scaleX(.03);
+  transition: transform .3s var(--ease-out);
 }
 
 .rickroll__video { display: flex; flex-direction: column; gap: .7rem; }
@@ -2440,7 +2481,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
 }
 
 .theatre__curtain--l { left: 0; }
-.theatre__curtain--r { right: 0; }
+.theatre__curtain--r { right: 0; transition-duration: 1.18s; transition-delay: 80ms; transition-timing-function: cubic-bezier(.6, 0, .22, 1); }
 
 .theatre__curtain::after {
   content: "";
@@ -2573,7 +2614,7 @@ body:not(.night) .stars i { animation-play-state: paused; }
   bottom: .1em;
   height: .3em;
   border-radius: var(--r-pill);
-  background: linear-gradient(90deg, #F7C8DC, #C9B2EA 60%, #FFD9C7);
+  background: var(--grad-smear);
   transform: rotate(-1.5deg);
   z-index: -1;
 }
@@ -2619,6 +2660,28 @@ body:not(.night) .stars i { animation-play-state: paused; }
   transition: opacity .3s ease;
 }
 
+/* 6 s auto-open cue: a hairline fill that reaches the end as the curtain opens */
+.playbill__track {
+  display: block;
+  width: min(150px, 60%);
+  height: 4px;
+  margin: 9px auto 0;
+  border-radius: var(--r-pill);
+  background: rgba(43, 33, 64, .16);
+  overflow: hidden;
+}
+.playbill__cue {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 6s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .playbill__cue { transition: none; }
+}
+
 .theatre__lights {
   position: absolute;
   left: 50%;
@@ -2637,9 +2700,31 @@ body:not(.night) .stars i { animation-play-state: paused; }
   box-shadow: 0 0 9px 3px rgba(255, 200, 120, .55);
 }
 
+/* the footlights come up one by one as the curtain parts */
+.intro.is-open .theatre__lights i { animation: light-on 420ms var(--e-spring-soft) both; }
+.intro.is-open .theatre__lights i:nth-child(2) { animation-delay: 70ms; }
+.intro.is-open .theatre__lights i:nth-child(3) { animation-delay: 140ms; }
+.intro.is-open .theatre__lights i:nth-child(4) { animation-delay: 210ms; }
+.intro.is-open .theatre__lights i:nth-child(5) { animation-delay: 280ms; }
+.intro.is-open .theatre__lights i:nth-child(6) { animation-delay: 350ms; }
+.intro.is-open .theatre__lights i:nth-child(7) { animation-delay: 420ms; }
+
+@keyframes light-on {
+  0%   { opacity: .25; transform: scale(.55); }
+  55%  { opacity: 1; transform: scale(1.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
 .intro.is-open .theatre__curtain--l { transform: translateX(-100%); }
 .intro.is-open .theatre__curtain--r { transform: translateX(100%); }
-.intro.is-open .playbill { transform: rotate(0deg) scale(1.03); }
+/* the playbill is pulled away once the curtain is moving */
+.intro.is-open .playbill { animation: playbill-exit .6s .5s var(--e-enter) both; pointer-events: none; }
+
+@keyframes playbill-exit {
+  0%   { transform: rotate(-1.6deg) scale(1); opacity: 1; }
+  30%  { transform: rotate(0deg) scale(1.03); opacity: 1; }
+  100% { transform: rotate(-3deg) translateY(-18px) scale(.97); opacity: 0; visibility: hidden; }
+}
 
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 
@@ -2905,7 +2990,7 @@ body.night .bday-ribbon {
   #gift-court .court-stage { flex: 1; }
   #gift-katrina .katrina__stage { flex: 1; }
 
-  .chip { padding: .28rem .55rem; font-size: var(--fs-0); }
+  .chip { padding: .25rem .5rem; font-size: var(--fs-0); }
 
   /* compact everything so a scene fits one screen; every row keeps the same shape */
   .song {
@@ -3129,7 +3214,7 @@ body.night .bday-ribbon {
 @media (hover: hover) {
 .polaroid:hover { transform: rotate(0) translateY(-3px); box-shadow: var(--shadow-3); }
 }
-body.night .polaroid { filter: brightness(.88) saturate(.9); }
+body.night .polaroid { filter: saturate(.95); }
 .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--surface-2); }
 
 /* the photo opens full size */
@@ -3212,7 +3297,7 @@ body.night .polaroid { filter: brightness(.88) saturate(.9); }
 .polaroid figcaption {
   padding-top: .4rem;
   font-family: var(--font-hand);
-  font-size: .95rem;
+  font-size: var(--fs-1);
   line-height: 1.15;
   color: #5B4E75;
 }
@@ -3259,7 +3344,7 @@ body.night .polaroid { filter: brightness(.88) saturate(.9); }
 .snap figcaption {
   padding-top: 4px;
   font-family: var(--font-hand);
-  font-size: .92rem;
+  font-size: var(--fs-1);
   line-height: 1.1;
   color: #5B4E75;
 }
@@ -3396,7 +3481,7 @@ html.is-gated, html.is-gated body { overflow: hidden; }
   inset: 12px -7px -12px 9px;
   background: #EFE3FA;
   border: 1.5px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   transform: rotate(2.6deg);
   transition: opacity .5s ease;
 }
@@ -3415,7 +3500,7 @@ body.night .gate__back { background: #2B2046; }
   padding: 24px 20px 48px;
   background: var(--surface);
   border: 1.5px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   box-shadow: 0 26px 60px -30px rgba(43, 33, 64, .55);
   text-align: center;
   transition: opacity .55s ease, transform .55s var(--ease-out);
@@ -3507,8 +3592,9 @@ body.night .gate__back { background: #2B2046; }
 body.night .gate__input { border-bottom-color: rgba(244, 238, 255, .35); }
 .gate__input::placeholder { color: var(--text-soft); opacity: .8; }
 body.night .gate__input::placeholder { color: var(--text-soft); opacity: .8; }
-.gate__input:focus { outline: none; border-bottom: 2px solid var(--accent); }
-.gate__input[aria-invalid="true"] { border-bottom-color: #C25B5B; }
+.gate__input:focus { border-bottom: 2px solid var(--accent); }
+.gate__input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.gate__input[aria-invalid="true"] { border-bottom-color: var(--danger); }
 
 .gate__submit {
   width: 100%;
@@ -3649,11 +3735,13 @@ body.night .gate__input::placeholder { color: var(--text-soft); opacity: .8; }
 
 @keyframes seal-flash { 50% { opacity: 1; } to { opacity: 0; } }
 
-/* the name is accepted: squash, crack, and the room turns into the theatre */
-.gate.is-accepted .gate__seal { animation: seal-squash .2s var(--ease-out) both; }
+/* the name is accepted: press, hold, release, crack */
+.gate.is-accepted .gate__seal { animation: seal-squash .24s var(--e-enter) both; }
 
 @keyframes seal-squash {
-  55% { transform: scale(1.06, .94); }
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.1, .86); }
+  70%  { transform: scale(1.1, .86); }
   100% { transform: scale(1); }
 }
 
@@ -3661,10 +3749,32 @@ body.night .gate__input::placeholder { color: var(--text-soft); opacity: .8; }
 .gate.is-cracked .gate__card { transform: rotate(.4deg); }
 .gate.is-cracked .gate__face { transform: translateY(-8px) scale(.985); opacity: .18; }
 .gate.is-cracked .gate__back { opacity: 0; }
-.gate.is-cracked .gate__seal-half--l { transform: translate(-15px, 9px) rotate(-16deg); opacity: .85; }
-.gate.is-cracked .gate__seal-half--r { transform: translate(15px, 6px) rotate(13deg); opacity: .85; }
-.gate.is-cracked .gate__seal::before { opacity: 0; }
-.gate.is-cracked .gate__seal-rabbit { opacity: 0; transform: scale(.8); }
+.gate.is-cracked .gate__seal-half--l { transform: translate(-18px, 10px) rotate(-24deg); opacity: .9; }
+.gate.is-cracked .gate__seal-half--r { transform: translate(18px, 8px) rotate(22deg); opacity: .9; }
+.gate.is-cracked .gate__seal::before { animation: seal-ring .34s var(--e-exit) both; }
+@keyframes seal-ring {
+  0%   { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+/* two wax flecks fly off the break */
+.gate.is-cracked .gate__seal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 40% 60% 55% 45%;
+  background: #8A67C2;
+  box-shadow: 9px -3px 0 #6F4CA8, -8px 2px 0 #57388C;
+  animation: seal-shard .5s var(--e-exit) both;
+  z-index: 4;
+}
+@keyframes seal-shard {
+  0%   { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -170%) rotate(60deg) scale(.35); }
+}
+.gate.is-cracked .gate__seal-rabbit { opacity: 0; transform: scale(.6) rotate(-10deg); }
 .gate.is-cracked .gate__foot { opacity: 0; }
 .gate.is-cracked .gate__after { opacity: 1; transform: none; }
 
@@ -4128,12 +4238,21 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar__nose, .ar__huff { transform-origin: center; }
 
 /* ---------- idle acting · weighted, one-shot, never a metronome ---------- */
-.rig[data-rig] .rig__breathe { animation: rig-breathe 2.8s var(--e-ambient) infinite alternate; }
+/* the breath is a long irregular cycle (inhale, hold, exhale, rest), and every
+   character gets its own duration and phase in JS, so no two ever breathe together */
+.rig[data-rig] .rig__breathe { animation: rig-breathe var(--breath-dur, 6.2s) var(--e-ambient) var(--breath-delay, 0s) infinite; }
 .rig.is-hopping .rig__breathe,
-.rig.is-eating .rig__breathe,
-.rig.is-napping .rig__breathe { animation-play-state: paused; }
+.rig.is-eating .rig__breathe { animation-play-state: paused; }
+/* a sleeping rabbit still breathes - slower and deeper, never frozen */
+.rig.is-napping .rig__breathe { animation-duration: calc(var(--breath-dur, 6.2s) * 1.7); }
 
-@keyframes rig-breathe { to { scale: 1.012 .985; } }
+@keyframes rig-breathe {
+  0%        { scale: 1 1; }
+  14%       { scale: 1.01 .985; }
+  24%       { scale: 1.012 .982; }
+  42%       { scale: .998 1.004; }
+  50%, 100% { scale: 1 1; }
+}
 
 .rig.is-blinking .rig__lid { animation: rig-blink 150ms var(--e-move) both; }
 @keyframes rig-blink { 40%, 55% { scale: 1 .08; } }
@@ -4184,6 +4303,22 @@ body.night .reply__count.is-full { color: #F09A9A; }
   100% { rotate: 0deg; translate: 0 0; }
 }
 
+/* a sigh: the breath goes out of the whole body, ears and lids follow it */
+.rig.is-sighing .rig__breathe { animation: rig-sigh 900ms var(--e-ambient) both; }
+@keyframes rig-sigh {
+  0%   { scale: 1 1; }
+  28%  { scale: 1.018 .978; }
+  60%  { scale: .994 1.008; }
+  82%  { scale: 1.002 .999; }
+  100% { scale: 1 1; }
+}
+.rig.is-sighing .rig__ear--l { animation: sigh-ear-l 900ms var(--e-spring-soft) both; }
+.rig.is-sighing .rig__ear--r { animation: sigh-ear-r 900ms var(--e-spring-soft) 30ms both; }
+@keyframes sigh-ear-l { 0% { rotate: 0deg; } 35% { rotate: -5deg; } 70% { rotate: -3deg; } 100% { rotate: 0deg; } }
+@keyframes sigh-ear-r { 0% { rotate: 0deg; } 35% { rotate: 5deg; } 70% { rotate: 3deg; } 100% { rotate: 0deg; } }
+.rig.is-sighing .rig__lid { animation: sigh-lid 900ms var(--e-ambient) both; }
+@keyframes sigh-lid { 0% { scale: 1 1; } 40%, 70% { scale: 1 .55; } 100% { scale: 1 1; } }
+
 /* ---------- hop physics: anticipation, arc, landing, settle ---------- */
 .rig.is-hopping .rig__hop { animation: rig-hop var(--rig-hop) both; }
 .rig.is-hopping .rig__squash { animation: rig-squash var(--rig-hop) both; }
@@ -4197,73 +4332,99 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .rig.is-hopping .rig__prop { animation: prop-lag var(--rig-hop) both; }
 
 @keyframes rig-hop {
-  0%, 18%   { translate: 0 0; animation-timing-function: var(--e-enter); }
-  48%       { translate: 0 calc(var(--rig-hop-h) * -1); animation-timing-function: var(--e-exit); }
-  76%, 100% { translate: 0 0; }
+  0%, 6%    { translate: 0 0; animation-timing-function: var(--e-enter); }
+  20%       { translate: 0 0; animation-timing-function: var(--e-enter); }
+  46%       { translate: 0 calc(var(--rig-hop-h) * -1); animation-timing-function: var(--e-ambient); }
+  54%       { translate: 0 calc(var(--rig-hop-h) * -.97); animation-timing-function: var(--e-exit); }
+  72%, 80%  { translate: 0 0; }
+  100%      { translate: 0 0; }
 }
 
 @keyframes rig-squash {
-  0%   { scale: 1.04 .94; }
-  8%   { scale: 1.1 .86; }
-  18%  { scale: .9 1.12; }
-  48%  { scale: .98 1.02; }
-  76%  { scale: 1.14 .86; }
-  84%  { scale: .96 1.04; }
-  92%  { scale: 1.02 .98; }
+  0%   { scale: 1 1; }
+  6%   { scale: 1.02 .97; }
+  14%  { scale: 1.08 .88; }
+  20%  { scale: 1.1 .86; }
+  26%  { scale: .9 1.12; }
+  40%  { scale: .97 1.04; }
+  46%  { scale: 1.02 .98; }
+  54%  { scale: 1 .99; }
+  66%  { scale: .96 1.06; }
+  72%  { scale: 1.16 .84; }
+  80%  { scale: .95 1.05; }
+  88%  { scale: 1.02 .98; }
   100% { scale: 1 1; }
 }
 
 @keyframes rig-shadow {
-  0%, 18%   { scale: 1 1; opacity: .12; }
-  48%       { scale: .58 .74; opacity: .05; }
-  70%       { scale: .8 .9; opacity: .07; }
-  76%       { scale: 1.12 .9; opacity: .14; }
-  84%       { scale: .96 1.02; opacity: .1; }
-  100%      { scale: 1 1; opacity: .12; }
+  0%, 6%   { scale: 1 1; opacity: .12; }
+  20%      { scale: 1.06 .95; opacity: .13; }
+  46%, 54% { scale: .55 .7; opacity: .04; }
+  66%      { scale: .75 .8; opacity: .06; }
+  72%      { scale: 1.14 .88; opacity: .14; }
+  80%      { scale: .94 1.02; opacity: .1; }
+  100%     { scale: 1 1; opacity: .12; }
 }
 
 @keyframes rig-head-hop {
-  0%, 8%    { rotate: 0deg; }
-  24%       { rotate: -8deg; }
-  48%       { rotate: -2deg; }
-  76%       { rotate: 6deg; }
-  88%       { rotate: -2deg; }
-  100%      { rotate: 0deg; }
+  0%   { rotate: 0deg; }
+  10%  { rotate: 4deg; }
+  20%  { rotate: 6deg; }
+  28%  { rotate: -7deg; }
+  46%  { rotate: -3deg; }
+  54%  { rotate: -2deg; }
+  66%  { rotate: 2deg; }
+  72%  { rotate: 7deg; }
+  82%  { rotate: -2deg; }
+  92%  { rotate: 1deg; }
+  100% { rotate: 0deg; }
 }
 
 @keyframes rig-ear-hop {
-  0%, 8%    { rotate: 0deg; }
-  18%       { rotate: -6deg; }
-  32%       { rotate: 9deg; }
-  46%       { rotate: -5deg; }
-  60%       { rotate: 3deg; }
-  76%       { rotate: -2deg; }
-  86%       { rotate: 8deg; }
-  96%       { rotate: -3deg; }
-  100%      { rotate: 0deg; }
+  0%   { rotate: 0deg; }
+  10%  { rotate: -5deg; }
+  20%  { rotate: -8deg; }
+  30%  { rotate: 10deg; }
+  46%  { rotate: 4deg; }
+  54%  { rotate: 2deg; }
+  68%  { rotate: -9deg; }
+  73%  { rotate: 12deg; }
+  82%  { rotate: -5deg; }
+  92%  { rotate: 2deg; }
+  100% { rotate: 0deg; }
 }
 
 @keyframes rig-body-hop {
-  0%, 12%   { rotate: 0deg; }
-  40%       { rotate: 4deg; }
-  70%       { rotate: 0deg; }
-  84%       { rotate: -2deg; }
-  100%      { rotate: 0deg; }
+  0%   { rotate: 0deg; }
+  14%  { rotate: -3deg; }
+  20%  { rotate: -4deg; }
+  30%  { rotate: 5deg; }
+  46%  { rotate: 3deg; }
+  54%  { rotate: 2deg; }
+  72%  { rotate: -3deg; }
+  82%  { rotate: 1deg; }
+  100% { rotate: 0deg; }
 }
 
 @keyframes rig-arm-hop {
-  0%, 18%   { rotate: 0deg; }
-  48%       { rotate: -14deg; }
-  76%       { rotate: 6deg; }
-  100%      { rotate: 0deg; }
+  0%, 6% { rotate: 0deg; }
+  20%    { rotate: 12deg; }
+  30%    { rotate: -16deg; }
+  46%    { rotate: -10deg; }
+  54%    { rotate: -8deg; }
+  72%    { rotate: 8deg; }
+  84%    { rotate: -3deg; }
+  100%   { rotate: 0deg; }
 }
 
 @keyframes prop-lag {
-  0%, 18% { rotate: 0deg; }
-  30%     { rotate: 8deg; }
-  48%     { rotate: -10deg; }
-  76%     { rotate: 12deg; }
-  86%     { rotate: -4deg; }
+  0%, 20% { rotate: 0deg; }
+  32%     { rotate: 10deg; }
+  48%     { rotate: -12deg; }
+  66%     { rotate: 8deg; }
+  74%     { rotate: 14deg; }
+  84%     { rotate: -5deg; }
+  94%     { rotate: 2deg; }
   100%    { rotate: 0deg; }
 }
 
@@ -4302,76 +4463,95 @@ body.night .reply__count.is-full { color: #F09A9A; }
   100% { opacity: 0; translate: var(--mx, 40px) var(--my, -24px); rotate: 40deg; scale: .5; }
 }
 
-/* ---------- the eating performance · 2.7s of acting, long keyframes ---------- */
-.rig.is-eating .rig__head { animation: eat-head 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__body { animation: eat-body 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__ear--l { animation: eat-ear 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__ear--r { animation: eat-ear 2700ms var(--e-ambient) 40ms both; }
-.rig.is-eating .rig__mouth { animation: eat-mouth 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__lid { animation: eat-lids 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__nose { animation: eat-nose 2700ms var(--e-ambient) both; }
-.rig.is-eating .rig__arm--r { animation: eat-arm 2700ms var(--e-enter) both; }
+/* ---------- the eating performance · 3s of acting, long keyframes ---------- */
+.rig.is-eating .rig__head { animation: eat-head 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__body { animation: eat-body 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__ear--l { animation: eat-ear 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__ear--r { animation: eat-ear 3000ms var(--e-ambient) 40ms both; }
+.rig.is-eating .rig__mouth { animation: eat-mouth 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__lid { animation: eat-lids 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__nose { animation: eat-nose 3000ms var(--e-ambient) both; }
+.rig.is-eating .rig__arm--r { animation: eat-arm 3000ms var(--e-enter) both; }
+.rig.is-eating .rig__tongue { animation: eat-tongue 3000ms var(--e-ambient) both; }
+/* the whole rabbit leans in for each bite - the hop wrapper is free during the act */
+.rig.is-eating .rig__hop { animation: eat-lean 3000ms var(--e-ambient) both; }
+
+@keyframes eat-lean {
+  0%   { translate: 0 0; }
+  10%  { translate: -5px 0; }
+  20%  { translate: -9px 0; }
+  24%  { translate: -5px 0; }
+  55%  { translate: -4px 0; }
+  58%  { translate: -9px 0; }
+  62%  { translate: -4px 0; }
+  82%  { translate: -2px 0; }
+  100% { translate: 0 0; }
+}
 
 @keyframes eat-head {
-  0%    { rotate: 0deg; translate: 0 0; }
-  4%    { rotate: -8deg; translate: 0 -1px; }
-  11%   { rotate: -12deg; translate: 0 2px; }
-  16%   { rotate: -10deg; translate: 0 4px; }
-  20.5% { rotate: -4deg; translate: 0 6px; }
-  23.5% { rotate: -2deg; translate: 0 3px; }
-  40%   { rotate: -1deg; translate: 0 2px; }
-  60%   { rotate: 1deg; translate: 0 2px; }
-  87%   { rotate: 3deg; translate: 0 0; }
-  93%   { rotate: -2deg; translate: 0 -1px; }
-  100%  { rotate: 0deg; translate: 0 0; }
+  0%   { rotate: 0deg; translate: 0 0; }
+  6%   { rotate: -7deg; translate: 0 1px; }
+  12%  { rotate: -12deg; translate: 0 3px; }
+  20%  { rotate: -14deg; translate: 0 6px; }
+  21%  { rotate: -10deg; translate: 0 2px; }
+  24%  { rotate: -7deg; translate: 0 3px; }
+  40%  { rotate: -6deg; translate: 0 2px; }
+  50%  { rotate: -5deg; translate: 0 2px; }
+  58%  { rotate: -8deg; translate: 0 1px; }
+  60%  { rotate: -5deg; }
+  70%  { rotate: -3deg; translate: 0 1px; }
+  82%  { rotate: 2deg; translate: 0 -1px; }
+  90%  { rotate: 4deg; translate: 0 0; }
+  96%  { rotate: 1deg; }
+  100% { rotate: 0deg; translate: 0 0; }
 }
 
 @keyframes eat-body {
-  0%    { rotate: 0deg; scale: 1 1; }
-  6%    { rotate: -4deg; }
-  20.5% { rotate: -4deg; }
-  23.5% { rotate: -2deg; }
-  43%   { rotate: -1deg; }
-  60%   { rotate: 1deg; }
-  87%   { rotate: -1deg; scale: 1 1.04; }
-  90%   { rotate: 0deg; scale: 1 .98; }
-  94%   { rotate: 0deg; scale: 1 1; }
-  100%  { rotate: 0deg; scale: 1 1; }
+  0%   { rotate: 0deg; scale: 1 1; }
+  8%   { rotate: -3deg; }
+  20%  { rotate: -4deg; }
+  24%  { rotate: -2deg; }
+  45%  { rotate: -1deg; }
+  60%  { rotate: 0deg; }
+  82%  { rotate: 2deg; scale: 1 1.03; }
+  88%  { rotate: 1deg; scale: 1 .985; }
+  93%  { rotate: 0deg; scale: 1 1.012; }
+  100% { rotate: 0deg; scale: 1 1; }
 }
 
 @keyframes eat-ear {
-  0%    { rotate: 0deg; }
-  4%    { rotate: -8deg; }
-  10%   { rotate: -2deg; }
-  16%   { rotate: 4deg; }
-  20.5% { rotate: 8deg; }
-  23.5% { rotate: 0deg; }
-  28%   { rotate: 4deg; }
-  33%   { rotate: -2deg; }
-  40%   { rotate: 3deg; }
-  47%   { rotate: -1deg; }
-  55%   { rotate: 3deg; }
-  62%   { rotate: -2deg; }
-  70%   { rotate: 2deg; }
-  78%   { rotate: -1deg; }
-  87%   { rotate: -4deg; }
-  93%   { rotate: 6deg; }
-  97%   { rotate: -2deg; }
-  100%  { rotate: 0deg; }
+  0%   { rotate: 0deg; }
+  8%   { rotate: -6deg; }
+  14%  { rotate: -2deg; }
+  20%  { rotate: -8deg; }
+  23%  { rotate: 6deg; }
+  30%  { rotate: 2deg; }
+  40%  { rotate: -2deg; }
+  50%  { rotate: 1deg; }
+  58%  { rotate: -8deg; }
+  61%  { rotate: 7deg; }
+  70%  { rotate: 2deg; }
+  82%  { rotate: 8deg; }
+  90%  { rotate: 4deg; }
+  96%  { rotate: -1deg; }
+  100% { rotate: 0deg; }
 }
 
 @keyframes eat-mouth {
-  0%, 11%   { scale: 1 1; }
-  16%       { scale: 1.2 1.3; }
-  20.5%, 100% { scale: 1 1; }
+  0%, 10% { scale: 1 1; }
+  16%     { scale: 1.2 1.35; }
+  20%     { scale: 1.15 1.2; }
+  21%, 100% { scale: 1 1; }
 }
 
 @keyframes eat-lids {
-  0%, 43%   { scale: 1 1; }
-  50%, 62%  { scale: 1 .5; }
-  87%       { scale: 1 1; }
-  91%       { scale: 1 .1; }
-  95%, 100% { scale: 1 1; }
+  0%, 40%   { scale: 1 1; }
+  46%, 58%  { scale: 1 .55; }
+  60%       { scale: 1 .8; }
+  70%       { scale: 1 .7; }
+  82%       { scale: 1 1; }
+  90%       { scale: 1 .45; }
+  97%, 100% { scale: 1 1; }
 }
 
 @keyframes eat-nose {
@@ -4381,29 +4561,42 @@ body.night .reply__count.is-full { color: #F09A9A; }
   5.5%  { scale: 1.25 .85; }
   7%    { scale: 1 1; }
   8.5%  { scale: 1.25 .85; }
-  10%, 100% { scale: 1 1; }
+  10%, 30% { scale: 1 1; }
+  33%   { scale: 1.22 .86; }
+  36%   { scale: 1 1; }
+  45%   { scale: 1.2 .88; }
+  48%   { scale: 1 1; }
+  63%   { scale: 1.22 .86; }
+  66%   { scale: 1 1; }
+  85%   { scale: 1.24 .84; }
+  87%   { scale: 1 1; }
+  92%   { scale: 1.2 .88; }
+  94%, 100% { scale: 1 1; }
 }
 
 @keyframes eat-arm {
-  0%    { rotate: 0deg; }
-  8%    { rotate: -16deg; }
-  20.5% { rotate: -16deg; }
-  24%   { rotate: 0deg; }
-  100%  { rotate: 0deg; }
+  0%   { rotate: 0deg; }
+  6%   { rotate: -10deg; }
+  10%  { rotate: -14deg; }
+  20%  { rotate: -16deg; }
+  24%  { rotate: 0deg; }
+  100% { rotate: 0deg; }
+}
+
+/* the tongue is free during the act: one lick at the swallow */
+@keyframes eat-tongue {
+  0%, 84%   { opacity: 0; scale: 1 .3; }
+  88%       { opacity: .95; scale: 1 .5; }
+  91%       { opacity: .95; scale: 1 1; }
+  94%, 100% { opacity: 0; scale: 1 .3; }
 }
 
 /* jaw + cheeks: the only owners while a bite or a chew runs */
-.rig.is-mouth-open .rig__jaw { animation: jaw-open 260ms var(--e-enter) both; }
+.rig.is-mouth-open .rig__jaw { animation: jaw-open 300ms var(--e-enter) both; }
 @keyframes jaw-open {
   0%   { translate: 0 0; scale: 1 1; }
   70%  { translate: 0 5px; scale: 1 1.08; }
   100% { translate: 0 5px; scale: 1 1.08; }
-}
-
-.rig.is-biting .rig__jaw { animation: bite-jaw 90ms var(--e-exit) both; }
-@keyframes bite-jaw {
-  0%   { translate: 0 5px; scale: 1 1.08; }
-  55%, 100% { translate: 0 0; scale: 1 .92; }
 }
 
 .rig.is-chewing-1 { --chew: 4px; --chew-dur: 180ms; --chew-n: 3; --cheek-dur: 90ms; --cheek-n: 6; }
@@ -4427,6 +4620,30 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .rig.is-chewing-2 .rig__face,
 .rig.is-chewing-3 .rig__face { animation: chew-nod var(--chew-dur) var(--chew-n) var(--e-ambient) alternate; }
 @keyframes chew-nod { 50% { rotate: 1.5deg; } }
+
+/* the bite is declared after the chews so it always owns the jaw when both are on */
+.rig.is-biting .rig__jaw { animation: bite-jaw 90ms var(--e-exit) both; }
+@keyframes bite-jaw {
+  0%   { translate: 0 5px; scale: 1 1.08; }
+  55%, 100% { translate: 0 0; scale: 1 .92; }
+}
+
+/* the swallow: one gulp through the jaw, then the cream is gone */
+.rig.is-swallowing .rig__jaw { animation: swallow-jaw 260ms var(--e-enter) both; }
+@keyframes swallow-jaw {
+  0%   { translate: 0 2px; scale: 1 1.04; }
+  55%  { translate: 0 0; scale: 1 .94; }
+  100% { translate: 0 0; scale: 1 1; }
+}
+
+/* the satisfied beat: happy lids, a cheek puff and a head settle */
+.rig.is-satisfied .rig__lid { animation: satisfied-lids 400ms var(--e-ambient) both; }
+@keyframes satisfied-lids { 0% { scale: 1 1; } 35%, 75% { scale: 1 .45; } 100% { scale: 1 1; } }
+.rig.is-satisfied .rig__cheek--l,
+.rig.is-satisfied .rig__cheek--r { animation: satisfied-cheek 400ms var(--e-spring-soft) both; }
+@keyframes satisfied-cheek { 50% { scale: 1.2 1.05; } }
+.rig.is-satisfied .rig__head { animation: satisfied-head 400ms var(--e-spring-soft) both; }
+@keyframes satisfied-head { 0% { rotate: 4deg; } 45% { rotate: -2deg; } 100% { rotate: 0deg; } }
 
 /* cream smudge rides the mouth, then fades at the swallow */
 .rig__cream {
@@ -4495,7 +4712,7 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar--flip .ar__svg { scale: -1 1; }
 .ar__hop {
   transform-origin: 50% 100%;
-  animation: ar-breathe 2.8s var(--e-ambient) infinite alternate;
+  animation: ar-breathe var(--breath-dur, 6s) var(--e-ambient) var(--breath-delay, 0s) infinite;
 }
 .ar__body { fill: var(--surface); stroke: currentColor; stroke-width: 1.6; }
 .ar__ear { fill: var(--surface); stroke: currentColor; stroke-width: 1.6; }
@@ -4510,7 +4727,13 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .prop--hat { fill: var(--pink); }
 
 /* ---------- idle + hop ---------- */
-@keyframes ar-breathe { to { scale: 1.015 .985; } }
+@keyframes ar-breathe {
+  0%        { scale: 1 1; }
+  16%       { scale: 1.012 .984; }
+  26%       { scale: 1.014 .982; }
+  44%       { scale: .998 1.004; }
+  54%, 100% { scale: 1 1; }
+}
 @keyframes ar-blink { 40%, 60% { scale: 1 .08; } }
 @keyframes ar-ear { 30% { rotate: -14deg; } 65% { rotate: 5deg; } }
 @keyframes ar-nose { 50% { scale: 1.25 .8; } }
@@ -4522,23 +4745,41 @@ body.night .reply__count.is-full { color: #F09A9A; }
 .ar.is-hopping { animation: ar-travel var(--hop-dur, 620ms) both; }
 @keyframes ar-travel {
   0%        { translate: 0 0; animation-timing-function: var(--e-enter); }
-  76%, 100% { translate: var(--hop-dx, 0px) 0; }
+  74%, 100% { translate: var(--hop-dx, 0px) 0; }
 }
 .ar.is-hopping .ar__hop { animation: ar-hop var(--hop-dur, 620ms) both; }
 @keyframes ar-hop {
-  0%, 22%   { translate: 0 0; animation-timing-function: var(--e-enter); }
-  48%       { translate: 0 calc(var(--hop-up, 22px) * -1); animation-timing-function: var(--e-exit); }
-  76%, 100% { translate: 0 0; }
+  0%, 8%    { translate: 0 0; animation-timing-function: var(--e-enter); }
+  24%       { translate: 0 0; animation-timing-function: var(--e-enter); }
+  48%       { translate: 0 calc(var(--hop-up, 22px) * -1); animation-timing-function: var(--e-ambient); }
+  56%       { translate: 0 calc(var(--hop-up, 22px) * -.95); animation-timing-function: var(--e-exit); }
+  74%, 84%  { translate: 0 0; }
+  100%      { translate: 0 0; }
 }
 .ar.is-hopping .ar__squash { animation: ar-squash var(--hop-dur, 620ms) both; }
 @keyframes ar-squash {
   0%   { scale: 1 1; }
-  14%  { scale: 1.08 .88; }
-  26%  { scale: .92 1.1; }
-  48%  { scale: .98 1.02; }
-  76%  { scale: 1.12 .86; }
-  88%  { scale: .97 1.03; }
+  12%  { scale: 1.06 .9; }
+  24%  { scale: 1.1 .86; }
+  30%  { scale: .92 1.1; }
+  46%  { scale: .99 1.01; }
+  56%  { scale: 1 .99; }
+  68%  { scale: .97 1.04; }
+  74%  { scale: 1.12 .86; }
+  84%  { scale: .96 1.04; }
   100% { scale: 1 1; }
+}
+/* the ears trail the arc: down on launch, float at the apex, up on the fall */
+.ar.is-hopping .ar__ear--l { animation: ar-ear-trail var(--hop-dur, 620ms) both; }
+.ar.is-hopping .ar__ear--r { animation: ar-ear-trail var(--hop-dur, 620ms) 30ms both; }
+@keyframes ar-ear-trail {
+  0%, 24% { rotate: 0deg; }
+  40%     { rotate: 9deg; }
+  56%     { rotate: 4deg; }
+  70%     { rotate: -8deg; }
+  76%     { rotate: 10deg; }
+  88%     { rotate: -3deg; }
+  100%    { rotate: 0deg; }
 }
 .ar.is-hopping::after { animation: ar-shadow var(--hop-dur, 620ms) both; }
 @keyframes ar-shadow {
@@ -4680,6 +4921,12 @@ body.night .reply__count.is-full { color: #F09A9A; }
 /* ---------- pause: dialogs, hidden tabs, intro, gate ---------- */
 .rig.is-paused *,
 .ar.is-paused * { animation-play-state: paused !important; }
+
+/* offscreen loops (final gift glow, cake flame, peek tag sway) rest while out of view (M-06) */
+.gift--final.is-paused,
+.gift--final.is-paused *,
+.cake.is-paused *,
+.peek.is-paused * { animation-play-state: paused !important; }
 
 /* ---------- reduced motion: every state has a static pose ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -5153,4 +5400,30 @@ body.night .gift__tag { color: var(--text); }
   .card, .note, .gift-dialog__panel, .certificate, .gate__face, .playbill {
     border-width: 2px;
   }
+}
+
+/* N marked: rides at the right end of each list page's skip row (adds no height) */
+.delhi__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem .5rem;
+}
+.delhi__marked {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .28em;
+  margin: 0 0 0 auto;
+  font-size: var(--fs-0);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.delhi__marked b { font-weight: 800; color: var(--text); }
+/* tiny phones: the tick + number carries the meaning on its own */
+@media (max-width: 320px) {
+  .delhi__foot { column-gap: .25rem; }
+  .delhi__marked-w { display: none; }
+  .delhi__marked b::before { content: "\2713"; margin-right: .22em; font-size: .9em; }
 }

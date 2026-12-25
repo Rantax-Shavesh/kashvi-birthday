@@ -650,6 +650,17 @@ const openingNight = (() => {
 
     if (focus) startBtn?.focus();
     autoTimer = window.setTimeout(openCurtain, 6000);
+    const cue = document.getElementById('playbill-cue');
+    if (cue) {
+      // fill from the next frame: a width set before the browser's first style change
+      // event skips the transition, which left the cue already full on arrival
+      cue.style.width = '0%';
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (!done && !opened) cue.style.width = '100%';
+        });
+      });
+    }
   };
 
   if (!gated) start();
@@ -903,6 +914,9 @@ function burstFromCard(card, count = 12, rect = null) {
     if (drawerBuilt || !drawer) return;
     drawerBuilt = true;
     drawer.hidden = false;
+    const shelfNote = document.getElementById('shelf-note');
+    if (shelfNote) shelfNote.textContent = 'the drawer is open below ↓';
+    announce("the drawer is open below — your kit, photos and next year's note are down there.");
 
     const moveKit = () => {
       const tools = $('#drawer-tools');
@@ -993,7 +1007,7 @@ function burstFromCard(card, count = 12, rect = null) {
       : regularCount >= total
         ? 'nine open - the last gift is unlocked'
         : `${count} of ${allGifts} gifts open`;
-    fill.style.width = `${(count / allGifts) * 100}%`;
+    fill.style.transform = `scaleX(${count / allGifts})`;
     gifts.forEach(g => {
       const isOpened = opened.has(g.dataset.gift);
       g.classList.toggle('is-opened', isOpened);
@@ -1005,7 +1019,7 @@ function burstFromCard(card, count = 12, rect = null) {
     finalGift.setAttribute('aria-disabled', String(!unlocked));
     finalGift.classList.toggle('is-locked', !unlocked);
     finalGift.classList.toggle('is-unlocked', unlocked);
-    finalHint.textContent = unlocked ? 'unlocked. open it.' : `unlocks when the rest are open · ${total - regularCount} to go`;
+    finalHint.textContent = unlocked ? 'read it again.' : `unlocks when the rest are open · ${total - regularCount} to go`;
     if (finalRing) finalRing.style.setProperty('--pct', String(Math.round((regularCount / total) * 100)));
     if (finalRingText) finalRingText.dataset.count = `${regularCount}/${total}`;
     if (unlocked) buildDrawer();
@@ -1334,13 +1348,20 @@ const ambient = (() => {
   const rig = $('.rabbit.rig');
   if (!rig || ambient.rm.matches) return;
 
-  const weights = [['hop', 15], ['look', 24], ['ear', 17], ['nose', 13], ['blink', 19], ['shift', 8], ['nap', 4], ['play', 6], ['rest', 11]];
+  // every character breathes on its own clock, out of phase with the others
+  rig.style.setProperty('--breath-dur', rand(5.6, 7.4).toFixed(2) + 's');
+  rig.style.setProperty('--breath-delay', (-rand(0, 6)).toFixed(2) + 's');
+
+  const weights = [['hop', 12], ['look', 22], ['ear', 16], ['nose', 12], ['blink', 18], ['shift', 10], ['nap', 4], ['play', 5], ['sigh', 4], ['rest', 10]];
   const timers = new Set();
   let nextAt = performance.now() + rand(500, 1400);
   let busyUntil = 0;
   let last = [];
   let hops = 0;
   let lastInput = performance.now();
+  let pointerX = 0;
+  let pointerAt = 0;
+  let lastLookAt = 0;
   let napCooldown = 0;
   let playCooldown = 0;
 
@@ -1373,18 +1394,46 @@ const ambient = (() => {
     let busy = 0;
     if (action === 'hop') {
       hops++;
+      const hopDur = Math.round(rand(700, 820));
+      const doubleHop = Math.random() < .2;
       rig.classList.remove('is-hopping');
+      rig.style.setProperty('--rig-hop-h', rand(22, 34).toFixed(0) + 'px');
+      rig.style.setProperty('--rig-hop', hopDur + 'ms');
       void rig.offsetWidth;
       rig.classList.add('is-hopping');
       sfx.hop();
-      busy = 760;
-      later(() => rig.classList.remove('is-hopping'), 760);
+      busy = hopDur + (doubleHop ? 640 : 0);
+      later(() => rig.classList.remove('is-hopping'), hopDur + 20);
+      // a lighter second hop after the landing, like a real rabbit
+      if (doubleHop) later(() => {
+        rig.classList.remove('is-hopping');
+        rig.style.setProperty('--rig-hop-h', rand(10, 16).toFixed(0) + 'px');
+        rig.style.setProperty('--rig-hop', '520ms');
+        void rig.offsetWidth;
+        rig.classList.add('is-hopping');
+        sfx.hop();
+        later(() => rig.classList.remove('is-hopping'), 540);
+      }, hopDur + 120);
+      // a matching blink after the landing, not on top of it
+      if (Math.random() < .45) later(() => oneShot('is-blinking', 180), 640);
       if (hops >= 6) { busy = 6000; later(() => { hops = 0; }, 6000); }
     } else if (action === 'look') {
-      rig.style.setProperty('--look-x', rand(-8, 8).toFixed(1) + 'deg');
+      let aim = rand(-8, 8);
+      // if she just moved the pointer, look at it once in a while - eyes lead, head follows
+      if (now - pointerAt < 5000 && now - lastLookAt > 9000) {
+        const rect = rig.getBoundingClientRect();
+        if (rect.width) {
+          aim = Math.max(-10, Math.min(10, (pointerX - (rect.left + rect.width / 2)) / 12));
+          lastLookAt = now;
+        }
+      }
+      rig.style.setProperty('--look-x', aim.toFixed(1) + 'deg');
       rig.style.setProperty('--look-dur', rand(420, 900).toFixed(0) + 'ms');
       oneShot('is-looking', 900);
       busy = 900;
+      // follow-through: the far ear lags the turn, then a settle blink
+      if (Math.random() < .6) later(() => oneShot(aim < 0 ? 'is-ear-both' : 'is-ear', 260), 160);
+      if (Math.random() < .25) later(() => oneShot('is-blinking', 170), 460);
     } else if (action === 'ear') {
       oneShot('is-ear', 300);
       busy = 300;
@@ -1392,6 +1441,7 @@ const ambient = (() => {
     } else if (action === 'nose') {
       oneShot('is-nose', 300);
       busy = 300;
+      if (Math.random() < .3) later(() => oneShot('is-looking', 320), 180);
     } else if (action === 'blink') {
       oneShot('is-blinking', 180);
       busy = 180;
@@ -1400,6 +1450,10 @@ const ambient = (() => {
       rig.style.setProperty('--shift', rand(-1.4, 1.4).toFixed(1) + 'deg');
       oneShot('is-shifting', 720);
       busy = 720;
+      later(() => oneShot('is-ear', 240), 120);
+    } else if (action === 'sigh') {
+      oneShot('is-sighing', 920);
+      busy = 920;
     } else if (action === 'nap') {
       napCooldown = now + 25000;
       rig.classList.add('is-napping');
@@ -1423,7 +1477,19 @@ const ambient = (() => {
   if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { active = entry.isIntersecting; }, { rootMargin: '80px' }).observe(hero);
   }
-  document.addEventListener('pointerdown', () => { lastInput = performance.now(); }, { passive: true });
+
+  /* offscreen loops (final gift glow, cake flame, peek tag sway) rest while out of view (M-06) */
+  if ('IntersectionObserver' in window) {
+    const loops = $$('.gift--final, .cake, .peek');
+    if (loops.length) {
+      const loopIo = new IntersectionObserver(entries => {
+        for (const entry of entries) entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+      }, { rootMargin: '120px' });
+      loops.forEach(el => loopIo.observe(el));
+    }
+  }
+  document.addEventListener('pointerdown', event => { lastInput = performance.now(); pointerX = event.clientX; pointerAt = lastInput; }, { passive: true });
+  document.addEventListener('pointermove', event => { pointerX = event.clientX; pointerAt = performance.now(); }, { passive: true });
 
   ambient.add({
     get active() { return active; },
@@ -1431,7 +1497,7 @@ const ambient = (() => {
     pause() {
       timers.forEach(window.clearTimeout);
       timers.clear();
-      rig.classList.remove('is-hopping', 'is-napping', 'is-playing', 'is-looking', 'is-ear', 'is-ear-both', 'is-nose', 'is-blinking', 'is-shifting');
+      rig.classList.remove('is-hopping', 'is-napping', 'is-playing', 'is-looking', 'is-ear', 'is-ear-both', 'is-nose', 'is-blinking', 'is-shifting', 'is-sighing');
       busyUntil = 0;
     },
     resume() { nextAt = performance.now() + rand(300, 1200); },
@@ -1512,6 +1578,8 @@ const startAmbientRabbits = () => {
     el.className = 'ar is-curious';
     el.dataset.persona = data.persona;
     el.style.setProperty('--ar-size', rand(data.size[0], data.size[1]).toFixed(0) + 'px');
+    el.style.setProperty('--breath-dur', rand(5.2, 7.2).toFixed(2) + 's');
+    el.style.setProperty('--breath-delay', (-rand(0, 6)).toFixed(2) + 's');
     el.innerHTML = ART;
     const svg = el.querySelector('.ar__svg');
     if (svg && PROP_ART[data.prop]) svg.insertAdjacentHTML('beforeend', PROP_ART[data.prop]);
@@ -1965,7 +2033,12 @@ const ROASTS = [
     line.classList.add('pop');
 
     const face = $('.rabbit-face');
-    if (face) applyMood(face, pick(MOODS));
+    if (face) {
+      const mood = roast.sweet ? MOODS.find(m => m.name === 'touched')
+        : roast.birthday ? MOODS.find(m => m.name === 'smug')
+        : pick(MOODS);
+      applyMood(face, mood);
+    }
     const stage = line.closest('.roast-stage');
     if (stage) {
       stage.classList.remove('shake');
@@ -3409,6 +3482,8 @@ const SONGS = [
         else been.add(place.id);
         toggle.setAttribute('aria-pressed', String(been.has(place.id)));
         save();
+        updateMarked();
+        announce(`${been.size} marked`);
         sfx.pop();
       });
 
@@ -3477,18 +3552,26 @@ const SONGS = [
     });
   };
 
-  const skip = $('#delhi-skip');
-  if (skip) {
-    skip.addEventListener('click', () => {
+  for (const skipBtn of $$('.delhi__skip')) {
+    skipBtn.addEventListener('click', () => {
       document.getElementById('gift-delhi')?.dispatchEvent(new CustomEvent('scene', { detail: { name: 'vibes' } }));
       sfx.blip();
     });
   }
 
+  const markedEls = $$('.delhi__marked');
+  const updateMarked = () => {
+    // one count at the end of every list page's skip row; the active scene shows its own
+    for (const el of markedEls) {
+      el.innerHTML = `<b>${been.size}</b><span class="delhi__marked-w"> marked</span>`;
+    }
+  };
+
   btn.addEventListener('click', () => { renderResult(); sfx.sparkle(); });
 
   renderList();
   renderVibes();
+  updateMarked();
 })();
 
 /* ---------- the actual last thing ---------- */
@@ -3511,13 +3594,13 @@ const SONGS = [
     loading.hidden = false;
     video.hidden = true;
     progress.textContent = 'locating your final gift… 3%';
-    fill.style.width = '3%';
+    fill.style.transform = 'scaleX(.03)';
 
     timers.forEach(window.clearTimeout);
     timers = steps.map((value, index) => window.setTimeout(() => {
       if (!dialog.open) return;
       progress.textContent = value < 100 ? `locating your final gift… ${value}%` : 'downloading 1 (one) song… 100%';
-      fill.style.width = value + '%';
+      fill.style.transform = 'scaleX(' + value / 100 + ')';
       if (value === 100) {
         timers.push(window.setTimeout(() => {
           if (!dialog.open) return;
@@ -3760,7 +3843,7 @@ initScenePagers();
     ['no.', "i said don't."],
     ['i said don\'t.', 'why are you like this.'],
     ['you are not going to stop.', 'are you.'],
-    ['okay. FINE.', 'open it.'],
+    ['okay. FINE.', 'you opened it. rude.'],
   ];
 
   let count = 0;
@@ -3873,6 +3956,9 @@ initScenePagers();
 
   const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const layers = $$('.cake__layer', cake);
+  // this rabbit breathes on its own clock too
+  rabbit.style.setProperty('--breath-dur', rand(5.8, 7).toFixed(2) + 's');
+  rabbit.style.setProperty('--breath-delay', (-rand(0, 6)).toFixed(2) + 's');
   let state = 'idle';
   let blows = 0;
   let layer = 0;
@@ -3958,34 +4044,37 @@ initScenePagers();
 
     rabbit.classList.add('is-eating');
     emit('eat');
-    later(() => rabbit.classList.add('is-mouth-open'), 300);
+    // one continuous performance: approach, two bites, three chews, a swallow,
+    // a satisfied beat, then the exit hop. Matches the 3000 ms eat-* tracks.
+    later(() => rabbit.classList.add('is-mouth-open'), 320);
     later(() => {
       rabbit.classList.remove('is-mouth-open');
       rabbit.classList.add('is-biting');
       bite();
-    }, 560);
-    later(() => { rabbit.classList.remove('is-biting'); chew(1, 540); }, 630);
-    later(() => chew(2, 660), 1170);
-    later(() => { chew(3, 520); bite(); }, 1830);
+    }, 620);
+    later(() => { rabbit.classList.remove('is-biting'); chew(1, 480); }, 720);
+    later(() => chew(2, 560), 1200);
+    later(() => { rabbit.classList.remove('is-chewing-2'); rabbit.classList.add('is-biting'); bite(); }, 1760);
+    later(() => { rabbit.classList.remove('is-biting'); chew(3, 600); }, 1850);
     later(() => {
       rabbit.classList.remove('is-chewing-3');
       rabbit.classList.add('is-swallowing');
+      rabbit.classList.remove('has-cream');
       sfx.gulp();
-    }, 2350);
-    later(() => { rabbit.classList.add('is-satisfied'); sfx.sparkle(); }, 2500);
-    later(() => rabbit.classList.remove('is-swallowing', 'is-satisfied', 'has-cream'), 2700);
+    }, 2450);
+    later(() => { rabbit.classList.add('is-satisfied'); sfx.sparkle(); }, 2700);
     later(() => {
-      rabbit.classList.remove('is-eating');
+      rabbit.classList.remove('is-eating', 'is-swallowing', 'is-satisfied');
       rabbit.classList.add('is-hopping');
       sfx.hop();
-    }, 2700);
+    }, 3000);
     later(() => {
       rabbit.classList.remove('is-hopping');
       rabbit.classList.add('is-landing');
       sfx.stamp();
-    }, 3420);
-    later(() => rabbit.classList.remove('is-landing'), 3620);
-    later(finish, 3800);
+    }, 3720);
+    later(() => rabbit.classList.remove('is-landing'), 3920);
+    later(finish, 3920);
   };
 
   const wish = () => {

@@ -150,6 +150,7 @@
         <p class="playbill__sub">ten gifts · one shelf · one very unserious rabbit</p>
         <button id="intro-start" class="playbill__open" type="button">open the show</button>
         <p class="playbill__auto">or wait - it opens itself</p>
+        <span class="playbill__track" aria-hidden="true"><span class="playbill__cue" id="playbill-cue"></span></span>
       </div>
 
       <div class="theatre__lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -673,7 +674,7 @@
         </button>
       </div>
 
-      <p class="micro shelf-note">your progress is saved on this device, so you can come back at 2 AM and continue.</p>
+      <p class="micro shelf-note" id="shelf-note">your progress is saved on this device, so you can come back at 2 AM and continue.</p>
     </section>
 
     <div class="rabbit-zone" data-rabbit-zone aria-hidden="true"></div>
@@ -1108,19 +1109,34 @@
           <div class="scene">
             <p class="card__hint">Mark where you've been. Then tell me what you like.</p>
             <ul class="delhi__list" data-take="6"></ul>
-            <button id="delhi-skip" class="btn btn--ghost btn--tiny" type="button">skip the list · just recommend <span aria-hidden="true">→</span></button>
+            <div class="delhi__foot">
+              <button id="delhi-skip" class="delhi__skip btn btn--ghost btn--tiny" type="button">skip the list · just recommend <span aria-hidden="true">→</span></button>
+              <p class="delhi__marked micro"><b>0</b><span class="delhi__marked-w"> marked</span></p>
+            </div>
           </div>
 
           <div class="scene">
             <ul class="delhi__list" data-take="6"></ul>
+            <div class="delhi__foot">
+              <button class="delhi__skip btn btn--ghost btn--tiny" type="button">skip the list · just recommend <span aria-hidden="true">→</span></button>
+              <p class="delhi__marked micro"><b>0</b><span class="delhi__marked-w"> marked</span></p>
+            </div>
           </div>
 
           <div class="scene">
             <ul class="delhi__list" data-take="6"></ul>
+            <div class="delhi__foot">
+              <button class="delhi__skip btn btn--ghost btn--tiny" type="button">skip the list · just recommend <span aria-hidden="true">→</span></button>
+              <p class="delhi__marked micro"><b>0</b><span class="delhi__marked-w"> marked</span></p>
+            </div>
           </div>
 
           <div class="scene">
             <ul class="delhi__list" data-take="6"></ul>
+            <div class="delhi__foot">
+              <button class="delhi__skip btn btn--ghost btn--tiny" type="button">skip the list · just recommend <span aria-hidden="true">→</span></button>
+              <p class="delhi__marked micro"><b>0</b><span class="delhi__marked-w"> marked</span></p>
+            </div>
             <p class="micro">that's all twenty-four. you can change your answers anytime.</p>
           </div>
 

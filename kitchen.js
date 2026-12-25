@@ -1655,6 +1655,7 @@
     let finishedScore = null;
     let lastInput = performance.now();
     let stepClock = 0;
+    let readoutClock = 0;
     let ariaClock = 0;
     let wasInBand = false;
     let lastPulse = 0;
@@ -1754,7 +1755,6 @@
       const [nx, ny] = polar(shown, 34);
       needle.setAttribute('x2', nx.toFixed(1));
       needle.setAttribute('y2', ny.toFixed(1));
-      readout.textContent = String(Math.round(shown));
       bandPath.setAttribute('d', arcPath(b.lo, b.hi, 42));
 
       scene.classList.toggle('is-hot', shown > b.hi);
@@ -1762,8 +1762,14 @@
       scene.classList.toggle('is-held', holding || autoCook);
       smoke.style.opacity = shown > b.hi ? String(clamp((shown - b.hi) / 40, .2, 1)) : '0';
 
-      meterFill.style.width = `${(elapsed / DURATION) * 100}%`;
-      meter.setAttribute('aria-valuenow', (elapsed / 1000).toFixed(1));
+      // the fill scales on the compositor: this loop never writes a layout property
+      meterFill.style.transform = `scaleX(${elapsed / DURATION})`;
+      // numbers update at ~10 Hz (and on the final frame); the bar itself stays smooth every frame
+      if (now - readoutClock >= 100 || elapsed >= DURATION) {
+        readoutClock = now;
+        readout.textContent = String(Math.round(shown));
+        meter.setAttribute('aria-valuenow', (elapsed / 1000).toFixed(1));
+      }
       if (now - ariaClock > 180) {
         ariaClock = now;
         dial.setAttribute('aria-valuenow', String(Math.round(shown)));
@@ -2245,7 +2251,7 @@
     const meter = ([label, value]) => `
       <div class="k-meter">
         <span class="k-meter__label">${label} <b>${value}</b></span>
-        <span class="k-meter__bar"><span class="k-meter__fill" style="--v:${value * 10}%"></span></span>
+        <span class="k-meter__bar"><span class="k-meter__fill" style="--p:${value / 10}"></span></span>
       </div>`;
 
     host.innerHTML = `
