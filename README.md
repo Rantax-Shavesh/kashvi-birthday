@@ -21,6 +21,8 @@ The mystery box is not one of the ten: the shelf counts nine boxes and the lette
 
 Before anything else, a taped **countdown card** holds the screen until **26.12 at 12:00 am** (your own local midnight, the same clock the birthday takeover uses): *"This shelf opens at midnight."* Leave the page open and it unlocks itself on the stroke of midnight with no reload - the invitation gate is already underneath, and a browser that already saved `kashvi-unlocked` goes straight to the playbill (or the shelf if the intro was seen). After midnight it never locks again.
 
+The chat link preview is a static countdown edition, because chat apps do not run scripts and cannot tick: title *"This shelf opens at midnight 🐰"*, description *"12:00 am on the 26th, sharp. Leave the page open and watch it unlock itself."*, and the taped `og-image-midnight.png` card (the old `og-image.png` is kept for the stickers page). The browser tab title says "This shelf opens at midnight" while locked and flips back to "Happy 15th, Kashvi" at unlock. WhatsApp caches a preview per exact URL, so a link previewed before this change keeps the old card; append a harmless query string (for example `?for=kashvi`) or share a fresh one to force a new preview.
+
 Before the shelf there is a short opening-night sequence: a taped invitation gate ("This shelf is for one person.") that cracks its wax seal when the right name is typed, a playbill intro that can be skipped, then the hero stage with the rabbit MC, the polaroid and the shelf peek.
 
 Open all nine regular gifts and **the drawer** appears: the useful kit moves out of its box and stays on the page forever, every gift is one tap away, the rabbit sticker pack gets a shortcut, and a note for next year is waiting (it unlocks on 26.12.2027).

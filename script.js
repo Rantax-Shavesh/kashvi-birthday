@@ -697,8 +697,11 @@ const openingNight = (() => {
 (() => {
   const html = document.documentElement;
   const soon = $('#soon');
+  const locked = html.classList.contains('is-soon');
+  // the static <title> is the countdown message for chat cards; an open tab gets the birthday back
+  if (!locked) document.title = 'Happy 15th, Kashvi';
   if (!soon) return;
-  if (!html.classList.contains('is-soon')) { soon.remove(); return; }
+  if (!locked) { soon.remove(); return; }
 
   const unlockAt = new Date(2026, 11, 26, 0, 0, 0, 0).getTime();
   const digits = { h: $('#soon-h'), m: $('#soon-m'), s: $('#soon-s'), sr: $('#soon-sr') };
@@ -735,6 +738,7 @@ const openingNight = (() => {
     window.removeEventListener('pageshow', wake);
 
     html.classList.remove('is-soon');
+    document.title = 'Happy 15th, Kashvi';
     soon.inert = true;
     soon.classList.add('is-unlocked');
     const leave = () => soon.remove();
