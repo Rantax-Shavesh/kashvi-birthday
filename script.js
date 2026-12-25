@@ -460,29 +460,38 @@ const refuse = el => {
 })();
 
 /* ---------- the very serious lock ---------- */
-(() => {
+const gateLock = (() => {
   const gate = $('#gate');
-  if (!gate) return;
+  if (!gate) return { arm() {} };
 
   if (!document.documentElement.classList.contains('is-gated')) {
     gate.remove();
-    return;
+    return { arm() {} };
   }
 
   const form = $('#gate-form');
   const input = $('#gate-input');
   const hint = $('#gate-hint');
-  if (!form || !input) return;
+  if (!form || !input) return { arm() {} };
 
-  for (const el of document.querySelectorAll('body > *:not(#gate)')) el.inert = true;
-  gate.setAttribute('role', 'dialog');
-  gate.setAttribute('aria-modal', 'true');
-  const gateTitle = gate.querySelector('.gate__title');
-  if (gateTitle) {
-    gateTitle.id = gateTitle.id || 'gate-title';
-    gate.setAttribute('aria-labelledby', gateTitle.id);
-  }
-  input.focus();
+  let armed = false;
+  let accepted = false;
+
+  // the countdown calls this at midnight; after midnight the gate arms straight away
+  const arm = () => {
+    if (armed || accepted) return;
+    armed = true;
+    for (const el of document.querySelectorAll('body > *:not(#gate)')) el.inert = true;
+    gate.inert = false;
+    gate.setAttribute('role', 'dialog');
+    gate.setAttribute('aria-modal', 'true');
+    const gateTitle = gate.querySelector('.gate__title');
+    if (gateTitle) {
+      gateTitle.id = gateTitle.id || 'gate-title';
+      gate.setAttribute('aria-labelledby', gateTitle.id);
+    }
+    input.focus();
+  };
 
   // keep Tab inside the gate while it is the only thing on screen
   gate.addEventListener('keydown', event => {
@@ -499,7 +508,6 @@ const refuse = el => {
 
   const IDLE_NOTE = 'the lock is a joke. the birthday is not.';
   let attempts = 0;
-  let accepted = false;
 
   const reject = message => {
     hint.textContent = message;
@@ -564,6 +572,11 @@ const refuse = el => {
     attempts++;
     reject(attempts === 1 ? 'not you. try again.' : "psst. it's the birthday girl's name.");
   });
+
+  // while the countdown holds the screen the gate waits for midnight
+  if (!document.documentElement.classList.contains('is-soon')) arm();
+
+  return { arm };
 })();
 
 /* ---------- opening night ---------- */
@@ -663,7 +676,8 @@ const openingNight = (() => {
     }
   };
 
-  if (!gated) start();
+  // with the countdown up, opening night waits for midnight (the countdown starts it)
+  if (!gated && !document.documentElement.classList.contains('is-soon')) start();
 
   if (startBtn) startBtn.addEventListener('click', openCurtain);
   if (skipBtn) skipBtn.addEventListener('click', event => { event.stopPropagation(); sfx.blip(); finish(); });
@@ -677,6 +691,77 @@ const openingNight = (() => {
     start,
     focusStart() { if (!done && running) startBtn?.focus(); },
   };
+})();
+
+/* ---------- the countdown: nothing opens before 26.12, 12:00 am ---------- */
+(() => {
+  const html = document.documentElement;
+  const soon = $('#soon');
+  if (!soon) return;
+  if (!html.classList.contains('is-soon')) { soon.remove(); return; }
+
+  const unlockAt = new Date(2026, 11, 26, 0, 0, 0, 0).getTime();
+  const digits = { h: $('#soon-h'), m: $('#soon-m'), s: $('#soon-s'), sr: $('#soon-sr') };
+  const pad = n => String(n).padStart(2, '0');
+  let unlocked = false;
+  let timer = 0;
+  let spokenLast = '';
+
+  // the lock owns the screen: everything else is inert until midnight
+  for (const el of document.querySelectorAll('body > *:not(#soon)')) el.inert = true;
+  soon.inert = false;
+  soon.focus({ preventScroll: true });
+
+  const paint = left => {
+    const total = Math.max(0, Math.ceil(left / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (digits.h) digits.h.textContent = pad(h);
+    if (digits.m) digits.m.textContent = pad(m);
+    if (digits.s) digits.s.textContent = pad(s);
+    const spoken = h
+      ? `${h} hour${h === 1 ? '' : 's'} and ${m} minute${m === 1 ? '' : 's'} until midnight`
+      : (m ? `${m} minute${m === 1 ? '' : 's'} until midnight` : 'any second now');
+    if (digits.sr && spoken !== spokenLast) { digits.sr.textContent = spoken; spokenLast = spoken; }
+  };
+
+  const unlock = () => {
+    if (unlocked) return;
+    unlocked = true;
+    window.clearTimeout(timer);
+    document.removeEventListener('visibilitychange', wake);
+    window.removeEventListener('focus', wake);
+    window.removeEventListener('pageshow', wake);
+
+    html.classList.remove('is-soon');
+    soon.inert = true;
+    soon.classList.add('is-unlocked');
+    const leave = () => soon.remove();
+    if (prefersReducedMotion()) leave();
+    else window.setTimeout(leave, 340);
+
+    // hand the stage over with no reload: the gate, or opening night if she already holds the key
+    if (html.classList.contains('is-gated')) gateLock.arm();
+    else openingNight.start();
+  };
+
+  // one chain of timers, re-armed on every wake so a throttled background tab snaps back at once
+  const tick = () => {
+    if (unlocked) return;
+    window.clearTimeout(timer);
+    const left = unlockAt - Date.now();
+    if (left <= 0) { unlock(); return; }
+    paint(left);
+    timer = window.setTimeout(tick, left < 1000 ? left : (left % 1000) || 1000);
+  };
+
+  function wake() { if (!document.hidden) tick(); }
+
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  window.addEventListener('pageshow', wake);
+  tick();
 })();
 
 /* ---------- is it the day? (re-checked at midnight, so an open tab keeps up) ---------- */
@@ -4527,6 +4612,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) 
 
 /* if nothing is covering the shelf at boot, it is already revealed */
 if (!document.documentElement.classList.contains('is-gated')
+  && !document.documentElement.classList.contains('is-soon')
   && !document.body.classList.contains('is-intro')
   && !document.getElementById('intro')) {
   revealShelf();

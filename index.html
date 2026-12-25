@@ -29,6 +29,8 @@
   <script>
     // fail closed: if storage throws, the invitation stays up instead of being skipped
     try {
+      // before 26.12, 12:00 am the countdown holds the screen (and the gate waits under it)
+      if (Date.now() < new Date(2026, 11, 26, 0, 0, 0, 0).getTime()) document.documentElement.classList.add('is-soon');
       if (localStorage.getItem('kashvi-unlocked') === '1') document.documentElement.classList.remove('is-gated');
     } catch (e) {}
   </script>
@@ -51,6 +53,35 @@
       if (savedTheme ? savedTheme === 'night' : (hourNow >= 21 || hourNow < 7)) document.body.classList.add('night');
     } catch (e) {}
   </script>
+  <div id="soon" class="soon" role="dialog" aria-modal="true" aria-labelledby="soon-title" aria-describedby="soon-copy" tabindex="-1">
+    <div class="soon__stack">
+      <div class="soon__back" aria-hidden="true"></div>
+      <div class="soon__card">
+        <div class="soon__face">
+          <span class="soon__tape" aria-hidden="true"></span>
+          <p class="soon__date">for kashvi · 26.12</p>
+          <p class="soon__kicker">not yet</p>
+          <h2 id="soon-title" class="soon__title">This shelf opens at midnight.</h2>
+          <p id="soon-copy" class="soon__hint">12:00 am on the 26th, sharp. Leave this page open and watch it unlock itself.</p>
+          <div class="soon__clock" aria-hidden="true">
+            <div class="soon__unit"><span id="soon-h" class="soon__num">00</span><span class="soon__lbl">hours</span></div>
+            <span class="soon__colon">:</span>
+            <div class="soon__unit"><span id="soon-m" class="soon__num">00</span><span class="soon__lbl">minutes</span></div>
+            <span class="soon__colon">:</span>
+            <div class="soon__unit"><span id="soon-s" class="soon__num">00</span><span class="soon__lbl">seconds</span></div>
+          </div>
+          <p id="soon-sr" class="sr-only" aria-live="polite"></p>
+          <p class="soon__note">no early peeking. <br>the rabbit is sitting on the lid.</p>
+        </div>
+        <div class="soon__seal" aria-hidden="true">
+          <span class="soon__seal-half soon__seal-half--l"></span>
+          <span class="soon__seal-half soon__seal-half--r"></span>
+          <svg class="soon__seal-rabbit" viewBox="0 0 24 24" focusable="false"><use href="#i-rabbit" /></svg>
+        </div>
+      </div>
+    </div>
+    <p class="soon__foot">sealed with one (1) rabbit</p>
+  </div>
   <div id="gate" class="gate">
     <div class="gate__dim" aria-hidden="true"></div>
     <div class="gate__stack">
