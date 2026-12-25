@@ -3370,6 +3370,9 @@ const SONGS = [
       const open = note.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', String(open));
       body.inert = !open;
+      // on phones the other notes tuck into slim rows while one is open, so the text never gets cut
+      const grid = note.closest('.notes-grid');
+      if (grid) grid.classList.toggle('has-open', notes.some(n => n.classList.contains('is-open')));
       sfx.blip();
     });
   });
@@ -3900,7 +3903,8 @@ initScenePagers();
 
 /* ---------- the evidence, full size ---------- */
 (() => {
-  const polaroids = $$('.polaroid');
+  // the polaroids in the letter + photos, and the little hero snap: tap it to see the whole picture
+  const polaroids = $$('.polaroid, .snap--hero');
   if (!polaroids.length) return;
 
   const dialog = document.createElement('dialog');

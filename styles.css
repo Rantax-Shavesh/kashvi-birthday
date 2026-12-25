@@ -1596,6 +1596,14 @@ body:not(.night) .stars i { animation-play-state: paused; }
   color: var(--text-soft);
 }
 
+.notes__sign {
+  margin: .8rem 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
 /* ---------- katrina booth ---------- */
 .katrina__stage {
   position: relative;
@@ -3021,6 +3029,22 @@ body.night .bday-ribbon {
   .note__seal { margin-top: .35rem; }
   .note__body p { font-size: 1.18rem; padding: 0 1rem 1rem; }
 
+  /* an open note never gets squeezed (rows keep their full height) and the other two notes
+     tuck into slim rows, so all three still fit one screen with nothing cut off */
+  #gift-notes .notes-grid { flex: 0 0 auto; grid-auto-rows: max-content; }
+  .notes-grid.has-open .note:not(.is-open) .note__label,
+  .notes-grid.has-open .note:not(.is-open) .note__seal { display: none; }
+  .notes-grid.has-open .note:not(.is-open) .note__toggle {
+    flex-direction: row;
+    align-items: center;
+    min-height: 46px;
+    padding-block: .6rem;
+  }
+  .notes-grid.has-open .note:not(.is-open) .note__title { font-size: .95rem; }
+  #gift-notes .notes__sign { margin-top: auto; padding-top: .2rem; }
+  /* while a note is open it is the whole point: the sign-off waits until the notes are tucked away */
+  .notes-grid.has-open ~ .notes__sign { display: none; }
+
   .chip-group { gap: .2rem; }
   .todo-form input { font-size: 16px; }
   .chip-label { font-size: .84rem; }
@@ -3045,6 +3069,11 @@ body.night .bday-ribbon {
   .todo-list { max-height: 150px; }
   .signoff { margin: .9rem 0 .8rem; }
   .signoff__stroke { margin-bottom: .3rem; }
+}
+
+/* the tiniest screens (280px): the sign-off steps aside so the three notes fit one screen */
+@media (max-width: 300px) {
+  #gift-notes .notes__sign { display: none; }
 }
 
 
